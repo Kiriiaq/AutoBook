@@ -1,0 +1,102 @@
+# ===============================================
+# Album Maker - .gitignore
+# ===============================================
+
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+*.pyc
+
+# Environnements virtuels
+venv/
+venv_clean/
+venv_*/
+ENV/
+env/
+.venv/
+
+# PyInstaller
+build/
+dist/
+*.spec
+!AutoBook.spec
+!AutoBook_Debug.spec
+
+# IDE & Editors
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+.project
+.pydevproject
+*.sublime-*
+
+# Logs & Debug
+*.log
+logs/
+*.tmp
+*.temp
+
+# OS Files
+.DS_Store
+Thumbs.db
+desktop.ini
+*.lnk
+
+# Test Files & Output
+test_*.py
+*_test.py
+test_data/
+test_output/
+*.pdf
+!example.pdf
+!docs/**/*.pdf
+
+# Configuration locale
+.album_maker_config.json
+config.local.json
+
+# Build artifacts
+*.egg-info/
+.eggs/
+pip-log.txt
+pip-delete-this-directory.txt
+
+# Coverage & Testing
+.coverage
+.pytest_cache/
+.tox/
+htmlcov/
+.hypothesis/
+
+# Documentation build
+docs/_build/
+site/
+
+# Backup files
+*.bak
+*.backup
+*~
+
+# Media (photos générées pour tests)
+photos/
+images/
+*.jpg
+*.jpeg
+*.png
+*.gif
+!ico/**/*
+!docs/images/**/*
+
+# Fonts - All CJK/Asian fonts (large, download on demand)
+src/core/fonts/Noto*.otf
+src/core/fonts/Noto*.ttf
+src/core/fonts/Arial*.TTF
+
+# Keep only DejaVu fonts (small, European)
+!src/core/fonts/DejaVu*.ttf
+!src/core/fonts/LICENSE

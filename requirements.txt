@@ -1,0 +1,27 @@
+# Album Maker - Dépendances
+
+# === Dépendances essentielles ===
+
+# Génération PDF
+reportlab>=4.0.0
+
+# Traitement d'images
+Pillow>=10.0.0
+
+# Barres de progression
+tqdm>=4.66.0
+
+# Gestion des dates
+python-dateutil>=2.8.2
+
+# === Dépendances optionnelles ===
+
+# Support des formats RAW (NEF, CR2, ARW, DNG)
+rawpy>=0.18.0
+imageio>=2.31.0
+
+# Support HEIC/HEIF (Apple)
+pillow-heif>=0.13.0
+
+# Build
+# pyinstaller>=6.17.0

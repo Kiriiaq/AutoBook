@@ -1,0 +1,97 @@
+# AutoBook - Dual Licensing
+
+AutoBook is available under two different licenses:
+
+## 1. Open Source License (AGPL-3.0)
+
+For non-commercial use, personal projects, educational purposes, and open source projects.
+
+**GNU Affero General Public License v3.0 (AGPL-3.0)**
+
+Copyright (C) 2025 AutoBook Contributors
+
+This program is free software: you can redistribute it and/or modify
+it under the terms of the GNU Affero General Public License as published by
+the Free Software Foundation, either version 3 of the License, or
+(at your option) any later version.
+
+This program is distributed in the hope that it will be useful,
+but WITHOUT ANY WARRANTY; without even the implied warranty of
+MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+GNU Affero General Public License for more details.
+
+You should have received a copy of the GNU Affero General Public License
+along with this program. If not, see <https://www.gnu.org/licenses/>.
+
+### What this means:
+- ✅ Free for personal use
+- ✅ Free for educational use
+- ✅ Free for open source projects
+- ✅ Can modify and redistribute
+- ⚠️ Must disclose source code of modifications
+- ⚠️ Must use same AGPL-3.0 license for derivative works
+- ⚠️ If you use this in a web service, you must provide source code to users
+
+---
+
+## 2. Commercial License
+
+For commercial use, proprietary software, or if you want to use AutoBook
+without the AGPL-3.0 requirements (no source disclosure, no copyleft).
+
+**Required for:**
+- 🏢 Use in commercial products or services
+- 🏢 Use by companies or organizations for internal purposes
+- 🏢 SaaS applications
+- 🏢 Proprietary software integration
+- 🏢 When you don't want to disclose your source code
+
+**Benefits of Commercial License:**
+- ✅ No source code disclosure required
+- ✅ No copyleft obligations
+- ✅ Can integrate in proprietary software
+- ✅ Priority support available
+- ✅ Custom development available
+
+**Pricing:**
+- **Small Business** (< 10 employees): €99/year per organization
+- **Medium Business** (10-50 employees): €499/year per organization
+- **Enterprise** (> 50 employees): €1,499/year per organization
+- **Lifetime License**: Contact us for pricing
+
+To purchase a commercial license or for more information:
+- Email: manugrolleau48@gmail.com
+- GitHub: https://github.com/Kiriiaq/AutoBook
+- Support: https://ko-fi.com/kiriiaq
+
+---
+
+## Which License Do I Need?
+
+### You need the Commercial License if:
+- You are a company using this for business purposes
+- You want to integrate this into commercial software
+- You run a SaaS using this software
+- You don't want to open source your code
+
+### You can use the AGPL-3.0 License if:
+- You are an individual using this for personal projects
+- You are a student or educator
+- You are developing open source software
+- You agree to share your modifications under AGPL-3.0
+
+---
+
+## Compliance
+
+Using AutoBook under AGPL-3.0 without a commercial license for commercial
+purposes is a license violation. We actively monitor and enforce our licenses.
+
+If you're unsure which license you need, please contact us.
+
+---
+
+## Full AGPL-3.0 License Text
+
+For the complete text of the GNU Affero General Public License v3.0, visit:
+https://www.gnu.org/licenses/agpl-3.0.en.html

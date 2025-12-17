@@ -1,0 +1,13 @@
+{
+    "input_folder": "C:/Users/votreNom/Documents/Polarsteps/voyage1",
+    "output_file": "C:/Users/votreNom/Documents/MonAlbum.pdf",
+    "landscape_mode": true,
+    "include_cover": true,
+    "skip_missing_photos": true,
+    "photos_per_page": 2,
+    "page_margin": 20,
+    "photo_spacing": 8,
+    "pdf_quality": "high",
+    "enable_comments": false,
+    "log_level": "INFO"
+}
