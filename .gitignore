@@ -1,6 +1,11 @@
 # ===============================================
-# Album Maker - .gitignore
+# AutoBook - .gitignore
 # ===============================================
+
+# Secrets & Environment
+.env
+.env.*
+!.env.example
 
 # Python
 __pycache__/
@@ -22,8 +27,6 @@ env/
 build/
 dist/
 *.spec
-!AutoBook.spec
-!AutoBook_Debug.spec
 
 # IDE & Editors
 .vscode/
@@ -100,3 +103,7 @@ src/core/fonts/Arial*.TTF
 # Keep only DejaVu fonts (small, European)
 !src/core/fonts/DejaVu*.ttf
 !src/core/fonts/LICENSE
+
+# Claude Code
+.claude/
+tmpclaude-*

@@ -11,6 +11,11 @@ import os
 import subprocess
 import sys
 
+# Debug mode via environment variable
+if os.environ.get("AUTOBOOK_DEBUG") == "1":
+    logging.basicConfig(level=logging.DEBUG)
+    logging.debug("AutoBook DEBUG mode enabled")
+
 # Gestion des chemins pour PyInstaller
 if getattr(sys, 'frozen', False):
     base_path = Path(sys._MEIPASS)
@@ -84,20 +89,44 @@ class ModernToolTip:
 class ModernCard(ctk.CTkFrame):
     """Carte moderne avec titre et contenu."""
 
-    def __init__(self, parent, title, icon="", reset_callback=None, **kwargs):
+    def __init__(self, parent, title, icon="", reset_callback=None, collapsible=False, collapsed=False, **kwargs):
         super().__init__(parent, fg_color=COLORS["bg_card"], corner_radius=12, **kwargs)
+
+        self.is_collapsible = collapsible
+        self.is_collapsed = collapsed
 
         # Header with reset button
         header = ctk.CTkFrame(self, fg_color="transparent")
         header.pack(fill="x", padx=16, pady=(16, 8))
 
+        # Collapse button for collapsible cards
+        if collapsible:
+            self.collapse_btn = ctk.CTkButton(
+                header,
+                text="▼" if not collapsed else "▶",
+                command=self._toggle_collapse,
+                width=24,
+                height=24,
+                corner_radius=4,
+                fg_color="transparent",
+                hover_color=COLORS["border"],
+                text_color=COLORS["text_muted"],
+                font=("Segoe UI", 10)
+            )
+            self.collapse_btn.pack(side="left", padx=(0, 8))
+
         title_text = f"{icon}  {title}" if icon else title
-        ctk.CTkLabel(
+        self.title_label = ctk.CTkLabel(
             header,
             text=title_text,
             font=("Segoe UI Semibold", 14),
             text_color=COLORS["text"]
-        ).pack(side="left")
+        )
+        self.title_label.pack(side="left")
+
+        # Make header clickable for collapsible cards
+        if collapsible:
+            self.title_label.bind("<Button-1>", lambda e: self._toggle_collapse())
 
         # Reset button
         if reset_callback:
@@ -115,11 +144,42 @@ class ModernCard(ctk.CTkFrame):
             ).pack(side="right")
 
         # Separator
-        ctk.CTkFrame(self, height=1, fg_color=COLORS["border"]).pack(fill="x", padx=16, pady=4)
+        self.separator = ctk.CTkFrame(self, height=1, fg_color=COLORS["border"])
+        self.separator.pack(fill="x", padx=16, pady=4)
 
         # Content frame
         self.content = ctk.CTkFrame(self, fg_color="transparent")
         self.content.pack(fill="both", expand=True, padx=16, pady=(8, 16))
+
+        # Apply initial collapsed state
+        if collapsed:
+            self.content.pack_forget()
+            self.separator.pack_forget()
+
+    def _toggle_collapse(self):
+        """Bascule l'état replié/déplié de la carte."""
+        if not self.is_collapsible:
+            return
+
+        self.is_collapsed = not self.is_collapsed
+        if self.is_collapsed:
+            self.content.pack_forget()
+            self.separator.pack_forget()
+            self.collapse_btn.configure(text="▶")
+        else:
+            self.separator.pack(fill="x", padx=16, pady=4)
+            self.content.pack(fill="both", expand=True, padx=16, pady=(8, 16))
+            self.collapse_btn.configure(text="▼")
+
+    def expand(self):
+        """Déplie la carte."""
+        if self.is_collapsible and self.is_collapsed:
+            self._toggle_collapse()
+
+    def collapse(self):
+        """Replie la carte."""
+        if self.is_collapsible and not self.is_collapsed:
+            self._toggle_collapse()
 
 
 class AlbumMakerGUI(ctk.CTk):
@@ -154,6 +214,7 @@ class AlbumMakerGUI(ctk.CTk):
 
     def _init_variables(self):
         """Initialise toutes les variables."""
+        # === Paramètres de base ===
         self.input_folder = ctk.StringVar(value=str(self.settings.input_folder) if self.settings.input_folder else "")
         self.output_file = ctk.StringVar(value=str(self.settings.output_file))
         self.landscape_mode = ctk.BooleanVar(value=self.settings.landscape_mode)
@@ -164,32 +225,72 @@ class AlbumMakerGUI(ctk.CTk):
         self.page_format = ctk.StringVar(value=self.settings.page_format)
         self.cover_image = ctk.StringVar(value=str(self.settings.cover_image) if self.settings.cover_image else "")
 
+        # === Mise en page ===
         self.page_margin = ctk.IntVar(value=self.settings.page_margin)
         self.photo_spacing = ctk.IntVar(value=self.settings.photo_spacing)
         self.line_spacing = ctk.DoubleVar(value=self.settings.line_spacing)
         self.text_alignment = ctk.StringVar(value=self.settings.text_alignment)
+        self.smart_mosaic = ctk.BooleanVar(value=getattr(self.settings, 'smart_mosaic', False))
+        self.full_page_photos = ctk.BooleanVar(value=getattr(self.settings, 'full_page_photos', False))
 
+        # === Typographie ===
         self.title_font_size = ctk.IntVar(value=self.settings.title_font_size)
         self.subtitle_font_size = ctk.IntVar(value=self.settings.subtitle_font_size)
         self.body_font_size = ctk.IntVar(value=self.settings.body_font_size)
         self.caption_font_size = ctk.IntVar(value=self.settings.caption_font_size)
+        self.date_font_size = ctk.IntVar(value=getattr(self.settings, 'date_font_size', 12))
+        self.location_font_size = ctk.IntVar(value=getattr(self.settings, 'location_font_size', 14))
+        self.comment_font_size = ctk.IntVar(value=getattr(self.settings, 'comment_font_size', 10))
+        self.paragraph_spacing = ctk.IntVar(value=getattr(self.settings, 'paragraph_spacing', 10))
 
+        # === Impression ===
         self.print_margins = ctk.BooleanVar(value=self.settings.print_margins)
         self.crop_marks = ctk.BooleanVar(value=self.settings.crop_marks)
+        self.bleed_marks = ctk.BooleanVar(value=getattr(self.settings, 'bleed_marks', False))
         self.book_mode = ctk.BooleanVar(value=self.settings.book_mode)
         self.auto_sort = ctk.StringVar(value=self.settings.auto_sort)
 
+        # === Groupement et organisation ===
         self.group_by = ctk.StringVar(value=getattr(self.settings, 'group_by', 'step'))
         self.use_folder_names = ctk.BooleanVar(value=getattr(self.settings, 'use_folder_names', False))
+        self.include_toc = ctk.BooleanVar(value=getattr(self.settings, 'include_toc', False))
+        self.date_format = ctk.StringVar(value=getattr(self.settings, 'date_format', '%d/%m/%Y'))
+        self.enable_comments = ctk.BooleanVar(value=getattr(self.settings, 'enable_comments', False))
 
+        # === Alignement photos ===
         self.center_images = ctk.BooleanVar(value=getattr(self.settings, 'center_images', True))
         self.horizontal_alignment = ctk.StringVar(value=getattr(self.settings, 'horizontal_alignment', 'center'))
         self.vertical_alignment = ctk.StringVar(value=getattr(self.settings, 'vertical_alignment', 'center'))
         self.edge_alignment = ctk.StringVar(value=getattr(self.settings, 'edge_alignment', 'none'))
         self.text_columns = ctk.StringVar(value=str(getattr(self.settings, 'text_columns', 1)))
         self.show_center_lines = ctk.BooleanVar(value=False)
+
+        # === Style des photos ===
+        self.photo_border_width = ctk.DoubleVar(value=getattr(self.settings, 'photo_border_width', 0))
+        self.photo_border_color = ctk.StringVar(value=getattr(self.settings, 'photo_border_color', '#000000'))
+        self.photo_border_radius = ctk.DoubleVar(value=getattr(self.settings, 'photo_border_radius', 0))
+        self.photo_shadow = ctk.BooleanVar(value=getattr(self.settings, 'photo_shadow', False))
+
+        # === Filigrane ===
+        self.watermark_text = ctk.StringVar(value=getattr(self.settings, 'watermark_text', ''))
+        self.watermark_opacity = ctk.DoubleVar(value=getattr(self.settings, 'watermark_opacity', 0.3))
+        self.watermark_font_size = ctk.IntVar(value=getattr(self.settings, 'watermark_font_size', 36))
+
+        # === Qualité et Performance ===
+        self.pdf_quality = ctk.StringVar(value=getattr(self.settings, 'pdf_quality', 'high'))
+        self.use_cache = ctk.BooleanVar(value=getattr(self.settings, 'use_cache', True))
+        self.cache_quality = ctk.IntVar(value=getattr(self.settings, 'cache_quality', 85))
         self.max_workers = ctk.IntVar(value=getattr(self.settings, 'max_workers', 4))
 
+        # === Génération automatique des titres ===
+        self.auto_titles_enabled = ctk.BooleanVar(value=getattr(self.settings, 'auto_titles_enabled', False))
+        self.auto_titles_template = ctk.StringVar(value=getattr(self.settings, 'auto_titles_template', '{Lieu} — {Date}'))
+        self.auto_titles_fallback = ctk.StringVar(value=getattr(self.settings, 'auto_titles_fallback', '{Nom}'))
+        self.auto_titles_clean_indices = ctk.BooleanVar(value=getattr(self.settings, 'auto_titles_clean_indices', True))
+        self.auto_titles_normalize_dates = ctk.BooleanVar(value=getattr(self.settings, 'auto_titles_normalize_dates', True))
+        self.auto_titles_capitalize = ctk.BooleanVar(value=getattr(self.settings, 'auto_titles_capitalize', True))
+
+        # === État de l'interface ===
         self.status_text = ctk.StringVar(value="Prêt")
         self.progress_var = ctk.DoubleVar(value=0)
 
@@ -231,6 +332,13 @@ class AlbumMakerGUI(ctk.CTk):
         self._create_print_card(right_col)
         self._create_performance_card(right_col)
         self._create_alignment_card(right_col)
+
+        # === Sections avancées (repliables) ===
+        self._create_photo_style_card(right_col)
+        self._create_watermark_card(right_col)
+        self._create_content_card(left_col)
+        self._create_quality_card(left_col)
+        self._create_auto_titles_card(right_col)
 
         # Footer with action buttons
         self._create_footer()
@@ -285,6 +393,7 @@ class AlbumMakerGUI(ctk.CTk):
         """Réinitialise les options d'impression."""
         self.print_margins.set(False)
         self.crop_marks.set(False)
+        self.bleed_marks.set(False)
         self.book_mode.set(False)
         self.log("Options d'impression réinitialisées")
 
@@ -548,34 +657,40 @@ class AlbumMakerGUI(ctk.CTk):
         card = ModernCard(parent, "Options photos", "🖼️", reset_callback=self._reset_photos)
         card.pack(fill="x", pady=(0, 10))
 
-        # Checkboxes
-        ctk.CTkCheckBox(
+        # Checkboxes with tooltips
+        cover_cb = ctk.CTkCheckBox(
             card.content,
             text="Inclure page de couverture",
             variable=self.include_cover,
             corner_radius=4
-        ).pack(anchor="w", pady=4)
+        )
+        cover_cb.pack(anchor="w", pady=4)
+        ModernToolTip(cover_cb, "Ajoute une page de couverture avec le titre du voyage et une photo")
 
-        ctk.CTkCheckBox(
+        skip_cb = ctk.CTkCheckBox(
             card.content,
             text="Ignorer photos manquantes",
             variable=self.skip_missing_photos,
             corner_radius=4
-        ).pack(anchor="w", pady=4)
+        )
+        skip_cb.pack(anchor="w", pady=4)
+        ModernToolTip(skip_cb, "Continue la génération même si certaines photos sont introuvables")
 
         # Sort method
         sort_frame = ctk.CTkFrame(card.content, fg_color="transparent")
         sort_frame.pack(fill="x", pady=(8, 0))
 
         ctk.CTkLabel(sort_frame, text="Tri des photos:", font=("Segoe UI", 12)).pack(side="left")
-        ctk.CTkOptionMenu(
+        sort_menu = ctk.CTkOptionMenu(
             sort_frame,
             variable=self.auto_sort,
             values=["date", "name", "size", "none"],
             width=120,
             height=32,
             corner_radius=8
-        ).pack(side="right")
+        )
+        sort_menu.pack(side="right")
+        ModernToolTip(sort_menu, "Méthode de tri des photos:\n• date = par date de prise de vue\n• name = par nom de fichier\n• size = par taille de fichier\n• none = ordre original")
 
     def _create_template_card(self, parent):
         """Carte templates."""
@@ -696,26 +811,41 @@ class AlbumMakerGUI(ctk.CTk):
         card = ModernCard(parent, "Options d'impression", "🖨️", reset_callback=self._reset_print)
         card.pack(fill="x", pady=(0, 10))
 
-        ctk.CTkCheckBox(
+        margin_cb = ctk.CTkCheckBox(
             card.content,
             text="Repères de marge (zone sécurisée)",
             variable=self.print_margins,
             corner_radius=4
-        ).pack(anchor="w", pady=4)
+        )
+        margin_cb.pack(anchor="w", pady=4)
+        ModernToolTip(margin_cb, "Affiche la zone de sécurité pour l'impression professionnelle")
 
-        ctk.CTkCheckBox(
+        crop_cb = ctk.CTkCheckBox(
             card.content,
             text="Repères de coupe",
             variable=self.crop_marks,
             corner_radius=4
-        ).pack(anchor="w", pady=4)
+        )
+        crop_cb.pack(anchor="w", pady=4)
+        ModernToolTip(crop_cb, "Ajoute des repères de coupe aux coins pour l'impression professionnelle")
 
-        ctk.CTkCheckBox(
+        bleed_cb = ctk.CTkCheckBox(
+            card.content,
+            text="Marques de fond perdu",
+            variable=self.bleed_marks,
+            corner_radius=4
+        )
+        bleed_cb.pack(anchor="w", pady=4)
+        ModernToolTip(bleed_cb, "Ajoute des marques de fond perdu pour l'impression professionnelle (débord)")
+
+        book_cb = ctk.CTkCheckBox(
             card.content,
             text="Mode livre (marges alternées)",
             variable=self.book_mode,
             corner_radius=4
-        ).pack(anchor="w", pady=4)
+        )
+        book_cb.pack(anchor="w", pady=4)
+        ModernToolTip(book_cb, "Alterne les marges gauche/droite pour permettre la reliure en livre")
 
     def _create_performance_card(self, parent):
         """Carte performance."""
@@ -832,6 +962,507 @@ class AlbumMakerGUI(ctk.CTk):
         else:
             return f"Position: {h} / {v}"
 
+    # ==================== Nouvelles cartes avancées ====================
+
+    def _create_photo_style_card(self, parent):
+        """Carte style des photos (bordures, ombres, coins arrondis)."""
+        card = ModernCard(parent, "Style des photos", "🎨",
+                         reset_callback=self._reset_photo_style,
+                         collapsible=True, collapsed=True)
+        card.pack(fill="x", pady=(0, 10))
+
+        grid = ctk.CTkFrame(card.content, fg_color="transparent")
+        grid.pack(fill="x")
+        grid.grid_columnconfigure((0, 1), weight=1)
+
+        # Border width
+        row = 0
+        ctk.CTkLabel(grid, text="Bordure:", font=("Segoe UI", 11)).grid(row=row, column=0, sticky="w", pady=4)
+        border_frame = ctk.CTkFrame(grid, fg_color="transparent")
+        border_frame.grid(row=row, column=1, sticky="e", pady=4)
+
+        self.border_slider = ctk.CTkSlider(
+            border_frame, from_=0, to=10, variable=self.photo_border_width, width=80
+        )
+        self.border_slider.pack(side="left", padx=(0, 4))
+        self.border_label = ctk.CTkLabel(border_frame, text=f"{self.photo_border_width.get():.1f}px", width=45, font=("Segoe UI", 10))
+        self.border_label.pack(side="left")
+        self.photo_border_width.trace_add("write", lambda *_: self.border_label.configure(text=f"{self.photo_border_width.get():.1f}px"))
+        ModernToolTip(self.border_slider, "Épaisseur de la bordure autour des photos (0 = pas de bordure)")
+
+        # Border color
+        row += 1
+        ctk.CTkLabel(grid, text="Couleur bordure:", font=("Segoe UI", 11)).grid(row=row, column=0, sticky="w", pady=4)
+        color_frame = ctk.CTkFrame(grid, fg_color="transparent")
+        color_frame.grid(row=row, column=1, sticky="e", pady=4)
+
+        self.border_color_preview = ctk.CTkFrame(color_frame, width=24, height=24, corner_radius=4,
+                                                  fg_color=self.photo_border_color.get())
+        self.border_color_preview.pack(side="left", padx=(0, 8))
+        self.border_color_preview.pack_propagate(False)
+
+        self.border_color_entry = ctk.CTkEntry(color_frame, textvariable=self.photo_border_color, width=80, height=28)
+        self.border_color_entry.pack(side="left")
+        self.photo_border_color.trace_add("write", lambda *_: self._update_border_color_preview())
+        ModernToolTip(self.border_color_entry, "Code couleur hexadécimal (ex: #000000 pour noir)")
+
+        # Border radius
+        row += 1
+        ctk.CTkLabel(grid, text="Coins arrondis:", font=("Segoe UI", 11)).grid(row=row, column=0, sticky="w", pady=4)
+        radius_frame = ctk.CTkFrame(grid, fg_color="transparent")
+        radius_frame.grid(row=row, column=1, sticky="e", pady=4)
+
+        self.radius_slider = ctk.CTkSlider(
+            radius_frame, from_=0, to=30, variable=self.photo_border_radius, width=80
+        )
+        self.radius_slider.pack(side="left", padx=(0, 4))
+        self.radius_label = ctk.CTkLabel(radius_frame, text=f"{self.photo_border_radius.get():.0f}px", width=45, font=("Segoe UI", 10))
+        self.radius_label.pack(side="left")
+        self.photo_border_radius.trace_add("write", lambda *_: self.radius_label.configure(text=f"{self.photo_border_radius.get():.0f}px"))
+        ModernToolTip(self.radius_slider, "Rayon des coins arrondis des photos (0 = coins droits)")
+
+        # Shadow
+        row += 1
+        shadow_cb = ctk.CTkCheckBox(
+            card.content,
+            text="Ajouter une ombre portée",
+            variable=self.photo_shadow,
+            corner_radius=4
+        )
+        shadow_cb.pack(anchor="w", pady=(8, 0))
+        ModernToolTip(shadow_cb, "Ajoute une ombre légère sous chaque photo pour un effet de profondeur")
+
+    def _update_border_color_preview(self):
+        """Met à jour l'aperçu de la couleur de bordure."""
+        try:
+            color = self.photo_border_color.get()
+            if color.startswith('#') and len(color) == 7:
+                self.border_color_preview.configure(fg_color=color)
+        except:
+            pass
+
+    def _reset_photo_style(self):
+        """Réinitialise les paramètres de style photo."""
+        self.photo_border_width.set(0)
+        self.photo_border_color.set("#000000")
+        self.photo_border_radius.set(0)
+        self.photo_shadow.set(False)
+        self.log("Style des photos réinitialisé")
+
+    def _create_watermark_card(self, parent):
+        """Carte filigrane/watermark."""
+        card = ModernCard(parent, "Filigrane", "💧",
+                         reset_callback=self._reset_watermark,
+                         collapsible=True, collapsed=True)
+        card.pack(fill="x", pady=(0, 10))
+
+        grid = ctk.CTkFrame(card.content, fg_color="transparent")
+        grid.pack(fill="x")
+        grid.grid_columnconfigure((0, 1), weight=1)
+
+        # Watermark text
+        row = 0
+        ctk.CTkLabel(grid, text="Texte:", font=("Segoe UI", 11)).grid(row=row, column=0, sticky="w", pady=4)
+        self.watermark_entry = ctk.CTkEntry(
+            grid, textvariable=self.watermark_text,
+            placeholder_text="Ex: © Mon Album 2024",
+            width=180, height=32
+        )
+        self.watermark_entry.grid(row=row, column=1, sticky="e", pady=4)
+        ModernToolTip(self.watermark_entry, "Texte affiché en filigrane sur chaque page (laisser vide pour désactiver)")
+
+        # Opacity
+        row += 1
+        ctk.CTkLabel(grid, text="Opacité:", font=("Segoe UI", 11)).grid(row=row, column=0, sticky="w", pady=4)
+        opacity_frame = ctk.CTkFrame(grid, fg_color="transparent")
+        opacity_frame.grid(row=row, column=1, sticky="e", pady=4)
+
+        self.opacity_slider = ctk.CTkSlider(
+            opacity_frame, from_=0.1, to=1.0, variable=self.watermark_opacity, width=80
+        )
+        self.opacity_slider.pack(side="left", padx=(0, 4))
+        self.opacity_label = ctk.CTkLabel(opacity_frame, text=f"{self.watermark_opacity.get()*100:.0f}%", width=45, font=("Segoe UI", 10))
+        self.opacity_label.pack(side="left")
+        self.watermark_opacity.trace_add("write", lambda *_: self.opacity_label.configure(text=f"{self.watermark_opacity.get()*100:.0f}%"))
+        ModernToolTip(self.opacity_slider, "Transparence du filigrane (10% = très discret, 100% = opaque)")
+
+        # Font size
+        row += 1
+        ctk.CTkLabel(grid, text="Taille:", font=("Segoe UI", 11)).grid(row=row, column=0, sticky="w", pady=4)
+        size_frame = ctk.CTkFrame(grid, fg_color="transparent")
+        size_frame.grid(row=row, column=1, sticky="e", pady=4)
+
+        self.wm_size_slider = ctk.CTkSlider(
+            size_frame, from_=12, to=72, variable=self.watermark_font_size, width=80
+        )
+        self.wm_size_slider.pack(side="left", padx=(0, 4))
+        self.wm_size_label = ctk.CTkLabel(size_frame, text=f"{self.watermark_font_size.get()}pt", width=45, font=("Segoe UI", 10))
+        self.wm_size_label.pack(side="left")
+        self.watermark_font_size.trace_add("write", lambda *_: self.wm_size_label.configure(text=f"{int(self.watermark_font_size.get())}pt"))
+        ModernToolTip(self.wm_size_slider, "Taille de police du filigrane")
+
+    def _reset_watermark(self):
+        """Réinitialise les paramètres de filigrane."""
+        self.watermark_text.set("")
+        self.watermark_opacity.set(0.3)
+        self.watermark_font_size.set(36)
+        self.log("Filigrane réinitialisé")
+
+    def _create_content_card(self, parent):
+        """Carte contenu et organisation."""
+        card = ModernCard(parent, "Contenu et organisation", "📋",
+                         reset_callback=self._reset_content,
+                         collapsible=True, collapsed=True)
+        card.pack(fill="x", pady=(0, 10))
+
+        grid = ctk.CTkFrame(card.content, fg_color="transparent")
+        grid.pack(fill="x")
+        grid.grid_columnconfigure((0, 1), weight=1)
+
+        # Group by
+        row = 0
+        ctk.CTkLabel(grid, text="Grouper par:", font=("Segoe UI", 11)).grid(row=row, column=0, sticky="w", pady=4)
+        group_menu = ctk.CTkOptionMenu(
+            grid,
+            variable=self.group_by,
+            values=["step", "date", "location"],
+            width=120, height=28, corner_radius=6
+        )
+        group_menu.grid(row=row, column=1, sticky="e", pady=4)
+        ModernToolTip(group_menu, "Méthode de regroupement des photos:\n• step = par étape du voyage\n• date = par jour\n• location = par lieu")
+
+        # Date format
+        row += 1
+        ctk.CTkLabel(grid, text="Format date:", font=("Segoe UI", 11)).grid(row=row, column=0, sticky="w", pady=4)
+        date_menu = ctk.CTkOptionMenu(
+            grid,
+            variable=self.date_format,
+            values=["%d/%m/%Y", "%d-%m-%Y", "%Y-%m-%d", "%d %B %Y", "%B %d, %Y"],
+            width=120, height=28, corner_radius=6
+        )
+        date_menu.grid(row=row, column=1, sticky="e", pady=4)
+        ModernToolTip(date_menu, "Format d'affichage des dates dans l'album")
+
+        # Checkboxes
+        toc_cb = ctk.CTkCheckBox(
+            card.content, text="Inclure table des matières",
+            variable=self.include_toc, corner_radius=4
+        )
+        toc_cb.pack(anchor="w", pady=(8, 4))
+        ModernToolTip(toc_cb, "Ajoute une table des matières au début du PDF avec liens vers chaque section")
+
+        comments_cb = ctk.CTkCheckBox(
+            card.content, text="Afficher les commentaires",
+            variable=self.enable_comments, corner_radius=4
+        )
+        comments_cb.pack(anchor="w", pady=4)
+        ModernToolTip(comments_cb, "Affiche les commentaires Polarsteps sous les photos")
+
+        folders_cb = ctk.CTkCheckBox(
+            card.content, text="Utiliser noms de dossiers comme titres",
+            variable=self.use_folder_names, corner_radius=4
+        )
+        folders_cb.pack(anchor="w", pady=4)
+        ModernToolTip(folders_cb, "Utilise les noms des dossiers comme titres de sections au lieu des métadonnées")
+
+        mosaic_cb = ctk.CTkCheckBox(
+            card.content, text="Mosaïque intelligente",
+            variable=self.smart_mosaic, corner_radius=4
+        )
+        mosaic_cb.pack(anchor="w", pady=4)
+        ModernToolTip(mosaic_cb, "Adapte automatiquement la disposition des photos selon leur orientation")
+
+        fullpage_cb = ctk.CTkCheckBox(
+            card.content, text="Photos pleine page (paysages)",
+            variable=self.full_page_photos, corner_radius=4
+        )
+        fullpage_cb.pack(anchor="w", pady=4)
+        ModernToolTip(fullpage_cb, "Affiche certaines photos panoramiques en pleine page pour plus d'impact")
+
+    def _reset_content(self):
+        """Réinitialise les paramètres de contenu."""
+        self.group_by.set("step")
+        self.date_format.set("%d/%m/%Y")
+        self.include_toc.set(False)
+        self.enable_comments.set(False)
+        self.use_folder_names.set(False)
+        self.smart_mosaic.set(False)
+        self.full_page_photos.set(False)
+        self.log("Contenu et organisation réinitialisé")
+
+    def _create_quality_card(self, parent):
+        """Carte qualité et cache."""
+        card = ModernCard(parent, "Qualité et cache", "⚙️",
+                         reset_callback=self._reset_quality,
+                         collapsible=True, collapsed=True)
+        card.pack(fill="x", pady=(0, 10))
+
+        grid = ctk.CTkFrame(card.content, fg_color="transparent")
+        grid.pack(fill="x")
+        grid.grid_columnconfigure((0, 1), weight=1)
+
+        # PDF Quality
+        row = 0
+        ctk.CTkLabel(grid, text="Qualité PDF:", font=("Segoe UI", 11)).grid(row=row, column=0, sticky="w", pady=4)
+        quality_menu = ctk.CTkOptionMenu(
+            grid,
+            variable=self.pdf_quality,
+            values=["high", "medium", "low"],
+            width=120, height=28, corner_radius=6
+        )
+        quality_menu.grid(row=row, column=1, sticky="e", pady=4)
+        ModernToolTip(quality_menu, "Qualité de compression du PDF:\n• high = meilleure qualité, fichier plus gros\n• medium = équilibre qualité/taille\n• low = fichier compact, qualité réduite")
+
+        # Cache quality
+        row += 1
+        ctk.CTkLabel(grid, text="Qualité cache:", font=("Segoe UI", 11)).grid(row=row, column=0, sticky="w", pady=4)
+        cache_frame = ctk.CTkFrame(grid, fg_color="transparent")
+        cache_frame.grid(row=row, column=1, sticky="e", pady=4)
+
+        self.cache_slider = ctk.CTkSlider(
+            cache_frame, from_=50, to=100, variable=self.cache_quality, width=80
+        )
+        self.cache_slider.pack(side="left", padx=(0, 4))
+        self.cache_label = ctk.CTkLabel(cache_frame, text=f"{self.cache_quality.get()}%", width=45, font=("Segoe UI", 10))
+        self.cache_label.pack(side="left")
+        self.cache_quality.trace_add("write", lambda *_: self.cache_label.configure(text=f"{int(self.cache_quality.get())}%"))
+        ModernToolTip(self.cache_slider, "Qualité JPEG des images en cache (50-100%)")
+
+        # Use cache checkbox
+        cache_cb = ctk.CTkCheckBox(
+            card.content, text="Utiliser le cache d'images",
+            variable=self.use_cache, corner_radius=4
+        )
+        cache_cb.pack(anchor="w", pady=(8, 4))
+        ModernToolTip(cache_cb, "Met en cache les conversions d'images pour accélérer les générations suivantes")
+
+        # Clear cache button
+        clear_btn = ctk.CTkButton(
+            card.content,
+            text="🗑️ Vider le cache",
+            command=self._clear_cache,
+            width=140, height=32, corner_radius=6,
+            fg_color=COLORS["secondary"],
+            hover_color=COLORS["danger"]
+        )
+        clear_btn.pack(anchor="w", pady=(8, 0))
+        ModernToolTip(clear_btn, "Supprime tous les fichiers en cache pour libérer de l'espace disque")
+
+    def _reset_quality(self):
+        """Réinitialise les paramètres de qualité."""
+        self.pdf_quality.set("high")
+        self.cache_quality.set(85)
+        self.use_cache.set(True)
+        self.log("Qualité et cache réinitialisé")
+
+    def _create_auto_titles_card(self, parent):
+        """Carte génération automatique des titres depuis la structure de dossiers."""
+        card = ModernCard(parent, "Titres automatiques", "🏷️",
+                         reset_callback=self._reset_auto_titles,
+                         collapsible=True, collapsed=True)
+        card.pack(fill="x", pady=(0, 10))
+
+        # Enable/disable toggle
+        enable_cb = ctk.CTkCheckBox(
+            card.content,
+            text="Activer la génération automatique des titres",
+            variable=self.auto_titles_enabled,
+            corner_radius=4,
+            command=self._on_auto_titles_toggle
+        )
+        enable_cb.pack(anchor="w", pady=(0, 8))
+        ModernToolTip(enable_cb, "Génère automatiquement les titres de sections à partir des noms de dossiers.\nAnalyse intelligente: année, mois, lieu, type d'événement, etc.")
+
+        # Options frame (will be enabled/disabled)
+        self.auto_titles_options = ctk.CTkFrame(card.content, fg_color="transparent")
+        self.auto_titles_options.pack(fill="x")
+
+        grid = ctk.CTkFrame(self.auto_titles_options, fg_color="transparent")
+        grid.pack(fill="x")
+        grid.grid_columnconfigure((0, 1), weight=1)
+
+        # Template principal
+        row = 0
+        ctk.CTkLabel(grid, text="Template:", font=("Segoe UI", 11)).grid(row=row, column=0, sticky="w", pady=4)
+
+        # Importer les templates disponibles
+        from src.utils.folder_title_generator import TITLE_TEMPLATES, get_template_names as get_title_templates
+        template_names = get_title_templates()
+
+        self.title_template_menu = ctk.CTkOptionMenu(
+            grid,
+            values=template_names,
+            command=self._on_title_template_change,
+            width=150, height=28, corner_radius=6
+        )
+        self.title_template_menu.grid(row=row, column=1, sticky="e", pady=4)
+        ModernToolTip(self.title_template_menu, "Template de titre prédéfini.\nVariables: {Lieu}, {Date}, {Type}, {Année}, {Mois}, {Nom}")
+
+        # Template personnalisé
+        row += 1
+        ctk.CTkLabel(grid, text="Personnalisé:", font=("Segoe UI", 11)).grid(row=row, column=0, sticky="w", pady=4)
+        self.custom_template_entry = ctk.CTkEntry(
+            grid, textvariable=self.auto_titles_template,
+            placeholder_text="{Lieu} — {Date}",
+            width=180, height=28
+        )
+        self.custom_template_entry.grid(row=row, column=1, sticky="e", pady=4)
+        ModernToolTip(self.custom_template_entry, "Template personnalisé.\nVariables disponibles:\n• {Lieu} - Nom du lieu\n• {Date} - Date formatée\n• {Type} - Type d'événement\n• {Année} - Année\n• {Mois} - Mois\n• {Nom} - Nom original")
+
+        # Template de secours
+        row += 1
+        ctk.CTkLabel(grid, text="Secours:", font=("Segoe UI", 11)).grid(row=row, column=0, sticky="w", pady=4)
+        self.fallback_template_entry = ctk.CTkEntry(
+            grid, textvariable=self.auto_titles_fallback,
+            placeholder_text="{Nom}",
+            width=180, height=28
+        )
+        self.fallback_template_entry.grid(row=row, column=1, sticky="e", pady=4)
+        ModernToolTip(self.fallback_template_entry, "Template utilisé si l'analyse du dossier échoue (confiance faible)")
+
+        # Options de nettoyage
+        clean_cb = ctk.CTkCheckBox(
+            self.auto_titles_options,
+            text="Supprimer les indices numériques (01_, 001_)",
+            variable=self.auto_titles_clean_indices,
+            corner_radius=4
+        )
+        clean_cb.pack(anchor="w", pady=(8, 4))
+        ModernToolTip(clean_cb, "Supprime les préfixes numériques comme 01_, 001_, etc.")
+
+        normalize_cb = ctk.CTkCheckBox(
+            self.auto_titles_options,
+            text="Normaliser les dates",
+            variable=self.auto_titles_normalize_dates,
+            corner_radius=4
+        )
+        normalize_cb.pack(anchor="w", pady=4)
+        ModernToolTip(normalize_cb, "Convertit les formats de dates (2024_01_15 → 15 Janvier 2024)")
+
+        capitalize_cb = ctk.CTkCheckBox(
+            self.auto_titles_options,
+            text="Capitaliser les mots",
+            variable=self.auto_titles_capitalize,
+            corner_radius=4
+        )
+        capitalize_cb.pack(anchor="w", pady=4)
+        ModernToolTip(capitalize_cb, "Met en majuscule la première lettre de chaque mot")
+
+        # Bouton de test
+        test_btn = ctk.CTkButton(
+            self.auto_titles_options,
+            text="🔍 Tester sur le dossier actuel",
+            command=self._test_auto_titles,
+            width=200, height=32, corner_radius=6,
+            fg_color=COLORS["secondary"],
+            hover_color=COLORS["primary"]
+        )
+        test_btn.pack(anchor="w", pady=(12, 0))
+        ModernToolTip(test_btn, "Analyse le dossier sélectionné et affiche les titres générés")
+
+        # Aperçu des résultats
+        self.auto_titles_preview = ctk.CTkLabel(
+            self.auto_titles_options,
+            text="",
+            font=("Consolas", 9),
+            text_color=COLORS["text_muted"],
+            justify="left",
+            wraplength=280
+        )
+        self.auto_titles_preview.pack(anchor="w", pady=(8, 0))
+
+        # Initial state
+        self._on_auto_titles_toggle()
+
+    def _on_auto_titles_toggle(self):
+        """Active/désactive les options de titres automatiques."""
+        enabled = self.auto_titles_enabled.get()
+        state = "normal" if enabled else "disabled"
+
+        # Mettre à jour l'état des widgets enfants
+        for widget in self.auto_titles_options.winfo_children():
+            try:
+                if hasattr(widget, 'configure'):
+                    widget.configure(state=state)
+            except:
+                pass
+            # Pour les frames, parcourir les enfants
+            if isinstance(widget, ctk.CTkFrame):
+                for child in widget.winfo_children():
+                    try:
+                        if hasattr(child, 'configure'):
+                            child.configure(state=state)
+                    except:
+                        pass
+
+    def _on_title_template_change(self, template_name):
+        """Applique un template de titre prédéfini."""
+        from src.utils.folder_title_generator import get_template
+        template = get_template(template_name)
+        self.auto_titles_template.set(template)
+
+    def _test_auto_titles(self):
+        """Teste la génération de titres sur le dossier actuel."""
+        if not self.input_folder.get():
+            messagebox.showwarning("Attention", "Veuillez d'abord sélectionner un dossier source.")
+            return
+
+        try:
+            from src.utils.folder_title_generator import FolderTitleGenerator
+
+            generator = FolderTitleGenerator(
+                template=self.auto_titles_template.get(),
+                fallback_template=self.auto_titles_fallback.get(),
+                clean_indices=self.auto_titles_clean_indices.get(),
+                normalize_dates=self.auto_titles_normalize_dates.get(),
+                capitalize_words=self.auto_titles_capitalize.get()
+            )
+
+            input_path = Path(self.input_folder.get())
+            results = generator.analyze_folder_structure(str(input_path))
+
+            # Afficher les résultats
+            preview_lines = []
+            for item in results[:5]:  # Limiter à 5 résultats
+                indent = "  " * item['level']
+                title = item['title']
+                conf = item['metadata']['confidence']
+                preview_lines.append(f"{indent}• {title} ({conf*100:.0f}%)")
+
+            if len(results) > 5:
+                preview_lines.append(f"... et {len(results) - 5} autres")
+
+            self.auto_titles_preview.configure(text="\n".join(preview_lines))
+            self.log(f"Analyse terminée: {len(results)} dossiers trouvés")
+
+        except Exception as e:
+            self.log(f"Erreur analyse: {e}")
+            self.auto_titles_preview.configure(text=f"Erreur: {e}")
+
+    def _reset_auto_titles(self):
+        """Réinitialise les paramètres de titres automatiques."""
+        self.auto_titles_enabled.set(False)
+        self.auto_titles_template.set("{Lieu} — {Date}")
+        self.auto_titles_fallback.set("{Nom}")
+        self.auto_titles_clean_indices.set(True)
+        self.auto_titles_normalize_dates.set(True)
+        self.auto_titles_capitalize.set(True)
+        self.auto_titles_preview.configure(text="")
+        self._on_auto_titles_toggle()
+        self.log("Titres automatiques réinitialisés")
+
+    def _clear_cache(self):
+        """Vide le cache d'images."""
+        try:
+            from src.utils.image_cache import ImageCache
+            cache = ImageCache()
+            count = cache.clear_cache()
+            self.log(f"Cache vidé: {count} fichiers supprimés")
+            messagebox.showinfo("Cache vidé", f"{count} fichiers ont été supprimés du cache.")
+        except Exception as e:
+            self.log(f"Erreur lors du vidage du cache: {e}")
+            messagebox.showerror("Erreur", f"Impossible de vider le cache:\n{e}")
+
     def _create_footer(self):
         """Crée le pied de page avec boutons d'action."""
         footer = ctk.CTkFrame(self.main_container, fg_color=COLORS["bg_card"], corner_radius=12)
@@ -941,6 +1572,7 @@ class AlbumMakerGUI(ctk.CTk):
     def save_config(self):
         """Sauvegarde la configuration actuelle."""
         try:
+            # === Paramètres de base ===
             self.settings.input_folder = Path(self.input_folder.get()) if self.input_folder.get() else None
             self.settings.output_file = Path(self.output_file.get())
             self.settings.landscape_mode = self.landscape_mode.get()
@@ -950,22 +1582,69 @@ class AlbumMakerGUI(ctk.CTk):
             self.settings.theme_name = self.theme_name.get()
             self.settings.page_format = self.page_format.get()
             self.settings.cover_image = Path(self.cover_image.get()) if self.cover_image.get() else None
+
+            # === Mise en page ===
             self.settings.page_margin = int(self.page_margin.get())
             self.settings.photo_spacing = int(self.photo_spacing.get())
             self.settings.line_spacing = self.line_spacing.get()
             self.settings.text_alignment = self.text_alignment.get()
-            self.settings.print_margins = self.print_margins.get()
-            self.settings.crop_marks = self.crop_marks.get()
-            self.settings.book_mode = self.book_mode.get()
-            self.settings.auto_sort = self.auto_sort.get()
+            self.settings.smart_mosaic = self.smart_mosaic.get()
+            self.settings.full_page_photos = self.full_page_photos.get()
+
+            # === Typographie ===
             self.settings.title_font_size = self.title_font_size.get()
             self.settings.subtitle_font_size = self.subtitle_font_size.get()
             self.settings.body_font_size = self.body_font_size.get()
             self.settings.caption_font_size = self.caption_font_size.get()
+            self.settings.date_font_size = self.date_font_size.get()
+            self.settings.location_font_size = self.location_font_size.get()
+            self.settings.comment_font_size = self.comment_font_size.get()
+            self.settings.paragraph_spacing = self.paragraph_spacing.get()
+
+            # === Impression ===
+            self.settings.print_margins = self.print_margins.get()
+            self.settings.crop_marks = self.crop_marks.get()
+            self.settings.bleed_marks = self.bleed_marks.get()
+            self.settings.book_mode = self.book_mode.get()
+            self.settings.auto_sort = self.auto_sort.get()
+
+            # === Alignement ===
             self.settings.horizontal_alignment = self.horizontal_alignment.get()
             self.settings.vertical_alignment = self.vertical_alignment.get()
             self.settings.edge_alignment = self.edge_alignment.get()
             self.settings.text_columns = int(self.text_columns.get())
+            self.settings.center_images = self.center_images.get()
+
+            # === Contenu et organisation ===
+            self.settings.group_by = self.group_by.get()
+            self.settings.use_folder_names = self.use_folder_names.get()
+            self.settings.include_toc = self.include_toc.get()
+            self.settings.date_format = self.date_format.get()
+            self.settings.enable_comments = self.enable_comments.get()
+
+            # === Style des photos ===
+            self.settings.photo_border_width = self.photo_border_width.get()
+            self.settings.photo_border_color = self.photo_border_color.get()
+            self.settings.photo_border_radius = self.photo_border_radius.get()
+            self.settings.photo_shadow = self.photo_shadow.get()
+
+            # === Filigrane ===
+            self.settings.watermark_text = self.watermark_text.get()
+            self.settings.watermark_opacity = self.watermark_opacity.get()
+            self.settings.watermark_font_size = int(self.watermark_font_size.get())
+
+            # === Qualité et performance ===
+            self.settings.pdf_quality = self.pdf_quality.get()
+            self.settings.use_cache = self.use_cache.get()
+            self.settings.cache_quality = int(self.cache_quality.get())
+
+            # === Génération automatique des titres ===
+            self.settings.auto_titles_enabled = self.auto_titles_enabled.get()
+            self.settings.auto_titles_template = self.auto_titles_template.get()
+            self.settings.auto_titles_fallback = self.auto_titles_fallback.get()
+            self.settings.auto_titles_clean_indices = self.auto_titles_clean_indices.get()
+            self.settings.auto_titles_normalize_dates = self.auto_titles_normalize_dates.get()
+            self.settings.auto_titles_capitalize = self.auto_titles_capitalize.get()
 
             self.settings.save_to_file()
             self.log("Configuration sauvegardée")
@@ -1106,6 +1785,7 @@ class AlbumMakerGUI(ctk.CTk):
         """Crée une instance PDFGenerator avec les paramètres actuels."""
         return PDFGenerator(
             output=output_path,
+            # === Paramètres de base ===
             landscape_mode=self.landscape_mode.get(),
             photos_per_page=int(self.photos_per_page.get()),
             include_cover=self.include_cover.get(),
@@ -1114,21 +1794,33 @@ class AlbumMakerGUI(ctk.CTk):
             theme_name=self.theme_name.get(),
             page_format=self.page_format.get(),
             cover_image=self.cover_image.get() if self.cover_image.get() else None,
+            # === Mise en page ===
             page_margin=self.page_margin.get(),
             photo_spacing=self.photo_spacing.get(),
             line_spacing=self.line_spacing.get(),
             text_alignment=self.text_alignment.get(),
+            smart_mosaic=self.smart_mosaic.get(),
+            # === Impression ===
             print_margins=self.print_margins.get(),
             crop_marks=self.crop_marks.get(),
             book_mode=self.book_mode.get(),
             auto_sort=self.auto_sort.get(),
+            # === Alignement ===
             center_images=self.center_images.get(),
             horizontal_alignment=self.horizontal_alignment.get(),
             vertical_alignment=self.vertical_alignment.get(),
             edge_alignment=self.edge_alignment.get(),
             text_columns=int(self.text_columns.get()),
             show_center_lines=self.show_center_lines.get(),
-            max_workers=int(self.max_workers.get())
+            # === Performance ===
+            max_workers=int(self.max_workers.get()),
+            # === Titres automatiques ===
+            auto_titles_enabled=self.auto_titles_enabled.get(),
+            auto_titles_template=self.auto_titles_template.get(),
+            auto_titles_fallback=self.auto_titles_fallback.get(),
+            auto_titles_clean_indices=self.auto_titles_clean_indices.get(),
+            auto_titles_normalize_dates=self.auto_titles_normalize_dates.get(),
+            auto_titles_capitalize=self.auto_titles_capitalize.get()
         )
 
     def _on_success(self):
