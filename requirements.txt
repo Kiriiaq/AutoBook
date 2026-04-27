@@ -16,6 +16,9 @@ python-dateutil>=2.8.2
 
 # === Dépendances optionnelles ===
 
+# Apercu PDF temps reel dans l'IHM (refonte UX 2026)
+PyMuPDF>=1.24.0
+
 # Support des formats RAW (NEF, CR2, ARW, DNG)
 rawpy>=0.18.0
 imageio>=2.31.0
