@@ -6,8 +6,85 @@ import os
 import hashlib
 import tempfile
 from pathlib import Path
-from typing import Optional
+from typing import Optional, Tuple
 from PIL import Image
+
+
+# Validation constants
+MIN_IMAGE_SIZE = 100  # Minimum 100 bytes
+MAX_IMAGE_SIZE = 100 * 1024 * 1024  # Maximum 100 MB
+IMAGE_SIGNATURES = {
+    b'\x89PNG\r\n\x1a\n': 'PNG',
+    b'\xff\xd8\xff': 'JPEG',
+    b'GIF87a': 'GIF',
+    b'GIF89a': 'GIF',
+    b'BM': 'BMP',
+    b'RIFF': 'WEBP',
+    b'II*\x00': 'TIFF',
+    b'MM\x00*': 'TIFF',
+}
+
+
+class ImageValidationError(Exception):
+    """Exception for image validation failures."""
+    pass
+
+
+def validate_image(image_path: Path) -> Tuple[bool, Optional[str]]:
+    """
+    Validate an image file.
+
+    Args:
+        image_path: Path to image
+
+    Returns:
+        (is_valid, error_message)
+    """
+    # Check existence
+    if not image_path.exists():
+        return False, f"Image not found: {image_path}"
+
+    # Check read permission
+    if not os.access(image_path, os.R_OK):
+        return False, f"Permission denied: {image_path}"
+
+    # Check file size
+    try:
+        size = image_path.stat().st_size
+    except Exception as e:
+        return False, f"Cannot read file: {e}"
+
+    if size < MIN_IMAGE_SIZE:
+        return False, f"Image too small ({size} bytes)"
+
+    if size > MAX_IMAGE_SIZE:
+        return False, f"Image too large ({size / 1024 / 1024:.1f} MB)"
+
+    # Check magic bytes
+    try:
+        with open(image_path, 'rb') as f:
+            header = f.read(16)
+
+        valid_sig = False
+        for sig in IMAGE_SIGNATURES:
+            if header.startswith(sig):
+                valid_sig = True
+                break
+
+        if not valid_sig:
+            return False, "Invalid image format (corrupted)"
+    except Exception as e:
+        return False, f"Cannot validate image: {e}"
+
+    # Try to open with PIL
+    try:
+        with Image.open(image_path) as img:
+            if img.width == 0 or img.height == 0:
+                return False, "Image has zero dimensions"
+    except Exception as e:
+        return False, f"Cannot open image: {e}"
+
+    return True, None
 
 
 class ImageCache:
@@ -108,6 +185,12 @@ class ImageCache:
         cache_path = self.get_cache_path(image_path)
         if cache_path:
             return cache_path
+
+        # Validate image first
+        is_valid, error = validate_image(image_path)
+        if not is_valid:
+            print(f"Image invalide: {error}")
+            return None
 
         # Convertir et mettre en cache
         try:

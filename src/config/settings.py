@@ -222,6 +222,14 @@ class Settings:
         # Text layout options
         self.text_columns: int = 1  # Number of columns for text (1, 2, or 3)
 
+        # === Génération automatique des titres ===
+        self.auto_titles_enabled: bool = False  # Activer la génération auto des titres
+        self.auto_titles_template: str = "{Lieu} — {Date}"  # Template de titre
+        self.auto_titles_fallback: str = "{Nom}"  # Template de secours
+        self.auto_titles_clean_indices: bool = True  # Supprimer les indices numériques
+        self.auto_titles_normalize_dates: bool = True  # Normaliser les dates
+        self.auto_titles_capitalize: bool = True  # Capitaliser les mots
+
         if config_file and config_file.exists():
             self._load_from_file(config_file)
 
@@ -245,7 +253,7 @@ class Settings:
             config_file = Path(self.CONFIG_FILE)
 
         config = {
-            # Basic settings
+            # === Paramètres de base ===
             'input_folder': str(self.input_folder) if self.input_folder else None,
             'output_file': str(self.output_file),
             'landscape_mode': self.landscape_mode,
@@ -253,31 +261,37 @@ class Settings:
             'skip_missing_photos': self.skip_missing_photos,
             'photos_per_page': self.photos_per_page,
 
-            # Layout settings
+            # === Mise en page ===
             'page_margin': self.page_margin,
             'photo_spacing': self.photo_spacing,
             'smart_mosaic': self.smart_mosaic,
             'full_page_photos': self.full_page_photos,
+            'page_format': self.page_format,
 
+            # === Qualité et performance ===
             'pdf_quality': self.pdf_quality,
-            'enable_comments': self.enable_comments,
             'log_level': self.log_level,
+            'use_cache': self.use_cache,
+            'cache_quality': self.cache_quality,
 
-            # Advanced settings
+            # === Thème et couleurs ===
             'theme_name': self.theme_name,
             'custom_colors': self.custom_colors,
+
+            # === Style des photos ===
             'photo_border_width': self.photo_border_width,
             'photo_border_color': self.photo_border_color,
             'photo_border_radius': self.photo_border_radius,
             'photo_shadow': self.photo_shadow,
             'photo_shadow_offset': list(self.photo_shadow_offset),
             'photo_shadow_blur': self.photo_shadow_blur,
+
+            # === Filigrane ===
             'watermark_text': self.watermark_text,
             'watermark_opacity': self.watermark_opacity,
             'watermark_font_size': self.watermark_font_size,
-            'page_format': self.page_format,
 
-            # Typography
+            # === Typographie ===
             'title_font_size': self.title_font_size,
             'subtitle_font_size': self.subtitle_font_size,
             'date_font_size': self.date_font_size,
@@ -289,36 +303,41 @@ class Settings:
             'text_alignment': self.text_alignment,
             'paragraph_spacing': self.paragraph_spacing,
 
-            # Options
+            # === Contenu et organisation ===
             'include_toc': self.include_toc,
             'date_format': self.date_format,
-            'use_cache': self.use_cache,
-            'cache_quality': self.cache_quality,
+            'enable_comments': self.enable_comments,
+            'group_by': self.group_by,
+            'use_folder_names': self.use_folder_names,
 
-            # Print settings
+            # === Impression ===
             'print_margins': self.print_margins,
             'bleed_marks': self.bleed_marks,
             'crop_marks': self.crop_marks,
             'book_mode': self.book_mode,
 
-            # Photo sorting
+            # === Tri des photos ===
             'auto_sort': self.auto_sort,
 
-            # Grouping options
-            'group_by': self.group_by,
-            'use_folder_names': self.use_folder_names,
-
-            # Cover image
+            # === Image de couverture ===
             'cover_image': str(self.cover_image) if self.cover_image else None,
 
-            # Image alignment
+            # === Alignement des images ===
             'center_images': self.center_images,
             'horizontal_alignment': self.horizontal_alignment,
             'vertical_alignment': self.vertical_alignment,
             'edge_alignment': self.edge_alignment,
 
-            # Text layout
-            'text_columns': self.text_columns
+            # === Disposition du texte ===
+            'text_columns': self.text_columns,
+
+            # === Génération automatique des titres ===
+            'auto_titles_enabled': self.auto_titles_enabled,
+            'auto_titles_template': self.auto_titles_template,
+            'auto_titles_fallback': self.auto_titles_fallback,
+            'auto_titles_clean_indices': self.auto_titles_clean_indices,
+            'auto_titles_normalize_dates': self.auto_titles_normalize_dates,
+            'auto_titles_capitalize': self.auto_titles_capitalize
         }
 
         with open(config_file, 'w', encoding='utf-8') as f:

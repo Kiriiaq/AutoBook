@@ -325,7 +325,10 @@ class PDFGenerator:
                  auto_sort: str = "date", smart_mosaic: bool = False, center_images: bool = True,
                  horizontal_alignment: str = "center", vertical_alignment: str = "center",
                  edge_alignment: str = "none", text_columns: int = 1,
-                 show_center_lines: bool = False, max_workers: int = 4) -> None:
+                 show_center_lines: bool = False, max_workers: int = 4,
+                 auto_titles_enabled: bool = False, auto_titles_template: str = "{Lieu} — {Date}",
+                 auto_titles_fallback: str = "{Nom}", auto_titles_clean_indices: bool = True,
+                 auto_titles_normalize_dates: bool = True, auto_titles_capitalize: bool = True) -> None:
         """Initialize the PDF generator.
 
         Args:
@@ -354,6 +357,12 @@ class PDFGenerator:
             text_columns: Number of columns for text layout (1, 2, or 3) - default: 1
             show_center_lines: Show center lines for alignment debugging (default: False)
             max_workers: Number of CPU threads for parallel photo analysis (1-16, default: 4)
+            auto_titles_enabled: Enable automatic title generation from folder names
+            auto_titles_template: Template for auto-generated titles (e.g., "{Lieu} — {Date}")
+            auto_titles_fallback: Fallback template when parsing fails
+            auto_titles_clean_indices: Remove numeric indices from folder names
+            auto_titles_normalize_dates: Normalize date formats in titles
+            auto_titles_capitalize: Capitalize words in titles
         """
         # Initialiser le gestionnaire de polices
         self.font_manager = get_font_manager()
@@ -388,6 +397,24 @@ class PDFGenerator:
         self.book_mode = book_mode
         self.auto_sort = auto_sort
         self.page_number = 0  # Track page numbers for book mode
+
+        # Auto titles settings
+        self.auto_titles_enabled = auto_titles_enabled
+        self.auto_titles_template = auto_titles_template
+        self.auto_titles_fallback = auto_titles_fallback
+        self.auto_titles_clean_indices = auto_titles_clean_indices
+        self.auto_titles_normalize_dates = auto_titles_normalize_dates
+        self.auto_titles_capitalize = auto_titles_capitalize
+        self.title_generator = None
+        if auto_titles_enabled:
+            from ..utils.folder_title_generator import FolderTitleGenerator
+            self.title_generator = FolderTitleGenerator(
+                template=auto_titles_template,
+                fallback_template=auto_titles_fallback,
+                clean_indices=auto_titles_clean_indices,
+                normalize_dates=auto_titles_normalize_dates,
+                capitalize_words=auto_titles_capitalize
+            )
 
         # Import settings to get page formats
         from ..config.settings import Settings
@@ -674,26 +701,32 @@ class PDFGenerator:
     def generate_step_pages(self, step: Step) -> None:
         """Generate pages for a step with left-aligned content while maintaining vertical centering."""
         self.new_page()
-        
+
         # Calculer la largeur de contenu optimale (80% de la largeur de page)
         content_width = self.width - (4 * self.MARGIN)
         left_margin = 2 * self.MARGIN
-        
+
         # Ajouter une marge supplémentaire en haut de la page avant le titre
         self.y_position -= 2 * self.MARGIN
-        
+
         # Vérifier s'il y a assez d'espace
         if not self.check_space(45):
             self.new_page()
-        
+
         # Formater la date au format JJ/MM/AAAA
         formatted_date = step.date.strftime('%d/%m/%Y')
-        
+
         # Use global fonts instead of per-element detection
         title_font = self.global_fonts['HEADING'] if hasattr(self, 'global_fonts') else self.HEADING_FONT
-        
-        # Title with appropriate font
-        title_text = f"{step.name} - {formatted_date}"
+
+        # Générer le titre automatiquement si activé
+        if self.auto_titles_enabled and self.title_generator:
+            # Utiliser le nom de l'étape comme base pour l'analyse
+            auto_title = self.title_generator.generate_title(step.name)
+            title_text = auto_title if auto_title else f"{step.name} - {formatted_date}"
+        else:
+            # Title with appropriate font
+            title_text = f"{step.name} - {formatted_date}"
         self.doc.setFont(*title_font)
         self.doc.drawString(left_margin, self.y_position, title_text)
         self.y_position -= 25

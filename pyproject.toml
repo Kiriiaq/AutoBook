@@ -12,14 +12,15 @@ requires-python = ">=3.11"
 authors = [{name = "Kiriiaq"}]
 
 dependencies = [
-    "customtkinter>=5.2.0",
-    "Pillow>=10.0.0",
-    "reportlab>=4.0.0",
-    "tqdm>=4.65.0",
-    "python-dateutil>=2.8.0",
-    "rawpy>=0.19.0",
-    "imageio>=2.31.0",
-    "pillow-heif>=0.13.0",
+    "click>=8.0.0,<9.0.0",
+    "customtkinter>=5.2.0,<6.0.0",
+    "Pillow>=10.0.0,<11.0.0",
+    "reportlab>=4.0.0,<5.0.0",
+    "tqdm>=4.65.0,<5.0.0",
+    "python-dateutil>=2.8.0,<3.0.0",
+    "rawpy>=0.19.0,<1.0.0",
+    "imageio>=2.31.0,<3.0.0",
+    "pillow-heif>=0.13.0,<1.0.0",
 ]
 
 [project.optional-dependencies]
@@ -29,9 +30,15 @@ dev = [
     "pyinstaller>=6.0.0",
 ]
 
+[project.scripts]
+album-maker = "src.cli:main"
+
 [tool.setuptools.packages.find]
 where = ["."]
-include = ["src*"]
+include = ["src*", "model*", "services*", "ui*", "controller*"]
+
+[tool.setuptools.package-data]
+"*" = ["*.json", "*.ico", "*.png", "*.ttf", "*.otf"]
 
 [tool.ruff]
 target-version = "py311"
