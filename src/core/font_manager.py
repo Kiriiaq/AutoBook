@@ -3,11 +3,10 @@ Font Manager - Télécharge et gère les polices pour le support multilingue.
 Télécharge automatiquement les polices asiatiques depuis GitHub/Google Fonts.
 """
 
-import os
 import logging
 from pathlib import Path
-from urllib.request import urlretrieve
 from urllib.error import URLError
+from urllib.request import urlretrieve
 
 logger = logging.getLogger(__name__)
 

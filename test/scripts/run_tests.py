@@ -21,7 +21,6 @@ import sys
 import time
 import traceback
 from pathlib import Path
-from typing import Optional
 
 # Permet l'import de src.* depuis n'importe ou
 SCRIPT_DIR = Path(__file__).resolve().parent

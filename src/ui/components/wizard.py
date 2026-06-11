@@ -8,9 +8,9 @@ from typing import Callable, Optional
 
 import customtkinter as ctk
 
-from src.ui.components.design_system import COLORS, FONTS, RADIUS, SPACING, DIMENSIONS
+from src.ui.components.choice_presets import PAGE_FORMAT_CHOICES, TEMPLATE_CHOICES
+from src.ui.components.design_system import COLORS, DIMENSIONS, FONTS, RADIUS, SPACING
 from src.ui.components.option_card import OptionCardGroup
-from src.ui.components.choice_presets import TEMPLATE_CHOICES, PAGE_FORMAT_CHOICES
 
 
 class WizardWindow(ctk.CTkToplevel):

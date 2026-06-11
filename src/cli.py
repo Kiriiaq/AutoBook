@@ -7,7 +7,6 @@ from pathlib import Path
 
 import click
 
-from src.config.settings import Settings
 from src.core.models import Trip
 from src.core.pdf_generator import PDFGenerator
 
@@ -69,7 +68,7 @@ def main(input, output, landscape, no_cover, skip_missing_photos, verbose):
     )
     logger.info(f"📍 Étapes: {len(trip.steps)}")
 
-    logger.info(f"🎨 Génération du PDF...")
+    logger.info("🎨 Génération du PDF...")
 
     pdf = PDFGenerator(
         str(output),

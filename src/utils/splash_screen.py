@@ -3,10 +3,10 @@
 Splash Screen Module - Loading screen with progress bar
 """
 
-import tkinter as tk
-from tkinter import ttk
 import threading
 import time
+import tkinter as tk
+from tkinter import ttk
 
 
 class SplashScreen:

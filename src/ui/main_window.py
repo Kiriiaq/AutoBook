@@ -1,16 +1,17 @@
 #!/usr/bin/env python3
 """Interface graphique moderne pour Album Maker avec CustomTkinter."""
 
-import customtkinter as ctk
-import tkinter as tk
-from tkinter import filedialog, messagebox
 import json
 import logging
-import threading
-from pathlib import Path
 import os
 import subprocess
 import sys
+import threading
+import tkinter as tk
+from pathlib import Path
+from tkinter import filedialog, messagebox
+
+import customtkinter as ctk
 
 # Debug mode via environment variable
 if os.environ.get("AUTOBOOK_DEBUG") == "1":
@@ -24,28 +25,45 @@ if getattr(sys, 'frozen', False):
 else:
     base_path = Path(__file__).parent
 
-from src.core.models import Trip
-from src.core.pdf_generator import PDFGenerator, GenerationCancelled
-from src.core.project import BookProject, ProjectLibrary
 from src.config.settings import Settings
-from src.config.themes import get_theme_names, get_template_names, get_template, get_theme, ALBUM_TEMPLATES, COLOR_THEMES
-from src.ui.components.project_library import ProjectLibraryPanel
+from src.config.themes import (
+    ALBUM_TEMPLATES,
+    get_template,
+    get_theme,
+    get_theme_names,
+)
+from src.core.models import Trip
+from src.core.pdf_generator import GenerationCancelled, PDFGenerator
+from src.core.project import BookProject, ProjectLibrary
 
-# Refonte UX v2 (2026)
+# Refonte UX v2 (2026) — imports reduits aux composants reellement
+# utilises (Lot D audit : les composants/listes morts sont dans _archive/)
 from src.ui.components import (
-    COLORS as DS_COLORS, FONTS, SPACING, RADIUS, DIMENSIONS,
-    GROUPS, GroupKey, UIMode, MODE, BEGINNER_GROUPS, ADVANCED_GROUPS,
-    IconLoader, GroupCard, PreviewPane, ToastManager,
-    ModeToggle, WizardWindow, QuickDropZone,
-    OptionCardGroup, OptionChoice,
-    PAGE_FORMAT_CHOICES, ORIENTATION_CHOICES, COVER_STYLE_CHOICES,
-    SORT_CHOICES, PHOTO_FILTER_CHOICES, PHOTO_STYLE_CHOICES,
-    LAYOUT_MODE_CHOICES, TEMPLATE_CHOICES,
-    # Refonte 2026.2 — compacité + workflow
-    Stepper, CollapsibleSidebar, CommandPalette,
+    COLORS as DS_COLORS,
+)
+from src.ui.components import (
+    FONTS,
+    GROUPS,
+    PAGE_FORMAT_CHOICES,
+    RADIUS,
+    SORT_CHOICES,
+    SPACING,
+    TEMPLATE_CHOICES,
+    CollapsibleSidebar,
     # Refonte 2026.4 — themes visuels + palette de couleurs
     ColorPicker,
+    CommandPalette,
+    GroupKey,
+    IconLoader,
+    OptionCardGroup,
+    OptionChoice,
+    PreviewPane,
+    # Refonte 2026.2 — compacité + workflow
+    Stepper,
+    ToastManager,
+    WizardWindow,
 )
+from src.ui.components.project_library import ProjectLibraryPanel
 
 # Configuration CustomTkinter
 ctk.set_appearance_mode("light")
@@ -299,10 +317,9 @@ class AlbumMakerGUI(ctk.CTk):
         # Bibliotheque multi-projets (multi-sources)
         self.library = ProjectLibrary.load()
 
-        # Mode UI : le toggle a ete supprime de l'IHM. On force UIMode.ADVANCED
-        # (= toutes les cartes visibles) pour eviter que d'anciennes configs
-        # persistees forcent un mode restrictif.
-        self._ui_mode = UIMode.ADVANCED
+        # Mode UI : le toggle Debutant/Avance/Expert a ete supprime de l'IHM
+        # (toutes les cartes sont toujours visibles). Le code associe est
+        # dans _archive/ (Lot D audit, M-08/M-12).
 
         # Etat de traitement (Lot D : double-clic, annulation)
         self._busy = False
@@ -492,7 +509,6 @@ class AlbumMakerGUI(ctk.CTk):
         self.preview_pane = PreviewPane(
             self,
             render_callback=self._render_preview_pdf,
-            estimator_callback=self._estimate_album,
             is_busy_callback=lambda: getattr(self, "_busy", False),
             config_callback=self._preview_live_config,
             width=380,
@@ -1039,7 +1055,6 @@ class AlbumMakerGUI(ctk.CTk):
         )
         self.format_group.grid(row=1, column=0, columnspan=2, sticky="ew",
                                  pady=(0, 8))
-        format_menu = self.format_group  # compat
 
         # Orientation
         ctk.CTkLabel(grid, text="Orientation:", font=("Segoe UI", 12)).grid(row=2, column=0, sticky="w", pady=4)
@@ -1244,7 +1259,6 @@ class AlbumMakerGUI(ctk.CTk):
             accent_color=GROUPS[GroupKey.PHOTOS]["accent"],
         )
         self.sort_group.pack(fill="x", pady=(0, 8))
-        sort_menu = self.sort_group  # compat
 
     def _create_template_card(self, parent):
         """Carte templates."""
@@ -1285,7 +1299,6 @@ class AlbumMakerGUI(ctk.CTk):
             accent_color=GROUPS[GroupKey.STYLE]["accent"],
         )
         self.template_group.pack(fill="x", pady=(0, 8))
-        template_menu = self.template_group  # compat
 
         self.template_desc = ctk.CTkLabel(
             card.content,
@@ -1346,7 +1359,7 @@ class AlbumMakerGUI(ctk.CTk):
 
             lbl = ctk.CTkLabel(size_frame, text=f"{var.get()}pt", width=35, font=("Segoe UI", 10))
             lbl.pack(side="left")
-            var.trace_add("write", lambda *_, v=var, l=lbl: l.configure(text=f"{v.get()}pt"))
+            var.trace_add("write", lambda *_, v=var, lab=lbl: lab.configure(text=f"{v.get()}pt"))
 
         # Text alignment
         ctk.CTkLabel(grid, text="Alignement:", font=("Segoe UI", 11)).grid(row=4, column=0, sticky="w", pady=(8, 2))
@@ -1872,7 +1885,6 @@ class AlbumMakerGUI(ctk.CTk):
             c.delete("all")
             c.update_idletasks()
             w = max(c.winfo_width(), 360)
-            h = 240
             # 4 cellules
             n_cells = 4
             gap = 14
@@ -2127,12 +2139,6 @@ class AlbumMakerGUI(ctk.CTk):
             "<Configure>", lambda _e: _draw_cover_align_preview(),
         )
         self.after(120, _draw_cover_align_preview)
-
-    def _get_alignment_preview(self):
-        """Conserve pour compat retro (logs/tests). N'est plus utilise dans l'UI."""
-        h = self.horizontal_alignment.get()
-        v = self.vertical_alignment.get()
-        return f"Position: {h} / {v}"
 
     # ==================== Nouvelles cartes avancées ====================
 
@@ -2777,7 +2783,7 @@ class AlbumMakerGUI(ctk.CTk):
         ctk.CTkLabel(grid, text="Template:", font=("Segoe UI", 11)).grid(row=row, column=0, sticky="w", pady=4)
 
         # Importer les templates disponibles
-        from src.utils.folder_title_generator import TITLE_TEMPLATES, get_template_names as get_title_templates
+        from src.utils.folder_title_generator import get_template_names as get_title_templates
         template_names = get_title_templates()
 
         self.title_template_menu = ctk.CTkOptionMenu(
@@ -2868,34 +2874,6 @@ class AlbumMakerGUI(ctk.CTk):
         self.auto_titles_preview.pack(anchor="w", pady=(8, 0))
 
         # Plus d'etat initial a appliquer : les champs sont toujours editables.
-
-    def _on_auto_titles_toggle(self):
-        """No-op : la case "Activer..." a ete retiree de l'UI.
-
-        Cette methode reste appelable au cas ou du code legacy l'invoque
-        (reset_auto_titles, persistence, etc.) mais ne fait plus rien.
-        """
-        return
-        # Code legacy ci-dessous (jamais execute) — conserve en commentaire
-        # pour reference si on doit reactiver l'option un jour.
-        enabled = self.auto_titles_enabled.get()
-        state = "normal" if enabled else "disabled"
-
-        # Mettre à jour l'état des widgets enfants
-        for widget in self.auto_titles_options.winfo_children():
-            try:
-                if hasattr(widget, 'configure'):
-                    widget.configure(state=state)
-            except:
-                pass
-            # Pour les frames, parcourir les enfants
-            if isinstance(widget, ctk.CTkFrame):
-                for child in widget.winfo_children():
-                    try:
-                        if hasattr(child, 'configure'):
-                            child.configure(state=state)
-                    except:
-                        pass
 
     def _on_title_template_change(self, template_name):
         """Applique un template de titre prédéfini."""
@@ -3240,16 +3218,6 @@ class AlbumMakerGUI(ctk.CTk):
             CommandPalette(self, actions)
         except Exception:
             logging.exception("Cannot open command palette")
-        return "break"
-
-    def _shortcut_set_mode(self, mode):
-        try:
-            if hasattr(self, "mode_toggle"):
-                self.mode_toggle.set(mode)
-            else:
-                self._on_mode_change(mode)
-        except Exception:
-            logging.exception("Shortcut set_mode failed")
         return "break"
 
     def _flash_highlight(self, widget, duration_ms: int = 500):
@@ -3782,8 +3750,8 @@ class AlbumMakerGUI(ctk.CTk):
         marges, fond perdu, profil couleur, conseil de support, etc.) avec
         une mise en page propre. On l'ouvre dans le navigateur par defaut.
         """
-        from tkinter import filedialog
         from datetime import datetime
+        from tkinter import filedialog
         try:
             from src.config.themes import get_theme
             theme = get_theme(self.theme_name.get()) or {}
@@ -4831,69 +4799,13 @@ class AlbumMakerGUI(ctk.CTk):
 
     # ==================== Refonte UX v2 (2026) ====================
 
-    def _ui_mode_flag_path(self):
-        return Path.home() / ".autobook" / "ui_mode.json"
+    # M-08 (Lot D audit) : les methodes du mode UI Debutant/Avance/Expert
+    # (_load_ui_mode, _persist_ui_mode, _on_mode_change, _shortcut_set_mode)
+    # et de l'ancienne drop-zone (_maybe_create_drop_zone,
+    # _quick_create_project) ont ete retirees — plus aucun appelant.
 
     def _wizard_flag_path(self):
         return Path.home() / ".autobook" / "wizard_seen"
-
-    def _load_ui_mode(self):
-        try:
-            p = self._ui_mode_flag_path()
-            if p.exists():
-                data = json.loads(p.read_text(encoding="utf-8"))
-                return UIMode(data.get("mode", UIMode.BEGINNER.value))
-        except Exception:
-            pass
-        return UIMode.BEGINNER
-
-    def _persist_ui_mode(self, mode):
-        try:
-            p = self._ui_mode_flag_path()
-            p.parent.mkdir(parents=True, exist_ok=True)
-            p.write_text(json.dumps({"mode": mode.value}), encoding="utf-8")
-        except Exception:
-            logging.exception("Cannot persist UI mode")
-
-    def _on_mode_change(self, mode):
-        # Plus de toast au changement de mode : c'est repetitif et l'icone
-        # du ModeToggle (Debutant/Avance/Expert) suffit a indiquer le mode.
-        # La description du mode reste accessible en survol du bouton.
-        self._ui_mode = mode
-        self._persist_ui_mode(mode)
-
-    def _maybe_create_drop_zone(self):
-        """No-op depuis la refonte 2026.2.
-
-        Auparavant : bandeau 'glisser dossier' affiche sous le header apres
-        le 1er album. Desormais la sidebar de gauche heberge un bouton
-        '+ Nouveau projet' toujours visible, qui couvre le meme usage sans
-        consommer 80 px verticaux dans la zone centrale.
-        """
-        return
-
-    def _quick_create_project(self, folder):
-        """Cree un projet rapide depuis un dossier (reutilise la config courante)."""
-        src = Path(folder)
-        name = src.name or "Nouveau projet"
-        out = str(src / f"{name}.pdf")
-        snap = self._snapshot_settings_dict()
-        snap["input_folder"] = folder
-        snap["output_file"] = out
-        project = BookProject(
-            name=name, source_dir=folder, output_path=out,
-            template=self.template_var.get() if hasattr(self, "template_var") else "Voyage",
-            settings=snap,
-        )
-        self.library.add(project)
-        self.library.set_current(project.id)
-        self.library.save()
-        self.library_panel.refresh()
-        if hasattr(self, "toasts"):
-            self.toasts.success(
-                f"Projet '{name}' cree avec la configuration courante",
-                duration=3500,
-            )
 
     def _wire_choice_group_sync(self):
         """Synchronise StringVar -> OptionCardGroup (sens descendant).
@@ -5013,24 +4925,9 @@ class AlbumMakerGUI(ctk.CTk):
             logging.warning("Preview render failed: %s", exc)
             return None
 
-    def _estimate_album(self):
-        """Renvoie un dict pour l'estimateur du PreviewPane."""
-        try:
-            input_path = Path(self.input_folder.get())
-            trip_file = input_path / "trip.json"
-            if not trip_file.exists():
-                return {}
-            with open(trip_file, "r", encoding="utf-8") as f:
-                trip_data = json.load(f)
-            trip = Trip.from_json(trip_data, input_folder=input_path)
-            n_photos = sum(len(getattr(s, "photos", [])) for s in trip.steps)
-            ppp = max(1, int(self.photos_per_page.get()))
-            n_pages = max(1, n_photos // ppp + 4)  # +4 pour cover/intro/etc
-            size_mb = round(n_pages * 0.6, 1)
-            cost = round(n_pages * 0.30, 2)
-            return {"pages": n_pages, "size_mb": size_mb, "cost_eur": cost}
-        except Exception:
-            return {}
+    # M-13 (Lot D audit) : _estimate_album retire — l'estimateur visuel du
+    # PreviewPane avait deja ete supprime, le callback rechargeait tout le
+    # voyage pour rien.
 
     def _maybe_show_wizard(self):
         """Wizard d'onboarding au premier lancement (bibliotheque vide uniquement)."""

@@ -16,7 +16,6 @@ import customtkinter as ctk
 
 from src.core.project import BookProject, ProjectLibrary
 
-
 # Tokens de design inline (autonome - duplique depuis main_window.COLORS)
 COLORS = {
     "primary": "#3B82F6",

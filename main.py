@@ -4,9 +4,9 @@ AutoBook v1.0.0 - Professional Album Maker
 Main entry point for the application.
 """
 
-import sys
-import os
 import io
+import os
+import sys
 from pathlib import Path
 
 # PyInstaller stdout/stderr fix
@@ -62,6 +62,7 @@ def main():
     """
     import time
     import tkinter as tk
+
     from src.utils.splash_screen import SplashScreen
 
     debug = os.environ.get("AUTOBOOK_DEBUG", "0") == "1"

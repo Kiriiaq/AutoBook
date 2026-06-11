@@ -12,8 +12,6 @@ from pathlib import Path
 from openpyxl import Workbook
 from openpyxl.styles import Alignment, Border, Font, PatternFill, Side
 from openpyxl.utils import get_column_letter
-from openpyxl.worksheet.table import Table, TableStyleInfo
-
 
 HEADER_FILL = PatternFill("solid", fgColor="1E293B")
 HEADER_FONT = Font(bold=True, color="FFFFFF", size=11)

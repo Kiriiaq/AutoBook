@@ -18,7 +18,12 @@ from typing import Callable, Optional
 import customtkinter as ctk
 
 from src.ui.components.design_system import (
-    COLORS, FONTS, RADIUS, SPACING, DIMENSIONS, TRANSITIONS,
+    COLORS,
+    DIMENSIONS,
+    FONTS,
+    RADIUS,
+    SPACING,
+    TRANSITIONS,
 )
 from src.ui.components.icons import IconLoader
 
@@ -46,7 +51,6 @@ class PreviewPane(ctk.CTkFrame):
         self,
         parent,
         render_callback: Optional[Callable[[Path], Optional[Path]]] = None,
-        estimator_callback: Optional[Callable[[], dict]] = None,
         is_busy_callback: Optional[Callable[[], bool]] = None,
         config_callback: Optional[Callable[[], dict]] = None,
         width: int = DIMENSIONS["preview_pane_width"],
@@ -63,7 +67,6 @@ class PreviewPane(ctk.CTkFrame):
         self.pack_propagate(False)
         self.grid_propagate(False)
         self.render_callback = render_callback
-        self.estimator_callback = estimator_callback
         # D-05 : callback optionnel pour savoir si l'app principale est en
         # cours de generation. Si True, on saute le render du preview pour
         # eviter la race condition sur le cache et le tempfile partage.
@@ -173,13 +176,8 @@ class PreviewPane(ctk.CTkFrame):
             hover_color=COLORS["border"], command=self._next_page,
         ).pack(side="right")
 
-        # Estimateur supprime : le bloc gris (bg_hover, corner_radius) en bas
-        # du preview pane etait visuellement polluant. Les infos pages/Mo/cout
-        # ne sont pas critiques pour le rendu de l'apercu. On garde quand meme
-        # les attributs en stubs pour que update_estimator() reste appelable
-        # sans casser le code existant.
-        self.estimator_frame = None
-        self.estimator_lbl = None
+        # M-13 (Lot D audit) : l'estimateur (pages / Mo / cout) a ete
+        # entierement retire — il n'avait plus de widget depuis la refonte.
 
         self.after(50, self._render_schematic)
 
@@ -224,27 +222,6 @@ class PreviewPane(ctk.CTkFrame):
     def set_render_callback(self, cb: Callable[[Path], Optional[Path]]) -> None:
         self.render_callback = cb
 
-    def set_estimator_callback(self, cb: Callable[[], dict]) -> None:
-        self.estimator_callback = cb
-
-    def update_estimator(self) -> None:
-        # L'estimateur visuel a ete supprime. Cette methode reste appelable
-        # mais ne met plus a jour de widget (no-op silencieux). On garde le
-        # callback pour ne rien casser ailleurs si du code l'appelle encore.
-        if self.estimator_callback is None or self.estimator_lbl is None:
-            return
-        try:
-            data = self.estimator_callback() or {}
-            pages = data.get("pages", "?")
-            size_mb = data.get("size_mb", "?")
-            cost = data.get("cost_eur", None)
-            text = f"Album estime : {pages} pages • ~{size_mb} Mo"
-            if cost:
-                text += f" • impression ~{cost:.2f} €"
-            self.estimator_lbl.configure(text=text)
-        except Exception:
-            pass
-
     # ----- Rendu ---------------------------------------------------------
 
     def _refresh_now(self) -> None:
@@ -260,7 +237,6 @@ class PreviewPane(ctk.CTkFrame):
                 pass
 
         self._set_status("Mise a jour...", COLORS["warning"])
-        self.update_estimator()
 
         if self.render_callback is None or not HAS_FITZ:
             self._render_schematic()

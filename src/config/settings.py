@@ -2,13 +2,15 @@
 Configuration par défaut du générateur d'albums.
 """
 
-import os
 import json
+import os
 from pathlib import Path
-from typing import Optional, Dict, Any
-from reportlab.lib.pagesizes import letter, landscape, A3, A4, A5, legal
+from typing import Dict, Optional
+
+from reportlab.lib.pagesizes import A3, A4, A5, landscape, legal, letter
 from reportlab.lib.units import cm
-from .themes import COLOR_THEMES, get_theme
+
+from .themes import get_theme
 
 
 class Settings:

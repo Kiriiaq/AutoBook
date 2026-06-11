@@ -22,7 +22,6 @@ from __future__ import annotations
 
 import argparse
 import hashlib
-import json
 import sys
 from pathlib import Path
 
@@ -190,7 +189,8 @@ def main() -> int:
             for d in res["diffs"]:
                 lines.append(f"  - {d}")
         if "reel_info" in res:
-            ri = res["reel_info"]; rf = res["ref_info"]
+            ri = res["reel_info"]
+            rf = res["ref_info"]
             lines.append(f"- Reel : {ri.get('pages','?')} pages, "
                           f"{ri.get('size',0)/1024:.1f} Ko, "
                           f"text_hash={(ri.get('text_sha256') or '')[:12]}")

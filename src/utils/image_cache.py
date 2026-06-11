@@ -2,13 +2,13 @@
 Module de cache pour les conversions d'images.
 """
 
-import os
 import hashlib
+import os
 import tempfile
 from pathlib import Path
 from typing import Optional, Tuple
-from PIL import Image
 
+from PIL import Image
 
 # Validation constants
 MIN_IMAGE_SIZE = 100  # Minimum 100 bytes

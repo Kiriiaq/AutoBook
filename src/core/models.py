@@ -5,13 +5,11 @@ Ce module contient les classes de données qui représentent la structure
 des informations de voyage extraites des fichiers JSON Polarsteps.
 """
 
+import logging
 from dataclasses import dataclass, field
-from datetime import datetime, date
+from datetime import date, datetime
 from pathlib import Path
 from typing import List, Optional
-import logging
-import re
-import unicodedata
 
 
 @dataclass
@@ -156,7 +154,6 @@ class Step:
         if not self.input_folder:
             return
 
-        from ..utils.path_utils import clean_folder_name
 
         self.photos = []
         self.videos = []

@@ -17,7 +17,7 @@ from typing import Callable, List, Optional
 
 import customtkinter as ctk
 
-from src.ui.components.design_system import COLORS, FONTS, RADIUS, SPACING
+from src.ui.components.design_system import COLORS, FONTS, SPACING
 
 
 class Stepper(ctk.CTkFrame):

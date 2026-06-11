@@ -43,6 +43,9 @@ include = ["src*", "model*", "services*", "ui*", "controller*"]
 [tool.ruff]
 target-version = "py311"
 line-length = 120
+# Lot D audit : le code mort archive n'est pas linte (indentation de
+# classe preservee, non importable).
+extend-exclude = ["_archive"]
 
 [tool.ruff.lint]
 select = ["E", "F", "W", "I"]

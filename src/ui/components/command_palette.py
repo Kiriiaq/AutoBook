@@ -18,7 +18,6 @@ import customtkinter as ctk
 
 from src.ui.components.design_system import COLORS, FONTS, RADIUS, SPACING
 
-
 Action = Tuple[str, Callable[[], None]]
 
 

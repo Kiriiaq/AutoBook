@@ -14,7 +14,6 @@ from typing import Optional
 import customtkinter as ctk
 
 from src.ui.components.design_system import COLORS, FONTS, RADIUS, SPACING
-from src.ui.components.icons import IconLoader
 
 
 class CollapsibleSidebar(ctk.CTkFrame):

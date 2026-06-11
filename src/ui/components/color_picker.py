@@ -20,8 +20,7 @@ from typing import Optional
 
 import customtkinter as ctk
 
-from src.ui.components.design_system import COLORS, FONTS, RADIUS, SPACING
-
+from src.ui.components.design_system import COLORS, FONTS, SPACING
 
 # ============================================================================
 # Palette : 8 colonnes x 8 lignes = 64 couleurs couvrant l'essentiel

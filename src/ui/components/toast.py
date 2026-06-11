@@ -8,7 +8,6 @@ import customtkinter as ctk
 
 from src.ui.components.design_system import COLORS, FONTS, RADIUS, SPACING
 
-
 _LEVELS = {
     "success": (COLORS["success"], COLORS["success_subtle"]),
     "warning": (COLORS["warning"], COLORS["warning_subtle"]),

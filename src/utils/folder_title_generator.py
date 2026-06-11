@@ -11,11 +11,10 @@ Analyse intelligente des noms de dossiers pour extraire:
 """
 
 import re
-import os
-from pathlib import Path
+from dataclasses import dataclass
 from datetime import datetime
-from typing import Optional, Dict, List, Tuple, Any
-from dataclasses import dataclass, field
+from pathlib import Path
+from typing import Any, Dict, List, Optional
 
 
 @dataclass
@@ -383,7 +382,7 @@ class FolderTitleGenerator:
         day = metadata.day or 1
 
         try:
-            date = datetime(year, month, day)
+            datetime(year, month, day)
 
             # Si on n'a pas le jour, utiliser un format sans jour
             if not metadata.day:

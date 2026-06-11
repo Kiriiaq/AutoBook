@@ -1,23 +1,18 @@
-from pathlib import Path
 import logging
-import re
-from typing import Optional, Union, List, Tuple, Dict
-import os
 import math
-import random
-from concurrent.futures import ThreadPoolExecutor, as_completed
+import os
+import tempfile
 import threading
+from concurrent.futures import ThreadPoolExecutor
+from pathlib import Path
+from typing import Dict, List, Optional, Tuple, Union
 
-from reportlab.lib.pagesizes import letter, landscape
-from reportlab.lib.utils import ImageReader
+from PIL import Image
+from reportlab.lib.colors import HexColor
+from reportlab.lib.pagesizes import landscape, letter
 from reportlab.pdfbase import pdfmetrics
 from reportlab.pdfbase.ttfonts import TTFont
-from reportlab.pdfbase.pdfmetrics import stringWidth
 from reportlab.pdfgen.canvas import Canvas
-from reportlab.lib.units import inch
-from reportlab.lib.colors import HexColor
-from PIL import Image
-import tempfile
 
 # Support HEIC/HEIF (Apple formats)
 try:
@@ -29,14 +24,14 @@ except ImportError:
 
 # Support RAW formats (NEF, CR2, ARW, DNG, etc.)
 try:
-    import rawpy
     import imageio
+    import rawpy
     RAW_SUPPORT = True
 except ImportError:
     RAW_SUPPORT = False
 
-from .models import Trip, Step
-from .font_manager import get_font_manager, UNICODE_RANGES, LANGUAGE_FONTS
+from .font_manager import LANGUAGE_FONTS, get_font_manager
+from .models import Step, Trip
 
 
 class GenerationCancelled(Exception):
@@ -246,7 +241,7 @@ class PDFGenerator:
                         logging.error(f"Erreur lors de l'enregistrement de la police {font_name}: {font_error}")
             if not font_registered:
                 logging.debug(f"Police non disponible : {font_name}")
-        
+
         # Définir les listes de polices avec leurs tailles
         # DejaVu est la police par défaut (européenne), puis les polices spécialisées
         FONT_LISTS = {
@@ -258,7 +253,7 @@ class PDFGenerator:
             'CAPTION': [("DejaVuSans", 9)],
             'DESCRIPTION': [("DejaVuSans", 10), ("NotoSansThai", 10), ("NotoSansCJKjp", 10)]
         }
-        
+
         # Sélectionner les polices disponibles ou utiliser Helvetica comme repli
         MAIN_FONT = ("Helvetica", 11)
         BOLD_FONT = ("Helvetica-Bold", 11)
@@ -308,20 +303,20 @@ class PDFGenerator:
         TITLE_HEADING_FONT = ("Helvetica-Bold", 28)
         CAPTION_FONT = ("Helvetica-Oblique", 9)
         DESCRIPTION_FONT = ("Helvetica", 10)
-    
+
     # Définir une palette de couleurs (à ajouter après les définitions de police)
     PRIMARY_COLOR = HexColor("#1A3A5F")  # Bleu profond
     SECONDARY_COLOR = HexColor("#E8985E")  # Orange doux
     TERTIARY_COLOR = HexColor("#E0E0E0")  # Gris clair
     BACKGROUND_COLOR = HexColor("#F9F9F9")  # Fond très légèrement grisé
-    
+
     # Minimum space required at bottom of page before forcing a new page
     MIN_SPACE_REQUIRED = 8
-    
+
     # Page margins and spacing
     MARGIN = 20
     PHOTO_SPACING = 8  # Espacement fixe entre les photos (1.5 fois la marge)
-    
+
     def __init__(self, output: str, landscape_mode: bool = False, photos_per_page: int = 2,
                  include_cover: bool = True, skip_missing_photos: bool = True,
                  input_folder: Optional[str] = None, theme_name: str = "Classique",
@@ -562,16 +557,7 @@ class PDFGenerator:
         self.TERTIARY_COLOR = HexColor(self.theme.get('accent_color', '#C9A961'))
         self.BACKGROUND_COLOR = HexColor(self.theme.get('background_color', '#FFFFFF'))
         self.TEXT_COLOR = HexColor(self.theme.get('text_color', '#2C2C2C'))
-        
-        # Photo placement configurations based on photos_per_page
-        self.photo_layouts = {
-            4: [(0, 0.5, 0.5, 0.5), (0.5, 0.5, 0.5, 0.5), (0, 0, 0.5, 0.5), (0.5, 0, 0.5, 0.5)],  # 2x2 grid
-            3: [(0, 0.5, 1.0, 0.5), (0, 0, 0.5, 0.5), (0.5, 0, 0.5, 0.5)],  # 1 large top, 2 small bottom
-            2: [(0, 0.5, 1.0, 0.5), (0, 0, 1.0, 0.5)],  # Two photos stacked vertically
-            1: [(0, 0, 1.0, 1.0)]  # Single photo takes full page
-        }
-        
-        # Set up logging
+
         self.logger = logging.getLogger(__name__)
         if not self.logger.handlers:
             handler = logging.StreamHandler()
@@ -612,15 +598,6 @@ class PDFGenerator:
         # Si plus de 2 mots indonésiens sont trouvés, c'est probablement de l'indonésien
         return matches >= 2
 
-    def contains_special_chars(self, text: str) -> dict:
-        """Détecte tous les systèmes d'écriture spéciaux dans le texte."""
-        return {
-            'thai': self.contains_thai(text),
-            'japanese': self.contains_japanese(text),
-            'javanese': self.contains_javanese(text),
-            'indonesian': self.contains_indonesian(text)
-        }
-
     def _collect_all_text(self, trip: Trip) -> str:
         """Collecte tout le texte d'un voyage pour la détection de langue."""
         texts = [trip.name]
@@ -638,10 +615,10 @@ class PDFGenerator:
 
     def resolve_photo_path(self, photo_path: Union[Path, str]) -> Path:
         """Résout le chemin de la photo vers un chemin absolu.
-        
+
         Args:
             photo_path: Chemin relatif ou absolu de la photo
-            
+
         Returns:
             Chemin absolu vers la photo
         """
@@ -663,7 +640,7 @@ class PDFGenerator:
                 path = Path(photo_path)
         else:
             path = photo_path
-            
+
         # Essayer plusieurs stratégies de résolution
         possible_paths = [
             path,  # Chemin original
@@ -678,12 +655,12 @@ class PDFGenerator:
             # Chercher directement avec l'UUID
             self.input_folder / f"{path.stem}.jpg"
         ]
-        
+
         for possible_path in possible_paths:
             if possible_path.exists():
                 self.logger.info(f"Photo trouvée: {possible_path}")
                 return possible_path
-            
+
         self.logger.warning(f"Photo non trouvée: {photo_path}")
         self.logger.info(f"Chemins essayés: {[str(p) for p in possible_paths]}")
         return path
@@ -760,7 +737,7 @@ class PDFGenerator:
         date_text = self.filter_supported_chars(f"{start_date} - {end_date}", main_font[0])
         date_width = self.doc.stringWidth(date_text, main_font[0], main_font[1])
         self.doc.drawString((self.width - date_width) / 2, y_pos, date_text)
-        
+
         # Photo de couverture
         cover_photo_path = None
 
@@ -781,7 +758,7 @@ class PDFGenerator:
         # 3. Si aucune image personnalisée n'est trouvée, utiliser l'image par défaut du voyage
         if cover_photo_path is None and trip.cover_photo_path:
             cover_photo_path = self.resolve_photo_path(trip.cover_photo_path)
-        
+
         # 4. Afficher l'image (personnalisée ou par défaut)
         if cover_photo_path and cover_photo_path.exists():
             try:
@@ -843,7 +820,7 @@ class PDFGenerator:
         # Ajouter deux pages blanches avant la dernière de couverture
         self.new_page()  # Première page blanche
         self.new_page()  # Deuxième page blanche
-        
+
         # Dernière page blanche
         self.new_page()
 
@@ -879,53 +856,53 @@ class PDFGenerator:
         self.doc.setFont(*title_font)
         self.doc.drawString(left_margin, self.y_position, title_text)
         self.y_position -= 25
-        
+
         # Location with appropriate font
         location_text = f"{step.location.name}, {step.location.country}"
         location_font = self.global_fonts['BOLD'] if hasattr(self, 'global_fonts') else self.BOLD_FONT
         self.doc.setFont(*location_font)
         self.doc.drawString(left_margin, self.y_position, location_text)
         self.y_position -= 25
-        
+
         # Description with appropriate font
         if step.description:
             # Pass the global font information
             desc_font = self.global_fonts['DESCRIPTION'] if hasattr(self, 'global_fonts') else self.DESCRIPTION_FONT
             self.left_aligned_long_text(
-                step.description, 
-                is_description=True, 
+                step.description,
+                is_description=True,
                 left_margin=left_margin,
                 content_width=content_width,
                 custom_font=desc_font
             )
-        
+
         # Comments alignés à gauche — seulement si l'option est activee (B-02)
         if step.comments and self.enable_comments:
             # Titre des commentaires aligné à gauche
             self.doc.setFont(*title_font)
             self.doc.drawString(left_margin, self.y_position, "Commentaires")
             self.y_position -= 25
-            
+
             for comment in step.comments:
                 # Display commenter name with bold font
                 comment_name_font = self.global_fonts['BOLD'] if hasattr(self, 'global_fonts') else self.BOLD_FONT
                 self.left_aligned_long_text(
-                    f"{comment.follower.name}:", 
-                    bold=True, 
+                    f"{comment.follower.name}:",
+                    bold=True,
                     left_margin=left_margin,
                     content_width=content_width,
                     custom_font=comment_name_font
                 )
-                
+
                 # Display comment text with main font
                 comment_text_font = self.global_fonts['MAIN'] if hasattr(self, 'global_fonts') else self.MAIN_FONT
                 self.left_aligned_long_text(
-                    comment.text, 
+                    comment.text,
                     left_margin=left_margin,
                     content_width=content_width,
                     custom_font=comment_text_font
                 )
-        
+
         # Photos
         if step.photos:
             step_info = {
@@ -934,7 +911,7 @@ class PDFGenerator:
                 "location": f"{step.location.name}, {step.location.country}"
             }
             self.generate_step_photo_pages(step.photos, {"step": step_info})
-            
+
     def calculate_alignment_position(self, content_width: float, content_height: float,
                                        usable_width: float, usable_height: float,
                                        margin: float) -> Tuple[float, float]:
@@ -968,142 +945,6 @@ class PDFGenerator:
 
         return x_pos, y_pos
 
-    def calculate_edge_aligned_positions(self, photos_dimensions: List[Tuple[float, float]],
-                                          margin: float, spacing: float) -> List[Tuple[float, float]]:
-        """Calculate positions for multiple photos with edge alignment (inner edges aligned).
-
-        For 2 photos side by side: inner edges align on vertical center line
-        For 2 photos stacked: inner edges align on horizontal center line
-
-        Args:
-            photos_dimensions: List of (width, height) for each photo
-            margin: Page margin
-            spacing: Spacing between photos
-
-        Returns:
-            List of (x_pos, y_pos) for each photo
-        """
-        positions = []
-        num_photos = len(photos_dimensions)
-
-        if num_photos == 0:
-            return positions
-
-        page_center_x = self.width / 2
-        page_center_y = self.height / 2
-        half_spacing = spacing / 2
-
-        if num_photos == 1:
-            # Single photo: center it
-            w, h = photos_dimensions[0]
-            x = page_center_x - w / 2
-            y = page_center_y - h / 2
-            positions.append((x, y))
-
-        elif num_photos == 2:
-            w1, h1 = photos_dimensions[0]
-            w2, h2 = photos_dimensions[1]
-
-            # Check if photos are arranged horizontally (side by side) or vertically (stacked)
-            total_width_horizontal = w1 + w2 + spacing
-            total_height_vertical = h1 + h2 + spacing
-
-            # Determine arrangement based on aspect ratios - landscape photos side by side, portrait stacked
-            avg_aspect = (w1/h1 + w2/h2) / 2
-
-            if avg_aspect >= 1:  # Landscape orientation - side by side
-                # Inner edges meet at center with spacing
-                # Photo 1: right edge at center - half_spacing
-                # Photo 2: left edge at center + half_spacing
-                x1 = page_center_x - half_spacing - w1
-                x2 = page_center_x + half_spacing
-
-                # Vertically center both photos, aligning their inner (closest to center) edges
-                max_height = max(h1, h2)
-
-                if self.edge_alignment == "inner":
-                    # Align bottom edges (inner horizontal edge toward center)
-                    y1 = page_center_y - h1 / 2
-                    y2 = page_center_y - h2 / 2
-                else:
-                    # Default: center each photo vertically
-                    y1 = page_center_y - h1 / 2
-                    y2 = page_center_y - h2 / 2
-
-                positions.append((x1, y1))
-                positions.append((x2, y2))
-
-            else:  # Portrait orientation - stack vertically
-                # Inner edges meet at center with spacing
-                # Photo 1 (top): bottom edge at center + half_spacing
-                # Photo 2 (bottom): top edge at center - half_spacing
-                y1 = page_center_y + half_spacing
-                y2 = page_center_y - half_spacing - h2
-
-                # Horizontally center both
-                x1 = page_center_x - w1 / 2
-                x2 = page_center_x - w2 / 2
-
-                positions.append((x1, y1))
-                positions.append((x2, y2))
-
-        elif num_photos == 3:
-            # Three photos: arrange based on orientations
-            widths = [d[0] for d in photos_dimensions]
-            heights = [d[1] for d in photos_dimensions]
-
-            total_width = sum(widths) + (num_photos - 1) * spacing
-            max_height = max(heights)
-
-            # Start from left, centered horizontally
-            start_x = page_center_x - total_width / 2
-            x_pos = start_x
-
-            for i, (w, h) in enumerate(photos_dimensions):
-                # Align inner edges: photos on left align right edge, photos on right align left edge
-                if self.edge_alignment == "inner":
-                    # Bottom edges aligned on horizontal center
-                    y = page_center_y - h / 2
-                else:
-                    y = page_center_y - h / 2
-
-                positions.append((x_pos, y))
-                x_pos += w + spacing
-
-        elif num_photos == 4:
-            # 2x2 grid with inner edges aligned to center
-            w1, h1 = photos_dimensions[0]
-            w2, h2 = photos_dimensions[1]
-            w3, h3 = photos_dimensions[2]
-            w4, h4 = photos_dimensions[3]
-
-            # Top row
-            row1_height = max(h1, h2)
-            # Bottom row
-            row2_height = max(h3, h4)
-
-            # Inner edges at center
-            x1 = page_center_x - half_spacing - w1
-            x2 = page_center_x + half_spacing
-            x3 = page_center_x - half_spacing - w3
-            x4 = page_center_x + half_spacing
-
-            y1 = page_center_y + half_spacing
-            y2 = page_center_y + half_spacing
-            y3 = page_center_y - half_spacing - h3
-            y4 = page_center_y - half_spacing - h4
-
-            positions = [(x1, y1), (x2, y2), (x3, y3), (x4, y4)]
-
-        else:
-            # Fallback: simple grid layout
-            for i, (w, h) in enumerate(photos_dimensions):
-                x = margin + (i % 3) * (w + spacing)
-                y = self.height - margin - h - (i // 3) * (h + spacing)
-                positions.append((x, y))
-
-        return positions
-
     def draw_center_lines(self):
         """Draw center lines on the page for debugging/alignment visualization."""
         if not getattr(self, 'show_center_lines', False):
@@ -1131,414 +972,6 @@ class PDFGenerator:
 
         # Restore state
         self.doc.restoreState()
-
-    def _generate_grid_page(self, photos_with_info: List[Tuple[Path, float, bool]],
-                            margin: float, spacing: float,
-                            usable_width: float, usable_height: float) -> None:
-        """Génère une page avec photos en grille - méthode universelle.
-
-        Algorithme:
-        1. Déterminer le nombre optimal de colonnes/lignes
-        2. Calculer une hauteur uniforme pour toutes les photos
-        3. Calculer la largeur de chaque photo selon son ratio
-        4. Vérifier que la largeur totale tient dans la page, sinon réduire
-        5. Appliquer le centrage horizontal/vertical selon les options utilisateur
-        """
-        num_photos = len(photos_with_info)
-        if num_photos == 0:
-            return
-
-        # === ÉTAPE 1: Déterminer la grille optimale ===
-        cols, rows = self._calculate_optimal_grid(num_photos)
-
-        # === ÉTAPE 2: Calculer la hauteur uniforme pour toutes les photos ===
-        # Hauteur disponible = zone utilisable - espacements entre lignes
-        available_height = usable_height - (rows - 1) * spacing
-        row_height = available_height / rows
-
-        # === ÉTAPE 3: Calculer les dimensions de chaque photo ===
-        # Organiser les photos par lignes
-        photo_rows = []
-        for row_idx in range(rows):
-            start_idx = row_idx * cols
-            end_idx = min(start_idx + cols, num_photos)
-            row_photos = photos_with_info[start_idx:end_idx]
-            photo_rows.append(row_photos)
-
-        # Calculer les largeurs pour chaque ligne en préservant les ratios
-        all_row_data = []  # Liste de listes: [[(path, w, h), ...], ...]
-
-        for row_photos in photo_rows:
-            row_data = []
-            for photo_path, aspect_ratio, is_landscape in row_photos:
-                # Largeur basée sur la hauteur uniforme et le ratio
-                photo_h = row_height
-                photo_w = photo_h * aspect_ratio
-                row_data.append([photo_path, photo_w, photo_h, aspect_ratio])
-            all_row_data.append(row_data)
-
-        # === ÉTAPE 4: Vérifier et ajuster si la largeur dépasse ===
-        # Trouver le facteur d'échelle minimal nécessaire pour que toutes les lignes tiennent
-        scale_factor = 1.0
-
-        for row_data in all_row_data:
-            if not row_data:
-                continue
-            # Largeur totale de la ligne = somme des largeurs + espacements
-            total_row_width = sum(item[1] for item in row_data) + (len(row_data) - 1) * spacing
-
-            if total_row_width > usable_width:
-                # Calculer le facteur nécessaire pour cette ligne
-                needed_scale = usable_width / total_row_width
-                scale_factor = min(scale_factor, needed_scale)
-
-        # Appliquer le facteur d'échelle (avec une marge de sécurité de 2%)
-        scale_factor = scale_factor * 0.98  # Marge de sécurité
-        scale_factor = max(0.3, scale_factor)  # Minimum 30%
-
-        # Recalculer les dimensions avec ce facteur si nécessaire
-        if scale_factor < 1.0:
-            for row_data in all_row_data:
-                for item in row_data:
-                    item[2] = row_height * scale_factor  # nouvelle hauteur
-                    item[1] = item[2] * item[3]  # nouvelle largeur
-
-        # === ÉTAPE 5: Calculer les positions avec centrage ===
-        photo_data = []  # [(path, x, y, w, h), ...]
-
-        # Calculer la hauteur totale réelle de la mosaïque
-        actual_row_height = row_height * scale_factor
-        total_mosaic_height = rows * actual_row_height + (rows - 1) * spacing
-
-        # Position Y de départ selon l'alignement vertical
-        if self.vertical_alignment == "top":
-            start_y = self.height - margin
-        elif self.vertical_alignment == "bottom":
-            start_y = margin + total_mosaic_height
-        else:  # center
-            start_y = self.height / 2 + total_mosaic_height / 2
-
-        # Parcourir chaque ligne
-        current_y = start_y
-
-        for row_idx, row_data in enumerate(all_row_data):
-            if not row_data:
-                continue
-
-            # Calculer la largeur totale de cette ligne
-            total_row_width = sum(item[1] for item in row_data) + (len(row_data) - 1) * spacing
-
-            # Position X de départ selon l'alignement horizontal
-            if self.horizontal_alignment == "left":
-                start_x = margin
-            elif self.horizontal_alignment == "right":
-                start_x = self.width - margin - total_row_width
-            else:  # center
-                start_x = (self.width - total_row_width) / 2
-
-            # Placer chaque photo de la ligne
-            current_x = start_x
-            for photo_path, photo_w, photo_h, _ in row_data:
-                # Position Y: haut de la ligne moins la hauteur (PDF: origine en bas)
-                photo_y = current_y - photo_h
-                photo_data.append((photo_path, current_x, photo_y, photo_w, photo_h))
-                current_x += photo_w + spacing
-
-            # Passer à la ligne suivante
-            current_y -= actual_row_height + spacing
-
-        # === ÉTAPE 6: Appliquer l'alignement inner si activé ===
-        if self.edge_alignment == "inner" and num_photos >= 2:
-            photo_data = self._apply_inner_alignment_v2(photo_data, cols, rows, spacing)
-
-        # Dessiner toutes les photos
-        for photo_path, x, y, w, h in photo_data:
-            self.photo_with_position(photo_path, x, y, w, h)
-
-    def _calculate_optimal_grid(self, num_photos: int) -> Tuple[int, int]:
-        """Calcule le nombre optimal de colonnes et lignes pour N photos."""
-        if num_photos == 1:
-            return (1, 1)
-        elif num_photos == 2:
-            return (2, 1)
-        elif num_photos == 3:
-            return (3, 1)
-        elif num_photos == 4:
-            return (2, 2)
-        elif num_photos == 5:
-            return (3, 2)  # 3 + 2
-        elif num_photos == 6:
-            return (3, 2)
-        elif num_photos == 7:
-            return (4, 2)  # 4 + 3
-        elif num_photos == 8:
-            return (4, 2)
-        elif num_photos == 9:
-            return (3, 3)
-        elif num_photos == 10:
-            return (5, 2)
-        else:
-            # Pour plus de 10 photos, calculer dynamiquement
-            cols = min(5, math.ceil(math.sqrt(num_photos)))
-            rows = math.ceil(num_photos / cols)
-            return (cols, rows)
-
-    def _apply_inner_alignment_v2(self, photo_data: List[Tuple], cols: int, rows: int,
-                                   spacing: float) -> List[Tuple]:
-        """Applique l'alignement inner v2 - bords intérieurs alignés au centre de la page."""
-        if not photo_data or len(photo_data) < 2:
-            return photo_data
-
-        page_center_x = self.width / 2
-        page_center_y = self.height / 2
-        half_spacing = spacing / 2
-
-        # Réorganiser les données par position dans la grille
-        new_data = []
-
-        for i, (photo_path, orig_x, orig_y, w, h) in enumerate(photo_data):
-            row = i // cols
-            col = i % cols
-
-            # Calculer la nouvelle position X
-            if cols == 1:
-                x = page_center_x - w / 2
-            elif cols == 2:
-                if col == 0:
-                    x = page_center_x - half_spacing - w
-                else:
-                    x = page_center_x + half_spacing
-            else:
-                # Pour 3+ colonnes: centrer la colonne du milieu
-                center_col = cols // 2
-                if col < center_col:
-                    x = page_center_x - half_spacing - w - (center_col - 1 - col) * (w + spacing)
-                elif col == center_col and cols % 2 == 1:
-                    x = page_center_x - w / 2
-                else:
-                    offset_from_center = col - center_col if cols % 2 == 1 else col - center_col
-                    x = page_center_x + half_spacing + (offset_from_center - (0 if cols % 2 == 1 else 0)) * (w + spacing)
-
-            # Calculer la nouvelle position Y
-            if rows == 1:
-                y = page_center_y - h / 2
-            elif rows == 2:
-                if row == 0:
-                    y = page_center_y + half_spacing
-                else:
-                    y = page_center_y - half_spacing - h
-            else:
-                center_row = rows // 2
-                if row < center_row:
-                    y = page_center_y + half_spacing + (center_row - 1 - row) * (h + spacing)
-                elif row == center_row and rows % 2 == 1:
-                    y = page_center_y - h / 2
-                else:
-                    y = page_center_y - half_spacing - h - (row - center_row - (0 if rows % 2 == 1 else 0)) * (h + spacing)
-
-            new_data.append((photo_path, x, y, w, h))
-
-        return new_data
-
-    def _apply_inner_alignment(self, photo_data: List[Tuple], cols: int, rows: int,
-                                spacing: float, center_x: float, center_y: float) -> List[Tuple]:
-        """Applique l'alignement inner (bords intérieurs alignés au centre)."""
-        if not photo_data:
-            return photo_data
-
-        half_spacing = spacing / 2
-        new_data = []
-
-        for i, (photo_path, _, _, w, h) in enumerate(photo_data):
-            row = i // cols
-            col = i % cols
-
-            # Position X : aligner les bords intérieurs au centre vertical
-            if cols == 1:
-                x = center_x - w / 2
-            elif col < cols / 2:
-                # Colonne de gauche : bord droit vers le centre
-                x = center_x - half_spacing - w - (cols // 2 - 1 - col) * (w + spacing)
-                if cols == 2:
-                    x = center_x - half_spacing - w
-            else:
-                # Colonne de droite : bord gauche vers le centre
-                x = center_x + half_spacing + (col - cols // 2) * (w + spacing)
-                if cols == 2:
-                    x = center_x + half_spacing
-
-            # Position Y : aligner les bords intérieurs au centre horizontal
-            if rows == 1:
-                y = center_y - h / 2
-            elif row < rows / 2:
-                # Rangée du haut : bord bas vers le centre
-                y = center_y + half_spacing + (rows // 2 - 1 - row) * (h + spacing)
-                if rows == 2:
-                    y = center_y + half_spacing
-            else:
-                # Rangée du bas : bord haut vers le centre
-                y = center_y - half_spacing - h - (row - rows // 2) * (h + spacing)
-                if rows == 2:
-                    y = center_y - half_spacing - h
-
-            new_data.append((photo_path, x, y, w, h))
-
-        return new_data
-
-    def _apply_global_alignment(self, photo_data: List[Tuple], margin: float,
-                                 usable_width: float, usable_height: float) -> List[Tuple]:
-        """Applique l'alignement global (gauche/centre/droite, haut/centre/bas)."""
-        if not photo_data:
-            return photo_data
-
-        # Calculer le bounding box de toutes les photos
-        min_x = min(x for _, x, _, _, _ in photo_data)
-        max_x = max(x + w for _, x, _, w, _ in photo_data)
-        min_y = min(y for _, _, y, _, _ in photo_data)
-        max_y = max(y + h for _, _, y, _, h in photo_data)
-
-        content_width = max_x - min_x
-        content_height = max_y - min_y
-
-        # Calculer le décalage selon l'alignement horizontal
-        if self.horizontal_alignment == "left":
-            offset_x = margin - min_x
-        elif self.horizontal_alignment == "right":
-            offset_x = (self.width - margin - content_width) - min_x
-        else:  # center
-            offset_x = (self.width - content_width) / 2 - min_x
-
-        # Calculer le décalage selon l'alignement vertical
-        if self.vertical_alignment == "top":
-            offset_y = (self.height - margin - content_height) - min_y
-        elif self.vertical_alignment == "bottom":
-            offset_y = margin - min_y
-        else:  # center
-            offset_y = (self.height - content_height) / 2 - min_y
-
-        # Appliquer le décalage
-        return [(path, x + offset_x, y + offset_y, w, h) for path, x, y, w, h in photo_data]
-
-    def _generate_edge_aligned_page(self, photos_with_info: List[Tuple[Path, float, bool]],
-                                     margin: float, spacing: float,
-                                     usable_width: float, usable_height: float) -> None:
-        """Génère une page avec alignement des bords internes (inner edge alignment).
-
-        Les bords intérieurs des photos (les plus proches du centre de la page) sont alignés
-        pour créer une disposition homogène.
-        """
-        num_photos = len(photos_with_info)
-        page_center_x = self.width / 2
-        page_center_y = self.height / 2
-        half_spacing = spacing / 2
-
-        # Déterminer la disposition en grille
-        if num_photos <= 2:
-            cols = num_photos
-            rows = 1
-        elif num_photos <= 4:
-            cols = 2
-            rows = 2
-        elif num_photos <= 6:
-            cols = 3
-            rows = 2
-        elif num_photos <= 9:
-            cols = 3
-            rows = 3
-        else:
-            cols = 4
-            rows = (num_photos + 3) // 4
-
-        # Calculer les dimensions de cellule avec espacement
-        cell_width = (usable_width - (cols - 1) * spacing) / cols
-        cell_height = (usable_height - (rows - 1) * spacing) / rows
-
-        # Calculer les dimensions optimales pour chaque photo
-        dimensions = []
-        for photo_path, aspect_ratio, is_landscape in photos_with_info:
-            # Adapter la taille à la cellule tout en préservant le ratio
-            if aspect_ratio > cell_width / cell_height:
-                # Contrainte par la largeur
-                w = cell_width * 0.95
-                h = w / aspect_ratio
-            else:
-                # Contrainte par la hauteur
-                h = cell_height * 0.95
-                w = h * aspect_ratio
-            dimensions.append((w, h))
-
-        # Calculer les positions avec alignement des bords internes
-        if num_photos == 2:
-            w1, h1 = dimensions[0]
-            w2, h2 = dimensions[1]
-
-            # Photos côte à côte avec bords internes alignés au centre
-            x1 = page_center_x - half_spacing - w1
-            x2 = page_center_x + half_spacing
-
-            # Verticalement centrées
-            y1 = page_center_y - h1 / 2
-            y2 = page_center_y - h2 / 2
-
-            self.photo_with_position(photos_with_info[0][0], x1, y1, w1, h1)
-            self.photo_with_position(photos_with_info[1][0], x2, y2, w2, h2)
-
-        elif num_photos == 3:
-            # 3 photos en ligne
-            total_width = sum(d[0] for d in dimensions) + 2 * spacing
-            start_x = page_center_x - total_width / 2
-            x_pos = start_x
-
-            for i, ((photo_path, aspect_ratio, is_landscape), (w, h)) in enumerate(zip(photos_with_info, dimensions)):
-                y = page_center_y - h / 2
-                self.photo_with_position(photo_path, x_pos, y, w, h)
-                x_pos += w + spacing
-
-        elif num_photos == 4:
-            # Grille 2x2 avec bords internes alignés au centre
-            w1, h1 = dimensions[0]
-            w2, h2 = dimensions[1]
-            w3, h3 = dimensions[2]
-            w4, h4 = dimensions[3]
-
-            # Positions X : bords internes au centre vertical
-            x1 = page_center_x - half_spacing - w1
-            x2 = page_center_x + half_spacing
-            x3 = page_center_x - half_spacing - w3
-            x4 = page_center_x + half_spacing
-
-            # Positions Y : bords internes au centre horizontal
-            y1 = page_center_y + half_spacing
-            y2 = page_center_y + half_spacing
-            y3 = page_center_y - half_spacing - h3
-            y4 = page_center_y - half_spacing - h4
-
-            self.photo_with_position(photos_with_info[0][0], x1, y1, w1, h1)
-            self.photo_with_position(photos_with_info[1][0], x2, y2, w2, h2)
-            self.photo_with_position(photos_with_info[2][0], x3, y3, w3, h3)
-            self.photo_with_position(photos_with_info[3][0], x4, y4, w4, h4)
-
-        else:
-            # Grille générique pour 5+ photos avec espacement correct
-            # Calculer la position de départ pour centrer la grille
-            total_grid_width = cols * cell_width + (cols - 1) * spacing
-            total_grid_height = rows * cell_height + (rows - 1) * spacing
-            start_x = (self.width - total_grid_width) / 2
-            start_y = (self.height + total_grid_height) / 2  # Y depuis le haut
-
-            for i, ((photo_path, aspect_ratio, is_landscape), (w, h)) in enumerate(zip(photos_with_info, dimensions)):
-                row = i // cols
-                col = i % cols
-
-                # Position de la cellule
-                cell_x = start_x + col * (cell_width + spacing)
-                cell_y = start_y - (row + 1) * cell_height - row * spacing
-
-                # Centrer la photo dans sa cellule
-                x = cell_x + (cell_width - w) / 2
-                y = cell_y + (cell_height - h) / 2
-
-                self.photo_with_position(photo_path, x, y, w, h)
 
     def sort_photos(self, photos: List[Path], sort_method: str) -> List[Path]:
         """Sort photos based on the specified method."""
@@ -1663,7 +1096,7 @@ class PDFGenerator:
         # Séparer les photos par orientation
         landscape_photos = [(p, r) for p, r, is_l in photos_with_info if is_l]
         portrait_photos = [(p, r) for p, r, is_l in photos_with_info if not is_l]
-        
+
         # Cas spécifique: Une seule photo (quelle que soit son orientation)
         if len(photos_with_info) == 1:
             # Récupérer les données directement depuis l'élément unique
@@ -1697,7 +1130,7 @@ class PDFGenerator:
             # Dessiner la photo
             self.photo_with_position(photo_path, x_pos, y_pos, width, height)
             return
-        
+
         # Cas 1: Quatre photos horizontales en grille 2x2
         if len(landscape_photos) == 4 and len(portrait_photos) == 0:
             # Définir un espacement réduit (70% de l'espacement normal)
@@ -1779,7 +1212,7 @@ class PDFGenerator:
                 y_offset = (max_height - height) / 2
                 self.photo_with_position(photo, x_pos, base_y + y_offset, width, height)
                 x_pos += width + SPACING
-        
+
         # Cas 3: Photos portrait multiples (2+) - côte à côte ou en quinconce
         elif len(portrait_photos) >= 2 and len(landscape_photos) == 0:
             num_photos = len(portrait_photos)
@@ -1823,7 +1256,7 @@ class PDFGenerator:
                     y_offset = (max_height - height) / 2
                     self.photo_with_position(photo, x_pos, base_y + y_offset, width, height)
                     x_pos += width + SPACING
-            
+
             # Cas spécifique: Trois photos portrait - disposition côte à côte avec espacement
             elif len(portrait_photos) == 3 and len(landscape_photos) == 0:
                 # Calculer la largeur maximale pour chaque photo avec espacement
@@ -1932,53 +1365,7 @@ class PDFGenerator:
 
                     # Passer à la ligne suivante
                     y_pos -= row_height + REDUCED_SPACING
-                    
-                # Cas spécifique: Deux photos paysage empilées (ce cas n'est plus atteint car déjà traité)
-        elif len(landscape_photos) == 2 and len(portrait_photos) == 0:
-            layout_choice = random.randint(0, 1)
 
-            if layout_choice == 0:
-                # Option 1: Empilées verticalement
-                spacing = SPACING  # Espacement fixe
-                max_height = (usable_height - spacing) / 2
-
-                # Calculer dimensions optimisées
-                heights = []
-                widths = []
-                for photo, aspect_ratio in landscape_photos:
-                    # Pour les photos paysage (aspect_ratio > 1)
-                    width_if_max_height = max_height * aspect_ratio
-
-                    if width_if_max_height <= usable_width:
-                        # La photo peut utiliser toute la hauteur disponible
-                        height = max_height
-                        width = width_if_max_height
-                    else:
-                        # La photo est limitée par la largeur
-                        width = usable_width * 0.9  # 90% de la largeur pour garantir des marges
-                        height = width / aspect_ratio
-
-                    heights.append(height)
-                    widths.append(width)
-
-                # Calculer l'espace vertical total nécessaire
-                total_height = sum(heights) + spacing
-
-                # Calculer les dimensions totales
-                max_width = max(widths)
-
-                # Calculer la position de base selon l'alignement
-                base_x, base_y = self.calculate_alignment_position(max_width, total_height,
-                                                                    usable_width, usable_height, MARGIN)
-
-                # Dessiner les photos
-                y_pos = base_y + total_height
-                for i, ((photo, aspect_ratio), width, height) in enumerate(zip(landscape_photos, widths, heights)):
-                    # Centrer horizontalement chaque photo par rapport à la largeur max
-                    x_pos = base_x + (max_width - width) / 2
-                    y_pos -= height
-                    self.photo_with_position(photo, x_pos, y_pos, width, height)
-                    y_pos -= spacing
         else:
             # Cas génériques pour 5-9 photos ou orientations mixtes
             # Déterminer le nombre optimal de colonnes selon le nombre de photos
@@ -2453,20 +1840,20 @@ class PDFGenerator:
         """Wrap text to fit within max_width, en utilisant la même police pour tout le texte."""
         if font is None:
             font = self.MAIN_FONT
-        
+
         # Utiliser la police fournie sans la changer, car la langue a déjà été détectée
         # et la police appropriée a été sélectionnée dans left_aligned_long_text
         self.doc.setFont(*font)
-        
+
         words = text.split()
         lines = []
         current_line = []
         current_width = 0
-        
+
         for word in words:
             # Calculer la largeur du mot avec la police définie
             word_width = self.doc.stringWidth(word)
-            
+
             if current_line and current_width + word_width + self.doc.stringWidth(' ') > max_width:
                 lines.append(' '.join(current_line))
                 current_line = [word]
@@ -2477,31 +1864,31 @@ class PDFGenerator:
                 else:
                     current_width = word_width
                 current_line.append(word)
-        
+
         if current_line:
             lines.append(' '.join(current_line))
-        
+
         return lines
 
     def filter_supported_chars(self, text: str, font_name: str) -> str:
         """Filters characters not supported by the font while preserving formatting.
-        
+
         Args:
             text: Text to filter
             font_name: Font name
-            
+
         Returns:
             Filtered text that preserves newlines and formatting
         """
         if font_name not in self.registered_fonts or not text:
             return text
-            
+
         filtered_text = ""
         current_font = pdfmetrics.getFont(font_name)
-        
+
         # Special characters to always preserve
         preserved_chars = {'\n', '\r', '\t', ' '}
-        
+
         for char in text:
             if char in preserved_chars:
                 # Always preserve newlines and other formatting characters
@@ -2512,9 +1899,9 @@ class PDFGenerator:
             else:
                 # Replace unsupported visible characters with spaces
                 filtered_text += " "
-                
+
         return filtered_text
-        
+
     def left_aligned_long_text(self, text: str, is_description: bool = False, left_margin=None,
                         content_width=None, bold: bool = False, custom_font=None) -> None:
         """Affiche un texte long avec support multi-colonnes et espacement forcé pour les sauts de ligne."""
@@ -2595,7 +1982,7 @@ class PDFGenerator:
                     all_lines.append(('para_end', None))
 
             # Calculer la hauteur disponible pour les colonnes
-            available_height = self.y_position - self.MARGIN - self.MARGIN
+            self.y_position - self.MARGIN - self.MARGIN
             start_y = self.y_position
 
             # Distribuer les lignes dans les colonnes
@@ -2659,27 +2046,6 @@ class PDFGenerator:
         else:  # left (default)
             self.doc.drawString(x_margin, y_pos, line)
 
-    def draw_justified_text(self, text: str, x: float, y: float, width: float, font: tuple) -> None:
-        """Draw justified text by distributing spaces evenly."""
-        words = text.split()
-        if len(words) <= 1:
-            self.doc.drawString(x, y, text)
-            return
-
-        # Calculate total width of words without spaces
-        words_width = sum(self.doc.stringWidth(word, font[0], font[1]) for word in words)
-
-        # Calculate total space to distribute
-        total_space = width - words_width
-        space_between = total_space / (len(words) - 1) if len(words) > 1 else 0
-
-        # Draw words with calculated spacing
-        current_x = x
-        for word in words:
-            self.doc.drawString(current_x, y, word)
-            word_width = self.doc.stringWidth(word, font[0], font[1])
-            current_x += word_width + space_between
-    
     def register_japanese_fonts(self):
         """Enregistre les polices asiatiques téléchargées par le font_manager."""
         try:

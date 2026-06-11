@@ -12,12 +12,10 @@ verifient l'API publique des composants, pas leur rendu pixel-perfect.
 
 from __future__ import annotations
 
-import json
-from datetime import datetime, date
+from datetime import date, datetime
 from pathlib import Path
 
 import pytest
-
 
 # ===========================================================================
 # Configuration : Settings + themes
@@ -190,8 +188,9 @@ class TestBookProject:
         assert p.is_ready() is True
 
     def test_touch_updates_updated_at(self):
-        from src.core.project import BookProject
         import time
+
+        from src.core.project import BookProject
         p = BookProject()
         original = p.updated_at
         time.sleep(1.05)  # iso timespec=seconds
@@ -226,14 +225,14 @@ class TestProjectLibrary:
         assert lib.ready_projects() == []
 
     def test_add_sets_current_when_empty(self, tmp_path):
-        from src.core.project import ProjectLibrary, BookProject
+        from src.core.project import BookProject, ProjectLibrary
         lib = ProjectLibrary(path=tmp_path / "p.json")
         p = lib.add(BookProject(name="A"))
         assert lib.current_id == p.id
         assert lib.current() is p
 
     def test_add_doesnt_change_current_when_present(self, tmp_path):
-        from src.core.project import ProjectLibrary, BookProject
+        from src.core.project import BookProject, ProjectLibrary
         lib = ProjectLibrary(path=tmp_path / "p.json")
         a = lib.add(BookProject(name="A"))
         b = lib.add(BookProject(name="B"))
@@ -243,7 +242,7 @@ class TestProjectLibrary:
         assert b in list(lib)
 
     def test_remove_updates_current(self, tmp_path):
-        from src.core.project import ProjectLibrary, BookProject
+        from src.core.project import BookProject, ProjectLibrary
         lib = ProjectLibrary(path=tmp_path / "p.json")
         a = lib.add(BookProject(name="A"))
         b = lib.add(BookProject(name="B"))
@@ -253,14 +252,14 @@ class TestProjectLibrary:
         assert lib.current_id == b.id
 
     def test_remove_clears_current_when_last(self, tmp_path):
-        from src.core.project import ProjectLibrary, BookProject
+        from src.core.project import BookProject, ProjectLibrary
         lib = ProjectLibrary(path=tmp_path / "p.json")
         a = lib.add(BookProject(name="A"))
         lib.remove(a.id)
         assert lib.current_id is None
 
     def test_duplicate_creates_copy_with_new_id(self, tmp_path):
-        from src.core.project import ProjectLibrary, BookProject
+        from src.core.project import BookProject, ProjectLibrary
         lib = ProjectLibrary(path=tmp_path / "p.json")
         a = lib.add(BookProject(name="A", settings={"k": "v"}))
         copy = lib.duplicate(a.id)
@@ -276,7 +275,7 @@ class TestProjectLibrary:
         assert lib.get("nope") is None
 
     def test_update_replaces_existing(self, tmp_path):
-        from src.core.project import ProjectLibrary, BookProject
+        from src.core.project import BookProject, ProjectLibrary
         lib = ProjectLibrary(path=tmp_path / "p.json")
         a = lib.add(BookProject(name="A"))
         a.name = "B"
@@ -284,14 +283,14 @@ class TestProjectLibrary:
         assert lib.get(a.id).name == "B"
 
     def test_update_appends_if_missing(self, tmp_path):
-        from src.core.project import ProjectLibrary, BookProject
+        from src.core.project import BookProject, ProjectLibrary
         lib = ProjectLibrary(path=tmp_path / "p.json")
         new_p = BookProject(name="Lonely")
         lib.update(new_p)
         assert lib.get(new_p.id) is not None
 
     def test_save_load_roundtrip(self, tmp_path):
-        from src.core.project import ProjectLibrary, BookProject
+        from src.core.project import BookProject, ProjectLibrary
         path = tmp_path / "p.json"
         lib = ProjectLibrary(path=path)
         lib.add(BookProject(name="A", template="Voyage"))
@@ -317,7 +316,7 @@ class TestProjectLibrary:
         assert len(lib) == 0
 
     def test_ready_projects_filters_correctly(self, tmp_path):
-        from src.core.project import ProjectLibrary, BookProject
+        from src.core.project import BookProject, ProjectLibrary
         lib = ProjectLibrary(path=tmp_path / "p.json")
         src = tmp_path / "src"
         src.mkdir()
@@ -420,13 +419,12 @@ class TestDesignSystem:
             assert v % 2 == 0, f"Spacing {v} pas multiple de 2"
 
     def test_beginner_groups_is_subset_of_advanced(self):
-        from src.ui.components.design_system import BEGINNER_GROUPS, ADVANCED_GROUPS
+        from src.ui.components.design_system import ADVANCED_GROUPS, BEGINNER_GROUPS
         assert BEGINNER_GROUPS.issubset(ADVANCED_GROUPS)
 
     def test_get_group_color_fallback(self):
-        from src.ui.components.design_system import get_group_color, COLORS
         # GroupKey valide
-        from src.ui.components.design_system import GroupKey
+        from src.ui.components.design_system import COLORS, GroupKey, get_group_color
         c = get_group_color(GroupKey.SOURCE)
         assert c.startswith("#")
         # GroupKey invalide -> fallback primary
@@ -530,6 +528,7 @@ class TestCollapsibleSidebar:
 
     def test_set_content_after_init(self, ctk_root):
         import customtkinter as ctk
+
         from src.ui.components.collapsible_sidebar import CollapsibleSidebar
         sb = CollapsibleSidebar(ctk_root, title="X")
         # Attention : le contenu doit etre cree comme enfant de la sidebar
@@ -543,8 +542,8 @@ class TestProjectLibraryPanelCompactLayout:
     """Tests pour le nouveau mode compact_layout=True du ProjectLibraryPanel."""
 
     def test_compact_layout_builds(self, ctk_root, tmp_path):
-        from src.ui.components.project_library import ProjectLibraryPanel
         from src.core.project import ProjectLibrary
+        from src.ui.components.project_library import ProjectLibraryPanel
         lib = ProjectLibrary(path=tmp_path / "p.json")
         panel = ProjectLibraryPanel(
             ctk_root, library=lib, compact_layout=True,
@@ -553,8 +552,8 @@ class TestProjectLibraryPanelCompactLayout:
         panel.destroy()
 
     def test_wide_layout_builds(self, ctk_root, tmp_path):
-        from src.ui.components.project_library import ProjectLibraryPanel
         from src.core.project import ProjectLibrary
+        from src.ui.components.project_library import ProjectLibraryPanel
         lib = ProjectLibrary(path=tmp_path / "p.json")
         panel = ProjectLibraryPanel(
             ctk_root, library=lib, compact_layout=False,
