@@ -25,7 +25,7 @@ else:
     base_path = Path(__file__).parent
 
 from src.core.models import Trip
-from src.core.pdf_generator import PDFGenerator
+from src.core.pdf_generator import PDFGenerator, GenerationCancelled
 from src.core.project import BookProject, ProjectLibrary
 from src.config.settings import Settings
 from src.config.themes import get_theme_names, get_template_names, get_template, get_theme, ALBUM_TEMPLATES, COLOR_THEMES
@@ -680,6 +680,21 @@ class AlbumMakerGUI(ctk.CTk):
 
     # ==================== Utility Methods ====================
 
+    # Mention standard pour les options visibles dans l'apercu mais pas
+    # encore appliquees au PDF final (B-01/B-02, Lot A audit). Les controles
+    # correspondants sont desactives pour ne pas tromper l'utilisateur.
+    _TODO_NOTE = ("Options grisees : pas encore appliquees au PDF final "
+                  "(apercu uniquement).")
+
+    def _add_todo_note(self, parent):
+        """Ajoute la mention standard sous un bloc d'options non cablees."""
+        ctk.CTkLabel(
+            parent, text=self._TODO_NOTE,
+            font=("Segoe UI", 9, "italic"),
+            text_color=COLORS["text_muted"],
+            wraplength=420, justify="left",
+        ).pack(anchor="w", pady=(2, 0))
+
     def _mm_to_px(self, mm: float) -> int:
         """Convertit mm en pixels (72 DPI pour PDF)."""
         return int(mm * 72 / 25.4)
@@ -1146,10 +1161,14 @@ class AlbumMakerGUI(ctk.CTk):
             variable=self.show_page_numbers, corner_radius=4,
         ).pack(anchor="w", pady=2)
 
+        # B-01 (Lot A) : le cadre decoratif n'est pas encore rendu dans le
+        # PDF final — controle desactive en attendant l'implementation.
         ctk.CTkCheckBox(
-            card.content, text="Cadre décoratif autour de la page",
+            card.content, text="Cadre décoratif autour de la page (bientôt)",
             variable=self.decorative_border, corner_radius=4,
+            state="disabled",
         ).pack(anchor="w", pady=2)
+        self._add_todo_note(card.content)
 
         # Header / footer text — input courts
         hdr_grid = ctk.CTkFrame(card.content, fg_color="transparent")
@@ -1363,21 +1382,23 @@ class AlbumMakerGUI(ctk.CTk):
         self.line_spacing.trace_add("write", lambda *_: self.line_label.configure(text=f"{self.line_spacing.get():.1f}"))
 
         # ─── Refonte 2026.8 : style titre (italique / soulignement) ─────
-        ctk.CTkLabel(grid, text="Style titre :", font=("Segoe UI", 11)).grid(
+        # B-01 (Lot A audit) : style et couleurs titre/corps pas encore
+        # rendus dans le PDF final — controles desactives.
+        ctk.CTkLabel(grid, text="Style titre (bientôt) :", font=("Segoe UI", 11)).grid(
             row=7, column=0, sticky="w", pady=(8, 2))
         title_style_frame = ctk.CTkFrame(grid, fg_color="transparent")
         title_style_frame.grid(row=7, column=1, sticky="e", pady=(8, 2))
         ctk.CTkCheckBox(
             title_style_frame, text="Italique", variable=self.title_italic,
-            corner_radius=4, width=80,
+            corner_radius=4, width=80, state="disabled",
         ).pack(side="left", padx=(0, 6))
         ctk.CTkCheckBox(
             title_style_frame, text="Souligne", variable=self.title_underline,
-            corner_radius=4, width=80,
+            corner_radius=4, width=80, state="disabled",
         ).pack(side="left")
 
         # ─── Couleurs titre + corps ─────────────────────────────────────
-        ctk.CTkLabel(grid, text="Couleur titre :", font=("Segoe UI", 11)).grid(
+        ctk.CTkLabel(grid, text="Couleur titre (bientôt) :", font=("Segoe UI", 11)).grid(
             row=8, column=0, sticky="w", pady=2)
         tc_frame = ctk.CTkFrame(grid, fg_color="transparent")
         tc_frame.grid(row=8, column=1, sticky="e", pady=2)
@@ -1385,10 +1406,11 @@ class AlbumMakerGUI(ctk.CTk):
             tc_frame, variable=self.title_color,
         )
         self.title_color_picker.pack(side="left")
+        self.title_color_picker.set_enabled(False)
         ModernToolTip(self.title_color_picker,
-            "Couleur du titre principal — clique pour ouvrir la palette")
+            "Pas encore applique au PDF final (B-01 audit)")
 
-        ctk.CTkLabel(grid, text="Couleur corps :", font=("Segoe UI", 11)).grid(
+        ctk.CTkLabel(grid, text="Couleur corps (bientôt) :", font=("Segoe UI", 11)).grid(
             row=9, column=0, sticky="w", pady=2)
         bc_frame = ctk.CTkFrame(grid, fg_color="transparent")
         bc_frame.grid(row=9, column=1, sticky="e", pady=2)
@@ -1396,8 +1418,9 @@ class AlbumMakerGUI(ctk.CTk):
             bc_frame, variable=self.body_color,
         )
         self.body_color_picker.pack(side="left")
+        self.body_color_picker.set_enabled(False)
         ModernToolTip(self.body_color_picker,
-            "Couleur du texte courant (corps, paragraphes)")
+            "Pas encore applique au PDF final (B-01 audit)")
 
         # ─── Presets typo ───────────────────────────────────────────────
         # Label a gauche + bouton "+ Sauver ma typo" a droite, comme pour
@@ -1804,15 +1827,11 @@ class AlbumMakerGUI(ctk.CTk):
             corner_radius=6
         ).grid(row=1, column=1, sticky="e", pady=4)
 
-        # Edge alignment
-        ctk.CTkLabel(grid, text="Alignement bords:", font=("Segoe UI", 11)).grid(row=2, column=0, sticky="w", pady=4)
-        ctk.CTkSegmentedButton(
-            grid,
-            values=["none", "inner"],
-            variable=self.edge_alignment,
-            height=28,
-            corner_radius=6
-        ).grid(row=2, column=1, sticky="e", pady=4)
+        # B-03 (Lot A audit) : l'option "Alignement bords" (inner) a ete
+        # retiree de l'IHM — son implementation moteur n'a jamais ete
+        # branchee au rendu reel (methodes orphelines archivees). La
+        # variable est forcee a "none" pour neutraliser d'anciennes configs.
+        self.edge_alignment.set("none")
 
         # Show center lines checkbox (debug visuel — pas d'apercu ASCII)
         ctk.CTkCheckBox(
@@ -2190,8 +2209,10 @@ class AlbumMakerGUI(ctk.CTk):
         ModernToolTip(shadow_cb, "Ajoute une ombre légère sous chaque photo pour un effet de profondeur")
 
         # ─── Refonte 2026.8 : opacite / rotation / filtre ───────────────
+        # B-01 (Lot A audit) : ces trois effets ne sont pas encore rendus
+        # dans le PDF final — controles desactives pour ne pas tromper.
         ctk.CTkLabel(
-            card.content, text="Effets visuels :",
+            card.content, text="Effets visuels (bientôt) :",
             font=("Segoe UI", 11, "bold"),
             text_color=DS_COLORS["text"],
         ).pack(anchor="w", pady=(14, 4))
@@ -2208,6 +2229,7 @@ class AlbumMakerGUI(ctk.CTk):
         self.opa_slider = ctk.CTkSlider(
             opa_frame, from_=0.3, to=1.0,
             variable=self.photo_opacity, width=80,
+            state="disabled",
         )
         self.opa_slider.pack(side="left", padx=(0, 4))
         self.opa_label = ctk.CTkLabel(
@@ -2231,6 +2253,7 @@ class AlbumMakerGUI(ctk.CTk):
         self.prot_slider = ctk.CTkSlider(
             rot_frame, from_=-180, to=180,
             variable=self.photo_rotation, number_of_steps=72, width=80,
+            state="disabled",
         )
         self.prot_slider.pack(side="left", padx=(0, 4))
         self.prot_label = ctk.CTkLabel(
@@ -2249,12 +2272,15 @@ class AlbumMakerGUI(ctk.CTk):
         # Filtre photo
         ctk.CTkLabel(eff_grid, text="Filtre:", font=("Segoe UI", 11)).grid(
             row=2, column=0, sticky="w", pady=4)
-        ctk.CTkSegmentedButton(
+        self.photo_filter_seg = ctk.CTkSegmentedButton(
             eff_grid,
             values=["none", "bw", "sepia", "vintage"],
             variable=self.photo_filter,
             height=24, corner_radius=6,
-        ).grid(row=2, column=1, sticky="e", pady=4)
+            state="disabled",
+        )
+        self.photo_filter_seg.grid(row=2, column=1, sticky="e", pady=4)
+        self._add_todo_note(card.content)
 
     def _update_border_color_preview(self):
         """Met à jour l'aperçu de la couleur de bordure."""
@@ -2518,18 +2544,20 @@ class AlbumMakerGUI(ctk.CTk):
         grid.pack(fill="x", pady=(0, 4))
         grid.grid_columnconfigure((0, 1), weight=1)
 
-        # Grouper par
+        # Grouper par — B-02 (Lot A audit) : seul le groupement "step" est
+        # implemente dans le moteur, le menu est desactive en attendant.
         ctk.CTkLabel(
-            grid, text="Grouper par :", font=("Segoe UI", 11),
+            grid, text="Grouper par (bientôt) :", font=("Segoe UI", 11),
         ).grid(row=0, column=0, sticky="w", pady=4)
         group_menu = ctk.CTkOptionMenu(
             grid,
             variable=self.group_by,
             values=["step", "date", "location"],
             width=120, height=28, corner_radius=6,
+            state="disabled",
         )
         group_menu.grid(row=0, column=1, sticky="e", pady=4)
-        ModernToolTip(group_menu, "step = par etape de voyage · date = par jour · location = par lieu")
+        ModernToolTip(group_menu, "Pas encore applique au PDF : groupement par etape uniquement")
 
         # Format date
         ctk.CTkLabel(
@@ -2544,15 +2572,17 @@ class AlbumMakerGUI(ctk.CTk):
         date_menu.grid(row=1, column=1, sticky="e", pady=4)
         ModernToolTip(date_menu, "Comment les dates sont affichees dans l'album")
 
+        # B-02 (Lot A audit) : la table des matieres n'est pas generee par
+        # le moteur — case desactivee en attendant l'implementation.
         toc_cb = ctk.CTkCheckBox(
-            card.content, text="Inclure une table des matières",
+            card.content, text="Inclure une table des matières (bientôt)",
             variable=self.include_toc, corner_radius=4,
+            state="disabled",
         )
         toc_cb.pack(anchor="w", pady=(4, 6))
         ModernToolTip(
             toc_cb,
-            "Ajoute une page au debut du PDF qui liste les sections "
-            "avec des liens cliquables."
+            "Pas encore applique au PDF final."
         )
 
         # ───────────── Bloc 2 : SOURCES DE TEXTE ─────────────
@@ -2569,15 +2599,18 @@ class AlbumMakerGUI(ctk.CTk):
             comments_cb,
             "Affiche les commentaires Polarsteps sous chaque photo."
         )
+        # B-02 (Lot A audit) : option non cablee dans le moteur (les titres
+        # auto couvrent partiellement le besoin) — desactivee.
         folders_cb = ctk.CTkCheckBox(
             card.content,
-            text="Utiliser les noms de dossiers comme titres",
+            text="Utiliser les noms de dossiers comme titres (bientôt)",
             variable=self.use_folder_names, corner_radius=4,
+            state="disabled",
         )
         folders_cb.pack(anchor="w", pady=2)
         ModernToolTip(
             folders_cb,
-            "Prend le nom du dossier au lieu des metadonnees pour les titres."
+            "Pas encore applique au PDF final. Voir 'Titres automatiques'."
         )
 
         # ───────────── Bloc 3 : MISE EN VALEUR AUTO ─────────────
@@ -2585,24 +2618,30 @@ class AlbumMakerGUI(ctk.CTk):
             "3. Mise en valeur automatique",
             "Disposition intelligente selon l'orientation des photos.",
         )
+        # B-02 (Lot A audit) : smart_mosaic est depreciee (la disposition est
+        # toujours adaptative) et full_page_photos n'est pas cablee — cases
+        # desactivees pour ne pas suggerer un effet inexistant.
         mosaic_cb = ctk.CTkCheckBox(
-            card.content, text="Mosaïque intelligente",
+            card.content, text="Mosaïque intelligente (toujours active)",
             variable=self.smart_mosaic, corner_radius=4,
+            state="disabled",
         )
         mosaic_cb.pack(anchor="w", pady=2)
         ModernToolTip(
             mosaic_cb,
-            "Adapte la grille selon le format des photos (portrait/paysage)."
+            "La grille s'adapte deja automatiquement au format des photos."
         )
         fullpage_cb = ctk.CTkCheckBox(
-            card.content, text="Photos pleine page pour les panoramas",
+            card.content, text="Photos pleine page pour les panoramas (bientôt)",
             variable=self.full_page_photos, corner_radius=4,
+            state="disabled",
         )
         fullpage_cb.pack(anchor="w", pady=2)
         ModernToolTip(
             fullpage_cb,
-            "Les photos panoramiques occupent toute la page pour plus d'impact."
+            "Pas encore applique au PDF final."
         )
+        self._add_todo_note(card.content)
 
     def _reset_content(self):
         """Réinitialise les paramètres de contenu."""
@@ -2625,40 +2664,46 @@ class AlbumMakerGUI(ctk.CTk):
         grid.pack(fill="x")
         grid.grid_columnconfigure((0, 1), weight=1)
 
-        # PDF Quality
+        # B-02 (Lot A audit) : qualite PDF et cache d'images ne sont pas
+        # cables dans le moteur (le cache n'est jamais alimente) — controles
+        # desactives en attendant une vraie integration.
         row = 0
-        ctk.CTkLabel(grid, text="Qualité PDF:", font=("Segoe UI", 11)).grid(row=row, column=0, sticky="w", pady=4)
+        ctk.CTkLabel(grid, text="Qualité PDF (bientôt):", font=("Segoe UI", 11)).grid(row=row, column=0, sticky="w", pady=4)
         quality_menu = ctk.CTkOptionMenu(
             grid,
             variable=self.pdf_quality,
             values=["high", "medium", "low"],
-            width=120, height=28, corner_radius=6
+            width=120, height=28, corner_radius=6,
+            state="disabled",
         )
         quality_menu.grid(row=row, column=1, sticky="e", pady=4)
-        ModernToolTip(quality_menu, "Qualité de compression du PDF:\n• high = meilleure qualité, fichier plus gros\n• medium = équilibre qualité/taille\n• low = fichier compact, qualité réduite")
+        ModernToolTip(quality_menu, "Pas encore applique au PDF final.")
 
         # Cache quality
         row += 1
-        ctk.CTkLabel(grid, text="Qualité cache:", font=("Segoe UI", 11)).grid(row=row, column=0, sticky="w", pady=4)
+        ctk.CTkLabel(grid, text="Qualité cache (bientôt):", font=("Segoe UI", 11)).grid(row=row, column=0, sticky="w", pady=4)
         cache_frame = ctk.CTkFrame(grid, fg_color="transparent")
         cache_frame.grid(row=row, column=1, sticky="e", pady=4)
 
         self.cache_slider = ctk.CTkSlider(
-            cache_frame, from_=50, to=100, variable=self.cache_quality, width=80
+            cache_frame, from_=50, to=100, variable=self.cache_quality, width=80,
+            state="disabled",
         )
         self.cache_slider.pack(side="left", padx=(0, 4))
         self.cache_label = ctk.CTkLabel(cache_frame, text=f"{self.cache_quality.get()}%", width=45, font=("Segoe UI", 10))
         self.cache_label.pack(side="left")
         self.cache_quality.trace_add("write", lambda *_: self.cache_label.configure(text=f"{int(self.cache_quality.get())}%"))
-        ModernToolTip(self.cache_slider, "Qualité JPEG des images en cache (50-100%)")
+        ModernToolTip(self.cache_slider, "Pas encore applique au PDF final.")
 
         # Use cache checkbox
         cache_cb = ctk.CTkCheckBox(
-            card.content, text="Utiliser le cache d'images",
-            variable=self.use_cache, corner_radius=4
+            card.content, text="Utiliser le cache d'images (bientôt)",
+            variable=self.use_cache, corner_radius=4,
+            state="disabled",
         )
         cache_cb.pack(anchor="w", pady=(8, 4))
-        ModernToolTip(cache_cb, "Met en cache les conversions d'images pour accélérer les générations suivantes")
+        ModernToolTip(cache_cb, "Pas encore applique : le cache n'est pas alimente par le moteur.")
+        self._add_todo_note(card.content)
 
         # Clear cache button
         clear_btn = ctk.CTkButton(
@@ -3346,8 +3391,8 @@ class AlbumMakerGUI(ctk.CTk):
         self.log("Annulation demandee...")
         if hasattr(self, "toasts"):
             self.toasts.warning(
-                "Annulation demandee. Le projet en cours se termine, "
-                "les suivants ne demarreront pas.",
+                "Annulation demandee. La generation s'arrete a la "
+                "prochaine page.",
                 duration=4000,
             )
 
@@ -4129,6 +4174,8 @@ class AlbumMakerGUI(ctk.CTk):
 
             self.after(0, lambda: self._on_preview_success(str(preview_path)))
 
+        except GenerationCancelled:
+            self.after(0, self._on_cancelled)
         except Exception as e:
             error_msg = str(e)
             self.after(0, lambda msg=error_msg: self._on_error(msg))
@@ -4179,6 +4226,8 @@ class AlbumMakerGUI(ctk.CTk):
 
             self.after(0, self._on_success)
 
+        except GenerationCancelled:
+            self.after(0, self._on_cancelled)
         except Exception as e:
             error_msg = str(e)
             self.after(0, lambda msg=error_msg: self._on_error(msg))
@@ -4275,6 +4324,14 @@ class AlbumMakerGUI(ctk.CTk):
             pdf_quality=str(_g(getattr(self, "pdf_quality", None)) or "high"),
             use_cache=bool(_g(getattr(self, "use_cache", None), True)),
             cache_quality=int(_g(getattr(self, "cache_quality", None)) or 85),
+            # === Lot A audit : extras page + alignement couverture (B-01) ===
+            show_page_numbers=bool(_g(getattr(self, "show_page_numbers", None), False)),
+            header_text=str(_g(getattr(self, "header_text", None)) or ""),
+            footer_text=str(_g(getattr(self, "footer_text", None)) or ""),
+            cover_h_align=str(_g(getattr(self, "cover_h_align", None)) or "center"),
+            cover_v_align=str(_g(getattr(self, "cover_v_align", None)) or "center"),
+            # === Lot A audit : annulation cooperative (B-04) ===
+            cancel_event=self._cancel_event,
         )
 
     def _on_success(self):
@@ -4298,6 +4355,15 @@ class AlbumMakerGUI(ctk.CTk):
         self._set_busy(False)
 
         messagebox.showerror("Erreur", f"Une erreur est survenue:\n\n{error}")
+
+    def _on_cancelled(self):
+        """Fin de traitement suite a une annulation volontaire (B-04, Lot A)."""
+        self.log("Generation annulee.")
+        self.progress_bar.stop()
+        self._set_progress(0, "Annule")
+        self._set_busy(False)
+        if hasattr(self, "toasts"):
+            self.toasts.warning("Generation annulee.", duration=3000)
 
     def _validate_inputs(self):
         """Valide les entrées."""
@@ -4584,6 +4650,17 @@ class AlbumMakerGUI(ctk.CTk):
                 self.after(0, self._set_project_status, project.id, "done")
                 self.after(0, self.log,
                             f"[{i}/{total}] OK : {project.output_path}")
+            except GenerationCancelled:
+                # B-04 (Lot A) : annulation pendant le projet courant.
+                # Le projet repasse en "pending" (pas une erreur) et le
+                # batch s'arrete la.
+                project.last_status = "pending"
+                project.last_error = ""
+                skipped = total - i + 1
+                self.after(0, self._set_project_status, project.id, "pending")
+                self.after(0, self.log,
+                            f"[{i}/{total}] Annule pendant '{project.name}'.")
+                break
             except Exception as exc:
                 err_msg = str(exc)
                 project.last_status = "error"

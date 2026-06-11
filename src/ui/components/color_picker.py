@@ -146,6 +146,17 @@ class ColorPicker(ctk.CTkFrame):
         except Exception:
             pass
 
+    def set_enabled(self, enabled: bool) -> None:
+        """Active / desactive le picker (utilise pour les options non cablees)."""
+        try:
+            self._btn.configure(state="normal" if enabled else "disabled")
+            if enabled:
+                self._swatch.bind("<Button-1>", lambda _e: self._open_popup())
+            else:
+                self._swatch.unbind("<Button-1>")
+        except Exception:
+            pass
+
     def _set_color(self, color: str) -> None:
         c = self._sanitize(color)
         self.variable.set(c)

@@ -37,7 +37,14 @@ except ImportError:
 
 from .models import Trip, Step
 from .font_manager import get_font_manager, UNICODE_RANGES, LANGUAGE_FONTS
-from tqdm import tqdm
+
+
+class GenerationCancelled(Exception):
+    """Levee quand l'utilisateur annule la generation en cours (Lot A audit).
+
+    Interceptee par l'IHM pour distinguer une annulation volontaire d'une
+    vraie erreur (pas de popup d'erreur dans ce cas).
+    """
 
 
 class PDFGenerator:
@@ -368,7 +375,14 @@ class PDFGenerator:
                  # Qualite / cache (expose only)
                  pdf_quality: str = "high",
                  use_cache: bool = True,
-                 cache_quality: int = 85) -> None:
+                 cache_quality: int = 85,
+                 # === Lot A audit 2026-06 : options reellement appliquees ===
+                 show_page_numbers: bool = False,
+                 header_text: str = "",
+                 footer_text: str = "",
+                 cover_h_align: str = "center",
+                 cover_v_align: str = "center",
+                 cancel_event: Optional[threading.Event] = None) -> None:
         """Initialize the PDF generator.
 
         Args:
@@ -516,6 +530,17 @@ class PDFGenerator:
         self.pdf_quality = str(pdf_quality)
         self.use_cache = bool(use_cache)
         self.cache_quality = max(50, min(100, int(cache_quality)))
+
+        # === Lot A audit : extras de page (effectifs via draw_page_extras) ===
+        self.show_page_numbers = bool(show_page_numbers)
+        self.header_text = str(header_text or "")
+        self.footer_text = str(footer_text or "")
+        # Alignement dedie de la photo de couverture (page 1)
+        self.cover_h_align = str(cover_h_align or "center")
+        self.cover_v_align = str(cover_v_align or "center")
+        # Annulation cooperative : testee entre chaque etape et chaque page
+        # de photos (voir _check_cancelled).
+        self.cancel_event = cancel_event
 
         # Import settings to get page formats
         from ..config.settings import Settings
@@ -696,13 +721,19 @@ class PDFGenerator:
             self.generate_front_cover(trip)
 
         for step in trip.steps:
+            self._check_cancelled()
             self.generate_step_pages(step)
-            
+
         # Ajouter deux pages de couverture finales
         self.generate_back_cover(trip)
         self.new_page()  # Page blanche supplémentaire
 
         self.doc.save()
+
+    def _check_cancelled(self) -> None:
+        """Leve GenerationCancelled si l'annulation a ete demandee (Lot A)."""
+        if self.cancel_event is not None and self.cancel_event.is_set():
+            raise GenerationCancelled("Generation annulee par l'utilisateur")
 
     def generate_front_cover(self, trip: Trip) -> None:
         """Generate a front cover page with trip photo."""
@@ -722,9 +753,9 @@ class PDFGenerator:
         self.doc.setFont(*main_font)
         y_pos = self.height - 150
 
-        # Formater les dates au format JJ/MM/AAAA
-        start_date = trip.start_date.strftime('%d/%m/%Y')
-        end_date = trip.end_date.strftime('%d/%m/%Y')
+        # Formater les dates selon le format choisi par l'utilisateur (B-02)
+        start_date = trip.start_date.strftime(self.date_format)
+        end_date = trip.end_date.strftime(self.date_format)
 
         date_text = self.filter_supported_chars(f"{start_date} - {end_date}", main_font[0])
         date_width = self.doc.stringWidth(date_text, main_font[0], main_font[1])
@@ -768,9 +799,26 @@ class PDFGenerator:
                 new_width = img_width * ratio
                 new_height = img_height * ratio
 
-                # Centrer l'image en respectant l'espace pour le titre
-                x = (self.width - new_width) / 2
-                y = (self.height - new_height) / 2 - 50  # Décaler vers le bas pour laisser de la place au titre
+                # Position selon l'alignement dedie couverture (B-01, Lot A) :
+                # zone utile = page moins marges, moins 200 pt reserves en haut
+                # pour le titre et les dates.
+                zone_top = self.height - self.MARGIN - 200
+                zone_bottom = self.MARGIN
+                zone_h = zone_top - zone_bottom
+
+                if self.cover_h_align == "left":
+                    x = self.MARGIN
+                elif self.cover_h_align == "right":
+                    x = self.width - self.MARGIN - new_width
+                else:  # center
+                    x = (self.width - new_width) / 2
+
+                if self.cover_v_align == "top":
+                    y = zone_top - new_height
+                elif self.cover_v_align == "bottom":
+                    y = zone_bottom
+                else:  # center
+                    y = zone_bottom + (zone_h - new_height) / 2
 
                 # S'assurer que l'image ne dépasse pas les marges
                 if x < self.MARGIN:
@@ -814,8 +862,8 @@ class PDFGenerator:
         if not self.check_space(45):
             self.new_page()
 
-        # Formater la date au format JJ/MM/AAAA
-        formatted_date = step.date.strftime('%d/%m/%Y')
+        # Formater la date selon le format choisi par l'utilisateur (B-02)
+        formatted_date = step.date.strftime(self.date_format)
 
         # Use global fonts instead of per-element detection
         title_font = self.global_fonts['HEADING'] if hasattr(self, 'global_fonts') else self.HEADING_FONT
@@ -851,8 +899,8 @@ class PDFGenerator:
                 custom_font=desc_font
             )
         
-        # Comments alignés à gauche
-        if step.comments:
+        # Comments alignés à gauche — seulement si l'option est activee (B-02)
+        if step.comments and self.enable_comments:
             # Titre des commentaires aligné à gauche
             self.doc.setFont(*title_font)
             self.doc.drawString(left_margin, self.y_position, "Commentaires")
@@ -1580,6 +1628,8 @@ class PDFGenerator:
         photos_per_page = self.photos_per_page
 
         for i in range(0, len(all_photos_with_info), photos_per_page):
+            # Annulation cooperative entre chaque page de photos (Lot A)
+            self._check_cancelled()
             # Prendre un groupe de photos selon photos_per_page
             group = all_photos_with_info[i:i + photos_per_page]
             self._generate_photo_page(group, self.MARGIN)
@@ -2211,6 +2261,44 @@ class PDFGenerator:
             # On ne place pas le filigrane sur la couverture (page 1).
             if self.page_number > 1:
                 self.draw_watermark()
+
+        # Extras de page (B-01, Lot A) : en-tete, pied de page, numero.
+        # Jamais sur la couverture (page 1 quand elle est incluse).
+        is_cover = self.include_cover and self.page_number == 1
+        if not is_cover and (self.header_text or self.footer_text
+                             or self.show_page_numbers):
+            self.draw_page_extras()
+
+    def draw_page_extras(self) -> None:
+        """En-tete, pied de page et numero de page (B-01, Lot A audit).
+
+        Le numero de page est concatene au pied de page s'il y en a un,
+        sinon il est affiche seul, centre en bas.
+        """
+        try:
+            font = self.CAPTION_FONT
+            self.doc.saveState()
+            self.doc.setFillColor(self.TEXT_COLOR)
+            self.doc.setFont(font[0], font[1])
+
+            if self.header_text:
+                text = self.filter_supported_chars(self.header_text, font[0])
+                w = self.doc.stringWidth(text, font[0], font[1])
+                y = self.height - max(12.0, self.MARGIN * 0.6)
+                self.doc.drawString((self.width - w) / 2, y, text)
+
+            footer = self.filter_supported_chars(self.footer_text, font[0])
+            if self.show_page_numbers:
+                footer = (f"{footer}   ·   {self.page_number}"
+                          if footer else str(self.page_number))
+            if footer:
+                w = self.doc.stringWidth(footer, font[0], font[1])
+                y = max(6.0, self.MARGIN * 0.35)
+                self.doc.drawString((self.width - w) / 2, y, footer)
+
+            self.doc.restoreState()
+        except Exception as exc:
+            self.logger.warning(f"Page extras failed: {exc}")
 
     def draw_crop_marks(self) -> None:
         """Draw crop marks at page corners."""
