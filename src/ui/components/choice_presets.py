@@ -487,8 +487,12 @@ TEMPLATE_CHOICES = [
         preview_drawer=_draw_familial,
         preview_height=200,
     ),
+    # B-30 audit : les values correspondent desormais aux cles exactes
+    # d'ALBUM_TEMPLATES ("Événement", "Carré Instagram"). Avant, le wizard
+    # envoyait "Evenement"/"Instagram" et get_template() retombait
+    # silencieusement sur le template "Voyage".
     OptionChoice(
-        value="Evenement", label="Evenement", icon="sparkles",
+        value="Événement", label="Événement", icon="sparkles",
         description="Mariage, fete : moderne & elegant",
         example="Mariage, anniversaire 50 ans",
         impact="Elegant, 20x30cm, reperes pro",
@@ -504,7 +508,7 @@ TEMPLATE_CHOICES = [
         preview_height=200,
     ),
     OptionChoice(
-        value="Instagram", label="Instagram", icon="image",
+        value="Carré Instagram", label="Instagram", icon="image",
         description="Feed social style — grille 3x3 carree",
         example="Best-of annee, story, compilation IG",
         impact="20x20cm carre, 9 photos/page",

@@ -124,7 +124,9 @@ class WizardWindow(ctk.CTkToplevel):
         self.btn_back.configure(state="disabled" if self.current_step == 0
                                   else "normal")
         if self.current_step == len(self.STEPS) - 1:
-            self.btn_next.configure(text="Generer mon album",
+            # B-24 audit : le bouton applique les choix dans l'IHM mais ne
+            # lance PAS la generation — le libelle ne doit pas le promettre.
+            self.btn_next.configure(text="Appliquer ces choix",
                                       fg_color=COLORS["success"],
                                       hover_color=COLORS["success_hover"])
         else:

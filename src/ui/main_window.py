@@ -331,8 +331,9 @@ class AlbumMakerGUI(ctk.CTk):
         # Create UI
         self._create_ui()
 
-        # Template variable
-        self.template_var = ctk.StringVar(value="")
+        # B-21 audit : template_var est creee dans _create_template_card
+        # (pendant _create_ui). L'ancienne re-creation ici ecrasait la
+        # variable apres coup et remettait la selection a vide.
 
         # Toast manager
         self.toasts = ToastManager(self)
@@ -3123,10 +3124,10 @@ class AlbumMakerGUI(ctk.CTk):
             self.bind_all("<Control-Key-4>", lambda e: self._shortcut_focus_params())
             self.bind_all("<Control-Key-5>", lambda e: self._shortcut_focus_preview())
             self.bind_all("<Control-g>", lambda e: self._shortcut_generate())
-            # Lot H : Ctrl+Shift+G robuste sur tous les layouts/etats Verr.Maj.
-            # On garde aussi <Control-G> en compat pour ne pas casser l'existant.
+            # B-12 audit : le bind <Control-G> (majuscule) a ete retire —
+            # avec Verr.Maj, Ctrl+G declenchait "Generer tous" au lieu de
+            # "Generer". Seul Ctrl+Shift+G lance la generation en lot.
             self.bind_all("<Control-Shift-Key-G>", lambda e: self._shortcut_generate_all())
-            self.bind_all("<Control-G>",           lambda e: self._shortcut_generate_all())
             self.bind_all("<Control-n>", lambda e: self._shortcut_new_project())
             self.bind_all("<Control-s>", lambda e: self._shortcut_save_config())
             self.bind_all("<Escape>", lambda e: self._cancel_if_running())
@@ -4912,18 +4913,42 @@ class AlbumMakerGUI(ctk.CTk):
                         self._create_pdf_generator(str(target_path)))
 
             input_path, pdf = self._call_on_main_thread(_prepare)
-            trip_file = input_path / "trip.json"
-            if not trip_file.exists():
+            trip = self._get_trip_cached(input_path)
+            if trip is None:
                 return None
-            with open(trip_file, "r", encoding="utf-8") as f:
-                trip_data = json.load(f)
-            trip = Trip.from_json(trip_data, input_folder=input_path)
-            trip.steps = trip.steps[:2]
-            pdf.generate_pdf(trip)
+            # Copie superficielle : on tronque les etapes sans toucher
+            # l'objet en cache.
+            import copy
+            preview_trip = copy.copy(trip)
+            preview_trip.steps = trip.steps[:2]
+            pdf.generate_pdf(preview_trip)
             return target_path
         except Exception as exc:
             logging.warning("Preview render failed: %s", exc)
             return None
+
+    def _get_trip_cached(self, input_path):
+        """Charge le Trip avec cache (cle = chemin + mtime de trip.json).
+
+        B-20 audit : evite de recharger trip.json et de re-scanner tous les
+        dossiers de medias a chaque rafraichissement de l'apercu (tres
+        couteux sur les gros voyages).
+        """
+        trip_file = input_path / "trip.json"
+        if not trip_file.exists():
+            return None
+        try:
+            key = (str(trip_file), trip_file.stat().st_mtime)
+        except OSError:
+            return None
+        cached = getattr(self, "_trip_cache", None)
+        if cached is not None and cached[0] == key:
+            return cached[1]
+        with open(trip_file, "r", encoding="utf-8") as f:
+            trip_data = json.load(f)
+        trip = Trip.from_json(trip_data, input_folder=input_path)
+        self._trip_cache = (key, trip)
+        return trip
 
     # M-13 (Lot D audit) : _estimate_album retire — l'estimateur visuel du
     # PreviewPane avait deja ete supprime, le callback rechargeait tout le

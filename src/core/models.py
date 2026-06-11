@@ -6,6 +6,7 @@ des informations de voyage extraites des fichiers JSON Polarsteps.
 """
 
 import logging
+import re
 from dataclasses import dataclass, field
 from datetime import date, datetime
 from pathlib import Path
@@ -208,11 +209,19 @@ class Step:
         return self._load_media_from_folder(self.input_folder / uuid_folder)
 
     def _try_search_by_id(self) -> bool:
-        """Stratégie 5: Recherche de dossiers contenant l'ID."""
+        """Stratégie 5: Recherche de dossiers contenant l'ID.
+
+        B-26 audit : l'ID doit apparaître comme segment entier (borné par
+        des non-chiffres), sinon l'étape 101 matcherait aussi le dossier
+        "etape-1_1010" et les photos seraient affectées à la mauvaise étape.
+        """
         self.logger.info(f"⚠️ Tentative de recherche de dossiers contenant l'ID: {self.step_id}")
+        id_pattern = re.compile(
+            rf"(^|[^0-9]){re.escape(str(self.step_id))}([^0-9]|$)"
+        )
         potential_folders = [
             f for f in self.input_folder.glob(f"*{self.step_id}*")
-            if f.is_dir()
+            if f.is_dir() and id_pattern.search(f.name)
         ]
 
         for folder in potential_folders:

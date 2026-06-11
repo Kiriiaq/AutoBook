@@ -3,12 +3,15 @@ Module de cache pour les conversions d'images.
 """
 
 import hashlib
+import logging
 import os
 import tempfile
 from pathlib import Path
 from typing import Optional, Tuple
 
 from PIL import Image
+
+logger = logging.getLogger(__name__)
 
 # Validation constants
 MIN_IMAGE_SIZE = 100  # Minimum 100 bytes
@@ -167,7 +170,7 @@ class ImageCache:
             return cache_path
 
         except Exception as e:
-            print(f"Erreur de sauvegarde en cache: {e}")
+            logger.error(f"Erreur de sauvegarde en cache: {e}")
             return None
 
     def convert_to_jpeg_cached(self, image_path: Path, quality: int = 85) -> Optional[Path]:
@@ -189,7 +192,7 @@ class ImageCache:
         # Validate image first
         is_valid, error = validate_image(image_path)
         if not is_valid:
-            print(f"Image invalide: {error}")
+            logger.warning(f"Image invalide: {error}")
             return None
 
         # Convertir et mettre en cache
@@ -198,7 +201,7 @@ class ImageCache:
             cached_path = self.save_to_cache(image, image_path, quality)
             return cached_path if cached_path else image_path
         except Exception as e:
-            print(f"Erreur de conversion: {e}")
+            logger.error(f"Erreur de conversion: {e}")
             return None
 
     def clear_cache(self) -> int:

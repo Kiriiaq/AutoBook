@@ -96,6 +96,9 @@ site/
 *~
 
 # Media (photos générées pour tests)
+# B-25 audit : choix assume — les photos du corpus test/inputs/ ne sont PAS
+# versionnees (elles sont regenerees par test/scripts/_generate_inputs.py).
+# Les trip.json du corpus, eux, sont versionnes.
 photos/
 images/
 *.jpg

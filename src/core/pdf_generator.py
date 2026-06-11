@@ -675,37 +675,50 @@ class PDFGenerator:
         self.doc = Canvas(self.filename, pagesize=self.pagesize)
         self.y = self.height - self.MARGIN
 
-        # Collecter tout le texte pour détecter les langues
-        all_text = self._collect_all_text(trip)
+        try:
+            # Collecter tout le texte pour détecter les langues
+            all_text = self._collect_all_text(trip)
 
-        # Télécharger automatiquement les polices nécessaires pour les langues détectées
-        detected_langs = self.font_manager.detect_languages(all_text)
-        if detected_langs:
-            self.logger.info(f"Langues détectées: {detected_langs}")
-            for lang in detected_langs:
-                if lang in LANGUAGE_FONTS:
-                    if log_callback:
-                        log_callback(f"Verification des polices pour {lang}...")
-                    self.font_manager.ensure_language_fonts(lang, callback=log_callback)
+            # Télécharger automatiquement les polices nécessaires pour les langues détectées
+            detected_langs = self.font_manager.detect_languages(all_text)
+            if detected_langs:
+                self.logger.info(f"Langues détectées: {detected_langs}")
+                for lang in detected_langs:
+                    if lang in LANGUAGE_FONTS:
+                        if log_callback:
+                            log_callback(f"Verification des polices pour {lang}...")
+                        self.font_manager.ensure_language_fonts(lang, callback=log_callback)
 
-        # Re-enregistrer les polices après téléchargement
-        self.register_japanese_fonts()
+            # Re-enregistrer les polices après téléchargement
+            self.register_japanese_fonts()
 
-        # Detect language once for the entire document
-        self.global_fonts = self.detect_language_in_trip(trip)
+            # Detect language once for the entire document
+            self.global_fonts = self.detect_language_in_trip(trip)
 
-        if self.include_cover:
-            self.generate_front_cover(trip)
+            if self.include_cover:
+                self.generate_front_cover(trip)
 
-        for step in trip.steps:
-            self._check_cancelled()
-            self.generate_step_pages(step)
+            for step in trip.steps:
+                self._check_cancelled()
+                self.generate_step_pages(step)
 
-        # Ajouter deux pages de couverture finales
-        self.generate_back_cover(trip)
-        self.new_page()  # Page blanche supplémentaire
+            # Deux pages blanches de fin (B-15 audit : il y en avait 4)
+            self.generate_back_cover(trip)
 
-        self.doc.save()
+            self.doc.save()
+        finally:
+            # B-13 audit : supprime les JPEG temporaires des conversions RAW
+            # meme en cas d'erreur ou d'annulation.
+            self._cleanup_temp_files()
+
+    def _cleanup_temp_files(self) -> None:
+        """Supprime les fichiers temporaires crees pendant la generation (B-13)."""
+        for tmp in getattr(self, "_raw_temp_files", []):
+            try:
+                os.unlink(tmp)
+            except OSError:
+                pass
+        self._raw_temp_files = []
 
     def _check_cancelled(self) -> None:
         """Leve GenerationCancelled si l'annulation a ete demandee (Lot A)."""
@@ -721,9 +734,17 @@ class PDFGenerator:
         main_font = self.global_fonts['MAIN'] if hasattr(self, 'global_fonts') else self.MAIN_FONT
 
         # Titre du voyage - utilise le nom du voyage au lieu d'un texte codé en dur
-        self.doc.setFont(*title_font)
         title_text = self.filter_supported_chars(trip.name, title_font[0])
-        title_width = self.doc.stringWidth(title_text, title_font[0], title_font[1])
+        # B-28 audit : reduire la taille de police si le titre deborde de la
+        # largeur utile (longs noms de voyage).
+        usable_width = self.width - 2 * self.MARGIN
+        title_size = title_font[1]
+        while (title_size > 12
+               and self.doc.stringWidth(title_text, title_font[0], title_size)
+                   > usable_width):
+            title_size -= 1
+        self.doc.setFont(title_font[0], title_size)
+        title_width = self.doc.stringWidth(title_text, title_font[0], title_size)
         self.doc.drawString((self.width - title_width) / 2, self.height - 100, title_text)
 
         # Dates du voyage
@@ -816,13 +837,13 @@ class PDFGenerator:
                 self.logger.error(f"❌ Erreur lors du chargement de la photo de couverture: {e}")
 
     def generate_back_cover(self, trip: Trip) -> None:
-        """Generate blank pages at the end of the book."""
-        # Ajouter deux pages blanches avant la dernière de couverture
+        """Generate blank pages at the end of the book.
+
+        B-15 audit : exactement 2 pages blanches (l'implementation
+        precedente en produisait 4 alors que le commentaire en annoncait 2).
+        """
         self.new_page()  # Première page blanche
         self.new_page()  # Deuxième page blanche
-
-        # Dernière page blanche
-        self.new_page()
 
     def generate_step_pages(self, step: Step) -> None:
         """Generate pages for a step with left-aligned content while maintaining vertical centering."""
@@ -973,15 +994,48 @@ class PDFGenerator:
         # Restore state
         self.doc.restoreState()
 
+    def _photo_sort_date_key(self, p: Path) -> str:
+        """Cle de tri 'date' : EXIF DateTimeOriginal puis mtime (B-27 audit).
+
+        Le format EXIF "AAAA:MM:JJ HH:MM:SS" se trie lexicographiquement.
+        Les photos sans EXIF retombent sur le mtime, prefixe '~' pour les
+        placer apres celles datees (ordre stable et deterministe).
+        """
+        try:
+            ext = p.suffix.lower()
+            if ext in self.STANDARD_EXTENSIONS or ext in self.HEIF_EXTENSIONS:
+                with Image.open(p) as img:
+                    exif = img.getexif()
+                    raw = None
+                    try:
+                        # 0x8769 = Exif IFD, 36867 = DateTimeOriginal
+                        raw = exif.get_ifd(0x8769).get(36867)
+                    except Exception:
+                        raw = None
+                    raw = raw or exif.get(306)  # 306 = DateTime
+                if raw:
+                    return str(raw)
+        except Exception:
+            pass
+        try:
+            return f"~{p.stat().st_mtime:020.6f}"
+        except OSError:
+            return "~"
+
     def sort_photos(self, photos: List[Path], sort_method: str) -> List[Path]:
-        """Sort photos based on the specified method."""
+        """Sort photos based on the specified method.
+
+        B-29 audit : accepte aussi les valeurs "name" et "size" emises par
+        les cartes de tri de l'IHM (avant, elles tombaient silencieusement
+        dans le cas "aucun tri").
+        """
         if sort_method == "date":
-            # Sort by file modification time
-            return sorted(photos, key=lambda p: p.stat().st_mtime if p.exists() else 0)
-        elif sort_method == "location":
+            # B-27 audit : date de prise de vue EXIF, fallback mtime
+            return sorted(photos, key=self._photo_sort_date_key)
+        elif sort_method in ("location", "name"):
             # Sort by filename (often contains location info)
             return sorted(photos, key=lambda p: p.name)
-        elif sort_method == "quality":
+        elif sort_method in ("quality", "size"):
             # Sort by file size (larger files often indicate higher quality)
             return sorted(photos, key=lambda p: p.stat().st_size if p.exists() else 0, reverse=True)
         else:
@@ -1018,28 +1072,22 @@ class PDFGenerator:
         """
         results = []
 
-        # Utiliser ThreadPoolExecutor pour paralléliser l'analyse
+        # B-17 audit : soumission en liste ordonnee + zip direct, au lieu de
+        # l'ancien appariement O(n^2) dict/boucle imbriquee.
         with ThreadPoolExecutor(max_workers=max_workers) as executor:
-            # Soumettre toutes les tâches
-            future_to_photo = {
-                executor.submit(self._analyze_single_photo, photo): photo
+            futures = [
+                executor.submit(self._analyze_single_photo, photo)
                 for photo in photos
-            }
-
-            # Collecter les résultats dans l'ordre de soumission
-            for photo in photos:
-                # Trouver le future correspondant
-                for future, p in future_to_photo.items():
-                    if p == photo:
-                        try:
-                            result = future.result(timeout=10)  # 10s timeout par photo
-                            if result:
-                                results.append(result)
-                        except Exception as e:
-                            self.logger.warning(f"Timeout/erreur pour {photo}: {e}")
-                            if not self.skip_missing_photos:
-                                raise
-                        break
+            ]
+            for photo, future in zip(photos, futures):
+                try:
+                    result = future.result(timeout=10)  # 10s timeout par photo
+                    if result:
+                        results.append(result)
+                except Exception as e:
+                    self.logger.warning(f"Timeout/erreur pour {photo}: {e}")
+                    if not self.skip_missing_photos:
+                        raise
 
         return results
 
@@ -1486,6 +1534,11 @@ class PDFGenerator:
 
             # Sauvegarder en JPEG
             imageio.imwrite(temp_path, rgb)
+            # B-13 audit : memorise le temporaire pour le supprimer en fin
+            # de generation (avant : jamais nettoye).
+            if not hasattr(self, "_raw_temp_files"):
+                self._raw_temp_files = []
+            self._raw_temp_files.append(temp_path)
             self.logger.info(f"RAW converti: {photo_path.name} -> {temp_path}")
             return temp_path
         except Exception as e:
@@ -1598,7 +1651,8 @@ class PDFGenerator:
                     self.doc.rect(x, y, width, height, stroke=1, fill=0)
                 self.doc.restoreState()
         except Exception as e:
-            print(f"Erreur lors du chargement de l'image {photo_path}: {e}")
+            # B-19 audit : logger au lieu de print (perdu en build --windowed)
+            self.logger.error(f"Erreur lors du chargement de l'image {photo_path}: {e}")
             if not self.skip_missing_photos:
                 raise
 
@@ -1645,8 +1699,10 @@ class PDFGenerator:
 
         # Add watermark if configured (Lot E)
         if getattr(self, "watermark_text", ""):
-            # On ne place pas le filigrane sur la couverture (page 1).
-            if self.page_number > 1:
+            # On ne place pas le filigrane sur la couverture. B-16 audit :
+            # sans couverture, la page 1 est une page de contenu et doit
+            # recevoir le filigrane.
+            if self.page_number > 1 or not self.include_cover:
                 self.draw_watermark()
 
         # Extras de page (B-01, Lot A) : en-tete, pied de page, numero.
