@@ -1,6 +1,6 @@
 {
-  "timestamp": "2026-06-11T10:12:56",
-  "total_elapsed_s": 0.48,
+  "timestamp": "2026-06-11T10:20:10",
+  "total_elapsed_s": 0.44,
   "summary": {
     "ok": 1,
     "fail_expected": 0,
@@ -11,7 +11,7 @@
     {
       "input": "input_nominal",
       "status": "OK",
-      "elapsed_s": 0.48,
+      "elapsed_s": 0.44,
       "output": "outputs_reels\\input_nominal.pdf",
       "size_mb": 0.21
     }

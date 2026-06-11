@@ -2736,19 +2736,28 @@ class AlbumMakerGUI(ctk.CTk):
                          reset_callback=self._reset_auto_titles)
         card.pack(fill="x", pady=(0, 10))
 
-        # Toujours activer la generation auto — la case n'a plus lieu d'etre.
-        # On force la variable a True pour que le PDF la prenne en compte.
-        try:
-            self.auto_titles_enabled.set(True)
-        except Exception:
-            pass
+        # B-11 (Lot B audit) : la generation auto n'est plus forcee a True.
+        # Elle redevient opt-in — decochee, les titres d'etapes restent
+        # "Nom de l'etape - date" (comportement historique). Le forcage
+        # supprimait silencieusement la date des titres pour tout le monde.
+        enable_cb = ctk.CTkCheckBox(
+            card.content,
+            text="Activer la génération automatique des titres",
+            variable=self.auto_titles_enabled,
+            corner_radius=4,
+        )
+        enable_cb.pack(anchor="w", pady=(0, 4))
+        ModernToolTip(
+            enable_cb,
+            "Decoche : les titres restent 'Nom de l'etape - date'. "
+            "Coche : les titres sont generes avec le template ci-dessous."
+        )
 
-        # Petite explication courte a la place de la case.
         ctk.CTkLabel(
             card.content,
             text=(
-                "Titres generes automatiquement depuis les noms de dossiers. "
-                "Vous pouvez les surcharger avec un template personnel ci-dessous."
+                "Quand l'option est active, les titres sont generes depuis "
+                "les noms d'etapes/dossiers avec le template ci-dessous."
             ),
             font=("Segoe UI", 10),
             text_color=DS_COLORS["text_muted"],
@@ -2935,10 +2944,10 @@ class AlbumMakerGUI(ctk.CTk):
     def _reset_auto_titles(self):
         """Réinitialise les paramètres de titres automatiques.
 
-        On garde la generation toujours activee — on remet juste les
-        templates et options de nettoyage a leur valeur par defaut.
+        B-11 audit : le defaut redevient desactive (opt-in), comme dans
+        Settings.
         """
-        self.auto_titles_enabled.set(True)  # toujours active
+        self.auto_titles_enabled.set(False)
         self.auto_titles_template.set("{Lieu} — {Date}")
         self.auto_titles_fallback.set("{Nom}")
         self.auto_titles_clean_indices.set(True)
@@ -4070,6 +4079,30 @@ class AlbumMakerGUI(ctk.CTk):
             self.settings.watermark_text = self.watermark_text.get()
             self.settings.watermark_opacity = self.watermark_opacity.get()
             self.settings.watermark_font_size = int(self.watermark_font_size.get())
+            # B-10 audit : options avancees desormais persistees
+            self.settings.watermark_position = self.watermark_position.get()
+            self.settings.watermark_rotation = int(self.watermark_rotation.get())
+            self.settings.watermark_color = self.watermark_color.get()
+            self.settings.watermark_bold = self.watermark_bold.get()
+            self.settings.watermark_italic = self.watermark_italic.get()
+
+            # === Alignement couverture (B-10 audit) ===
+            self.settings.cover_h_align = self.cover_h_align.get()
+            self.settings.cover_v_align = self.cover_v_align.get()
+
+            # === Options 2026.8 + performance (B-10 audit) ===
+            self.settings.title_color = self.title_color.get()
+            self.settings.body_color = self.body_color.get()
+            self.settings.title_italic = self.title_italic.get()
+            self.settings.title_underline = self.title_underline.get()
+            self.settings.photo_opacity = float(self.photo_opacity.get())
+            self.settings.photo_rotation = int(self.photo_rotation.get())
+            self.settings.photo_filter = self.photo_filter.get()
+            self.settings.show_page_numbers = self.show_page_numbers.get()
+            self.settings.header_text = self.header_text.get()
+            self.settings.footer_text = self.footer_text.get()
+            self.settings.decorative_border = self.decorative_border.get()
+            self.settings.max_workers = int(self.max_workers.get())
 
             # === Qualité et performance ===
             self.settings.pdf_quality = self.pdf_quality.get()
@@ -4148,12 +4181,21 @@ class AlbumMakerGUI(ctk.CTk):
         if hasattr(self, "progress_label"):
             self.progress_label.configure(text="Apercu...")
 
-        threading.Thread(target=self._preview_thread, daemon=True).start()
+        # B-05 (Lot B audit) : les lectures de variables Tk (chemins +
+        # construction du generateur) se font ici, sur le main thread.
+        input_path = Path(self.input_folder.get())
+        preview_path = Path(self.output_file.get()).parent / "preview_temp.pdf"
+        pdf = self._create_pdf_generator(str(preview_path))
 
-    def _preview_thread(self):
-        """Thread pour la génération d'aperçu."""
+        threading.Thread(
+            target=self._preview_thread,
+            args=(pdf, input_path, preview_path),
+            daemon=True,
+        ).start()
+
+    def _preview_thread(self, pdf, input_path, preview_path):
+        """Thread pour la génération d'aperçu (objets prepares sur le main thread)."""
         try:
-            input_path = Path(self.input_folder.get())
             trip_file = input_path / "trip.json"
 
             with open(trip_file, 'r', encoding='utf-8') as f:
@@ -4165,9 +4207,6 @@ class AlbumMakerGUI(ctk.CTk):
             original_steps = trip.steps
             trip.steps = trip.steps[:2]
 
-            preview_path = Path(self.output_file.get()).parent / "preview_temp.pdf"
-
-            pdf = self._create_pdf_generator(str(preview_path))
             pdf.generate_pdf(trip)
 
             trip.steps = original_steps
@@ -4208,12 +4247,20 @@ class AlbumMakerGUI(ctk.CTk):
         if hasattr(self, "progress_label"):
             self.progress_label.configure(text="Generation...")
 
-        threading.Thread(target=self._generate_thread, daemon=True).start()
+        # B-05 (Lot B audit) : lectures Tk + construction du generateur sur
+        # le main thread ; le worker ne recoit que des objets ordinaires.
+        input_path = Path(self.input_folder.get())
+        pdf = self._create_pdf_generator(self.output_file.get())
 
-    def _generate_thread(self):
-        """Thread pour la génération complète."""
+        threading.Thread(
+            target=self._generate_thread,
+            args=(pdf, input_path),
+            daemon=True,
+        ).start()
+
+    def _generate_thread(self, pdf, input_path):
+        """Thread pour la génération complète (objets prepares sur le main thread)."""
         try:
-            input_path = Path(self.input_folder.get())
             trip_file = input_path / "trip.json"
 
             with open(trip_file, 'r', encoding='utf-8') as f:
@@ -4221,7 +4268,6 @@ class AlbumMakerGUI(ctk.CTk):
 
             trip = Trip.from_json(trip_data, input_folder=input_path)
 
-            pdf = self._create_pdf_generator(self.output_file.get())
             pdf.generate_pdf(trip)
 
             self.after(0, self._on_success)
@@ -4440,6 +4486,25 @@ class AlbumMakerGUI(ctk.CTk):
         ("watermark_text", "watermark_text", "str"),
         ("watermark_opacity", "watermark_opacity", "float"),
         ("watermark_font_size", "watermark_font_size", "int"),
+        # B-10 audit : filigrane avance + couverture + options 2026.8
+        ("watermark_position", "watermark_position", "str"),
+        ("watermark_rotation", "watermark_rotation", "int"),
+        ("watermark_color", "watermark_color", "str"),
+        ("watermark_bold", "watermark_bold", "bool"),
+        ("watermark_italic", "watermark_italic", "bool"),
+        ("cover_h_align", "cover_h_align", "str"),
+        ("cover_v_align", "cover_v_align", "str"),
+        ("title_color", "title_color", "str"),
+        ("body_color", "body_color", "str"),
+        ("title_italic", "title_italic", "bool"),
+        ("title_underline", "title_underline", "bool"),
+        ("photo_opacity", "photo_opacity", "float"),
+        ("photo_rotation", "photo_rotation", "int"),
+        ("photo_filter", "photo_filter", "str"),
+        ("show_page_numbers", "show_page_numbers", "bool"),
+        ("header_text", "header_text", "str"),
+        ("footer_text", "footer_text", "str"),
+        ("decorative_border", "decorative_border", "bool"),
         # Qualite
         ("pdf_quality", "pdf_quality", "str"),
         ("use_cache", "use_cache", "bool"),
@@ -4628,9 +4693,16 @@ class AlbumMakerGUI(ctk.CTk):
             self.after(0, self.log,
                         f"[{i}/{total}] Generation '{project.name}'...")
             try:
-                # Applique le projet en arriere-plan SANS toucher l'IHM,
-                # en utilisant directement ses settings pour configurer le PDF.
-                self._restore_settings_dict_threadsafe(project.settings or {})
+                # B-05 (Lot B audit) : restauration des settings ET
+                # construction du PDFGenerator sur le main thread (les deux
+                # lisent/ecrivent des variables Tk). Le worker ne manipule
+                # ensuite que des objets Python ordinaires.
+                def _prepare(p=project):
+                    self._restore_settings_dict(p.settings or {})
+                    return self._create_pdf_generator(p.output_path)
+
+                pdf = self._call_on_main_thread(_prepare)
+
                 # On force source/sortie depuis le projet
                 input_path = Path(project.source_dir)
                 trip_file = input_path / "trip.json"
@@ -4641,7 +4713,6 @@ class AlbumMakerGUI(ctk.CTk):
                     trip_data = json.load(f)
                 trip = Trip.from_json(trip_data, input_folder=input_path)
 
-                pdf = self._create_pdf_generator(project.output_path)
                 pdf.generate_pdf(trip)
 
                 project.last_status = "done"
@@ -4711,37 +4782,42 @@ class AlbumMakerGUI(ctk.CTk):
 
         self.after(0, _show_summary)
 
-    def _restore_settings_dict_threadsafe(self, snap, timeout: float = 10.0):
-        """Variant thread-safe : applique snap dans les vars Tk via after(0).
+    def _call_on_main_thread(self, fn, timeout: float = 10.0):
+        """Execute fn() sur le main thread Tk et retourne son resultat.
 
-        Pour la generation en lot, on a besoin que les Tk vars soient mises a
-        jour AVANT que _create_pdf_generator() ne les lise. On dispatch sur le
-        main thread et on bloque le worker jusqu'a confirmation.
+        B-05 (Lot B audit) : la lecture des variables Tk depuis un thread
+        worker n'est pas garantie thread-safe. Toute operation qui lit ou
+        ecrit des variables Tk (restauration de settings, construction de
+        PDFGenerator qui lit ~60 variables) passe par ce helper quand elle
+        est declenchee depuis un worker.
 
-        D-06 : auparavant, un timeout silencieux pouvait laisser le batch
-        continuer avec des settings perimes. Desormais, on remonte une
-        TimeoutError ou l'exception levee dans la closure ; le projet courant
-        est alors marque en error et le batch passe au suivant.
+        Remonte TimeoutError si l'IHM ne repond pas, ou l'exception levee
+        par fn() — le projet courant du batch est alors marque en erreur.
         """
+        if threading.current_thread() is threading.main_thread():
+            return fn()
+
         done = threading.Event()
+        result_holder: list = []
         exc_holder: list[BaseException] = []
 
-        def _apply_and_signal():
+        def _run_and_signal():
             try:
-                self._restore_settings_dict(snap)
+                result_holder.append(fn())
             except BaseException as e:
                 exc_holder.append(e)
             finally:
                 done.set()
 
-        self.after(0, _apply_and_signal)
+        self.after(0, _run_and_signal)
         if not done.wait(timeout=timeout):
             raise TimeoutError(
-                f"Restauration des settings depassement de {timeout}s "
+                f"Appel main-thread depassement de {timeout}s "
                 "(IHM probablement bloquee)."
             )
         if exc_holder:
             raise exc_holder[0]
+        return result_holder[0] if result_holder else None
 
     def _set_project_status(self, project_id, status):
         project = self.library.get(project_id)
@@ -4912,9 +4988,18 @@ class AlbumMakerGUI(ctk.CTk):
                 pass
 
     def _render_preview_pdf(self, target_path):
-        """Callback du PreviewPane : genere un PDF d'apercu (2 etapes max)."""
+        """Callback du PreviewPane : genere un PDF d'apercu (2 etapes max).
+
+        Appele depuis le thread de rendu du PreviewPane. B-05 (Lot B audit) :
+        les lectures de variables Tk sont deleguees au main thread via
+        _call_on_main_thread.
+        """
         try:
-            input_path = Path(self.input_folder.get())
+            def _prepare():
+                return (Path(self.input_folder.get()),
+                        self._create_pdf_generator(str(target_path)))
+
+            input_path, pdf = self._call_on_main_thread(_prepare)
             trip_file = input_path / "trip.json"
             if not trip_file.exists():
                 return None
@@ -4922,7 +5007,6 @@ class AlbumMakerGUI(ctk.CTk):
                 trip_data = json.load(f)
             trip = Trip.from_json(trip_data, input_folder=input_path)
             trip.steps = trip.steps[:2]
-            pdf = self._create_pdf_generator(str(target_path))
             pdf.generate_pdf(trip)
             return target_path
         except Exception as exc:

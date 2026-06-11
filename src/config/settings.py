@@ -175,6 +175,13 @@ class Settings:
         self.watermark_text: str = ""
         self.watermark_opacity: float = 0.3
         self.watermark_font_size: int = 36
+        # B-10 audit : options filigrane avancees (refonte 2026.6+),
+        # auparavant jamais persistees.
+        self.watermark_position: str = "center"
+        self.watermark_rotation: int = 0
+        self.watermark_color: str = "#000000"
+        self.watermark_bold: bool = False
+        self.watermark_italic: bool = True
 
         # Page format
         self.page_format: str = "Letter"
@@ -218,9 +225,27 @@ class Settings:
         self.horizontal_alignment: str = "center"  # left, center, right
         self.vertical_alignment: str = "center"  # top, center, bottom
         self.edge_alignment: str = "none"  # none, inner, outer - align photos by their edges
+        # B-10 audit : alignement dedie de la photo de couverture (2026.10)
+        self.cover_h_align: str = "center"
+        self.cover_v_align: str = "center"
 
         # Text layout options
         self.text_columns: int = 1  # Number of columns for text (1, 2, or 3)
+
+        # B-10 audit : options refonte 2026.8 (texte / photos / extras de
+        # page) + performance, auparavant jamais persistees.
+        self.title_color: str = "#0F172A"
+        self.body_color: str = "#0F172A"
+        self.title_italic: bool = False
+        self.title_underline: bool = False
+        self.photo_opacity: float = 1.0
+        self.photo_rotation: int = 0
+        self.photo_filter: str = "none"
+        self.show_page_numbers: bool = False
+        self.header_text: str = ""
+        self.footer_text: str = ""
+        self.decorative_border: bool = False
+        self.max_workers: int = 4
 
         # === Génération automatique des titres ===
         self.auto_titles_enabled: bool = False  # Activer la génération auto des titres
@@ -290,6 +315,11 @@ class Settings:
             'watermark_text': self.watermark_text,
             'watermark_opacity': self.watermark_opacity,
             'watermark_font_size': self.watermark_font_size,
+            'watermark_position': self.watermark_position,
+            'watermark_rotation': self.watermark_rotation,
+            'watermark_color': self.watermark_color,
+            'watermark_bold': self.watermark_bold,
+            'watermark_italic': self.watermark_italic,
 
             # === Typographie ===
             'title_font_size': self.title_font_size,
@@ -327,9 +357,25 @@ class Settings:
             'horizontal_alignment': self.horizontal_alignment,
             'vertical_alignment': self.vertical_alignment,
             'edge_alignment': self.edge_alignment,
+            'cover_h_align': self.cover_h_align,
+            'cover_v_align': self.cover_v_align,
 
             # === Disposition du texte ===
             'text_columns': self.text_columns,
+
+            # === Options 2026.8+ (B-10 audit) ===
+            'title_color': self.title_color,
+            'body_color': self.body_color,
+            'title_italic': self.title_italic,
+            'title_underline': self.title_underline,
+            'photo_opacity': self.photo_opacity,
+            'photo_rotation': self.photo_rotation,
+            'photo_filter': self.photo_filter,
+            'show_page_numbers': self.show_page_numbers,
+            'header_text': self.header_text,
+            'footer_text': self.footer_text,
+            'decorative_border': self.decorative_border,
+            'max_workers': self.max_workers,
 
             # === Génération automatique des titres ===
             'auto_titles_enabled': self.auto_titles_enabled,

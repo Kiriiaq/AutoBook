@@ -26,8 +26,8 @@ jobs:
         run: |
           pyinstaller --onefile --noconsole ^
             --name "autobook-%VERSION%-windows-release" ^
-            --icon "ico/icon simple.ico" ^
-            --add-data "ico;ico" ^
+            --icon "assets/icons/icon.ico" ^
+            --add-data "assets;assets" ^
             --add-data "src;src" ^
             --hidden-import customtkinter ^
             --hidden-import PIL._tkinter_finder ^
@@ -39,7 +39,7 @@ jobs:
             --exclude-module scipy ^
             --exclude-module jupyter ^
             --exclude-module pytest ^
-            gui.py
+            main.py
         env:
           VERSION: ${{ steps.version.outputs.VERSION }}
       - name: Build Debug executable
@@ -47,8 +47,8 @@ jobs:
         run: |
           pyinstaller --onefile --console --debug=all ^
             --name "autobook-%VERSION%-windows-debug" ^
-            --icon "ico/icon simple.ico" ^
-            --add-data "ico;ico" ^
+            --icon "assets/icons/icon.ico" ^
+            --add-data "assets;assets" ^
             --add-data "src;src" ^
             --hidden-import customtkinter ^
             --hidden-import PIL._tkinter_finder ^
@@ -60,7 +60,7 @@ jobs:
             --exclude-module scipy ^
             --exclude-module jupyter ^
             --exclude-module pytest ^
-            gui.py
+            main.py
         env:
           VERSION: ${{ steps.version.outputs.VERSION }}
           AUTOBOOK_DEBUG: "1"

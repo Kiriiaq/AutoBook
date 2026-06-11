@@ -134,6 +134,20 @@ class Step:
             uuid=data["uuid"],
             input_folder=input_folder
         )
+
+        # B-09 (Lot B audit) : charger les commentaires presents dans
+        # trip.json. Avant, ils n'etaient jamais lus (l'enrichisseur API
+        # n'etant jamais appele), rendant l'option "Afficher les
+        # commentaires" inoperante. Un commentaire illisible est ignore
+        # sans bloquer le chargement de l'etape.
+        for raw_comment in (data.get("comments") or []):
+            try:
+                step.comments.append(StepComment.from_json(raw_comment))
+            except Exception:
+                step.logger.debug(
+                    "Commentaire illisible ignore (etape %s)", step.step_id
+                )
+
         step.load_media()
         return step
 

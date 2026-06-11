@@ -59,8 +59,10 @@ desktop.ini
 *.lnk
 
 # Test Files & Output
-test_*.py
-*_test.py
+# B-06 audit : patterns ancres a la racine uniquement — sans le "/",
+# tests/test_modules.py (la suite pytest) etait ignoree et jamais commitee.
+/test_*.py
+/*_test.py
 test_data/
 test_output/
 *.pdf
