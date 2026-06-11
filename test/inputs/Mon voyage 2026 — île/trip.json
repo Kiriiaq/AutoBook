@@ -1,0 +1,22 @@
+{
+  "name": "Voyage chemin special",
+  "start_date": 1727740800.0,
+  "end_date": 1727913600.0,
+  "cover_photo_path": "cover.jpg",
+  "all_steps": [
+    {
+      "id": 901,
+      "uuid": "uuid-step-0901",
+      "name": "Étape avec espace",
+      "display_name": "Étape avec espace",
+      "description": "Chemin parent avec espaces et accents.",
+      "start_time": 1727740800.0,
+      "location": {
+        "lat": 48.67568690131324,
+        "lon": 11.781809923487845,
+        "name": "Saint-Étienne",
+        "detail": "France"
+      }
+    }
+  ]
+}

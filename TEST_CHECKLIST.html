@@ -1,0 +1,611 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>AutoBook — Checklist de test</title>
+<style>
+  :root {
+    --bg:        #f8fafc;
+    --card:      #ffffff;
+    --text:      #0f172a;
+    --muted:     #64748b;
+    --border:    #e2e8f0;
+    --primary:   #3b82f6;
+    --primary-d: #1d4ed8;
+    --success:   #10b981;
+    --success-bg:#ecfdf5;
+    --warning:   #f59e0b;
+    --danger:    #ef4444;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; background: var(--bg); color: var(--text); }
+  body { font-family: 'Segoe UI', system-ui, -apple-system, sans-serif; line-height: 1.45; }
+
+  /* ────────────── Header sticky ────────────── */
+  header.bar {
+    position: sticky; top: 0; z-index: 10;
+    background: var(--card); border-bottom: 1px solid var(--border);
+    padding: 14px 24px;
+    display: flex; align-items: center; gap: 20px;
+    box-shadow: 0 1px 4px rgba(15,23,42,0.05);
+  }
+  header.bar h1 {
+    margin: 0; font-size: 18px; font-weight: 700; flex: 0 0 auto;
+  }
+  header.bar .subtitle {
+    color: var(--muted); font-size: 13px; flex: 1;
+  }
+  header.bar .progress {
+    flex: 0 0 280px;
+  }
+  header.bar .progress .bar-track {
+    width: 100%; height: 10px; background: var(--border); border-radius: 5px;
+    overflow: hidden;
+  }
+  header.bar .progress .bar-fill {
+    height: 100%; background: var(--success); transition: width 200ms ease;
+  }
+  header.bar .progress .label {
+    margin-top: 4px; font-size: 12px; color: var(--muted);
+    display: flex; justify-content: space-between;
+  }
+  header.bar .actions { display: flex; gap: 8px; }
+  header.bar button {
+    background: transparent; border: 1px solid var(--border);
+    color: var(--text); padding: 6px 12px; border-radius: 6px;
+    cursor: pointer; font-size: 12px; font-weight: 600;
+    transition: background 100ms, border-color 100ms;
+  }
+  header.bar button:hover {
+    background: var(--bg); border-color: var(--muted);
+  }
+  header.bar button.danger { color: var(--danger); border-color: #fecaca; }
+  header.bar button.danger:hover { background: #fef2f2; border-color: var(--danger); }
+  header.bar button.primary {
+    background: var(--primary); border-color: var(--primary); color: white;
+  }
+  header.bar button.primary:hover { background: var(--primary-d); }
+
+  /* ────────────── Layout ────────────── */
+  main {
+    max-width: 1100px; margin: 28px auto; padding: 0 24px;
+  }
+  section.card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    margin-bottom: 18px;
+    overflow: hidden;
+  }
+  section.card > header {
+    display: flex; align-items: center; gap: 12px;
+    padding: 14px 18px;
+    background: linear-gradient(180deg, #fafbfd, #f1f5f9);
+    border-bottom: 1px solid var(--border);
+    cursor: pointer;
+    user-select: none;
+  }
+  section.card > header:hover { background: #f1f5f9; }
+  section.card > header h2 {
+    margin: 0; font-size: 15px; font-weight: 700; flex: 1;
+  }
+  section.card > header .count {
+    font-size: 12px; color: var(--muted); font-weight: 500;
+  }
+  section.card > header .count strong { color: var(--success); }
+  section.card > header .chevron {
+    font-size: 14px; color: var(--muted); transition: transform 200ms;
+  }
+  section.card.collapsed .chevron { transform: rotate(-90deg); }
+  section.card.collapsed > .body { display: none; }
+
+  section.card > .body {
+    padding: 8px 0;
+  }
+  .item {
+    display: flex; align-items: flex-start; gap: 12px;
+    padding: 10px 18px;
+    border-bottom: 1px solid #f1f5f9;
+    transition: background 100ms;
+  }
+  .item:last-child { border-bottom: none; }
+  .item:hover { background: #fafbfd; }
+  .item.done { background: var(--success-bg); }
+  .item.done:hover { background: #d1fae5; }
+  .item input[type="checkbox"] {
+    appearance: none;
+    flex: 0 0 22px; width: 22px; height: 22px; margin-top: 2px;
+    border: 2px solid var(--border); border-radius: 5px;
+    cursor: pointer;
+    position: relative;
+    transition: all 150ms;
+  }
+  .item input[type="checkbox"]:hover { border-color: var(--primary); }
+  .item input[type="checkbox"]:checked {
+    background: var(--success); border-color: var(--success);
+  }
+  .item input[type="checkbox"]:checked::after {
+    content: "✓"; color: white; font-size: 14px; font-weight: 700;
+    position: absolute; left: 3px; top: -3px;
+  }
+  .item label {
+    flex: 1; cursor: pointer;
+    line-height: 1.4;
+  }
+  .item label .title {
+    font-weight: 600; font-size: 14px; display: block;
+  }
+  .item label .desc {
+    font-size: 12px; color: var(--muted); margin-top: 2px; display: block;
+  }
+  .item .priority {
+    flex: 0 0 auto; font-size: 10px; font-weight: 700; padding: 2px 8px;
+    border-radius: 999px; text-transform: uppercase;
+    margin-top: 4px;
+  }
+  .priority.p0 { background: #fef2f2; color: var(--danger); }
+  .priority.p1 { background: #fffbeb; color: var(--warning); }
+  .priority.p2 { background: #eff6ff; color: var(--primary); }
+
+  /* ────────────── Print ────────────── */
+  @media print {
+    header.bar { position: static; box-shadow: none; }
+    header.bar .actions { display: none; }
+    main { max-width: none; }
+    section.card { page-break-inside: avoid; box-shadow: none; }
+    section.card.collapsed > .body { display: block; }
+  }
+
+  /* ────────────── Notes utilisateur ────────────── */
+  .note {
+    margin: 0 18px 12px 52px;
+    padding: 8px 12px;
+    background: #fffbeb;
+    border-left: 3px solid var(--warning);
+    border-radius: 4px;
+    font-size: 12px;
+    color: #78350f;
+    display: none;
+  }
+  .item.has-note .note { display: block; }
+
+  .footer-note {
+    text-align: center; color: var(--muted); font-size: 12px;
+    margin: 30px 0;
+  }
+</style>
+</head>
+<body>
+
+<header class="bar">
+  <h1>📋 AutoBook — Checklist de test</h1>
+  <span class="subtitle">Coche au fur et à mesure que tu valides chaque fonctionnalité.</span>
+  <div class="progress">
+    <div class="bar-track"><div class="bar-fill" id="bar-fill"></div></div>
+    <div class="label"><span id="lbl-count">0 / 0</span><span id="lbl-pct">0 %</span></div>
+  </div>
+  <div class="actions">
+    <button onclick="expandAll()">⊞ Tout déplier</button>
+    <button onclick="collapseAll()">⊟ Tout replier</button>
+    <button class="danger" onclick="resetAll()">↺ Reset</button>
+    <button class="primary" onclick="window.print()">🖨️ Imprimer</button>
+  </div>
+</header>
+
+<main id="checklist">
+
+<!-- Les sections sont générées dynamiquement par le JS ci-dessous -->
+
+</main>
+
+<p class="footer-note">
+  AutoBook v1.0 — Checklist de test générée le 21/05/2026.<br>
+  Sauvegarde automatique dans le navigateur (localStorage).
+</p>
+
+<script>
+// ============================================================================
+// Données de la checklist
+// ============================================================================
+
+const DATA = [
+  {
+    id: "header",
+    title: "🔝 Header (haut de la fenêtre)",
+    items: [
+      { t: "Logo AutoBook visible à gauche", d: "Le titre 'AutoBook' apparaît en blanc sur fond bleu.", p: "P1" },
+      { t: "Nom du projet courant affiché", d: "Sous-titre type '· Sans projet' ou '· Nom du projet'.", p: "P2" },
+      { t: "Bouton Rechercher (loupe)", d: "Clic ouvre la palette de commandes (Ctrl+K).", p: "P1" },
+      { t: "Icône loupe lisible", d: "Le pictogramme est nettement reconnaissable comme une loupe.", p: "P2" },
+    ],
+  },
+  {
+    id: "source",
+    title: "📁 Source & Sortie",
+    items: [
+      { t: "Sélection du dossier Polarsteps", d: "Bouton 'Parcourir' ouvre un dialogue système.", p: "P0" },
+      { t: "Chemin du fichier de sortie", d: "Entry + bouton Save dialog.", p: "P0" },
+      { t: "Image de couverture personnalisée", d: "Sélection d'une JPG/PNG/WebP.", p: "P1" },
+      { t: "Case 'Ignorer photos manquantes'", d: "Cocher / décocher.", p: "P2" },
+    ],
+  },
+  {
+    id: "format",
+    title: "📐 Format & Mise en page",
+    items: [
+      { t: "13 formats papier disponibles", d: "A3, A4, A5, Letter, Legal, 10x15, 13x18, 15x21, 20x30, 20x20, 30x30, 21x10, 30x15 — chacun avec rectangle proportionnel + label.", p: "P0" },
+      { t: "Sélection format → preview se redessine", d: "Le panneau droit change immédiatement.", p: "P0" },
+      { t: "Switch Portrait/Paysage", d: "L'aperçu pivote.", p: "P0" },
+      { t: "Slider Photos par page (1-9)", d: "La grille du preview s'adapte.", p: "P0" },
+      { t: "Slider Marge (mm)", d: "L'aperçu reflète immédiatement la marge.", p: "P0" },
+      { t: "Slider Espacement entre photos", d: "L'écart entre cellules change dans l'aperçu.", p: "P0" },
+    ],
+  },
+  {
+    id: "layout-presets",
+    title: "🎯 Presets mise en page",
+    items: [
+      { t: "6 presets builtins", d: "Carnet / Album std / Mosaique / Planche 9 / Panorama / Cinema.", p: "P1" },
+      { t: "Clic preset → applique la combo", d: "Orientation + photos/page + marge + espacement.", p: "P1" },
+      { t: "Bordure bleue sur preset actif", d: "Mise en évidence visuelle du dernier preset cliqué.", p: "P2" },
+      { t: "Label 'Preset actif : ...'", d: "Affiche le nom + valeurs appliquées.", p: "P2" },
+      { t: "Bouton '+ Sauver mon preset'", d: "Aligné à droite du label 'Presets mise en page'.", p: "P1" },
+      { t: "Popup de sauvegarde propre", d: "Plus de simpledialog laid — CTkToplevel stylé avec icône d'app.", p: "P1" },
+      { t: "Preset utilisateur persistant", d: "Reste après redémarrage de l'app (~/.autobook/layout_presets.json).", p: "P1" },
+      { t: "Bouton × pour supprimer", d: "Supprime un preset utilisateur.", p: "P2" },
+    ],
+  },
+  {
+    id: "extras-layout",
+    title: "✨ Extras de page",
+    items: [
+      { t: "Case 'Afficher les numéros de page'", d: "Aperçu droit montre un numéro en pied de page.", p: "P1" },
+      { t: "Case 'Cadre décoratif'", d: "Double trait accent dans l'aperçu.", p: "P2" },
+      { t: "Champ 'En-tête'", d: "Texte affiché tout en haut de la page dans l'aperçu.", p: "P1" },
+      { t: "Champ 'Pied de page'", d: "Texte affiché tout en bas (combiné avec numéro si actif).", p: "P1" },
+    ],
+  },
+  {
+    id: "align",
+    title: "🎯 Alignement des photos (pages intérieures)",
+    items: [
+      { t: "Segmented Horizontal (left/center/right)", d: "Les photos bougent gauche/droite dans leur cellule.", p: "P0" },
+      { t: "Segmented Vertical (top/center/bottom)", d: "Les photos bougent haut/bas dans leur cellule.", p: "P0" },
+      { t: "Segmented Alignement bord (none/inner)", d: "'inner' pousse les photos vers le centre de la planche.", p: "P1" },
+      { t: "Mini-aperçu 4 cellules", d: "Portrait / Carré / Paysage / Panorama — visibles côte-à-côte.", p: "P1" },
+      { t: "Légende aérée H / V / Bord", d: "3 boîtes blanches avec libellés et valeurs en bleu.", p: "P2" },
+      { t: "Aperçu droit reflète changements", d: "Les photos du panneau droit bougent comme le mini-aperçu.", p: "P0" },
+    ],
+  },
+  {
+    id: "align-cover",
+    title: "🖼️ Alignement de la photo de couverture (page 1)",
+    items: [
+      { t: "Section séparée visible", d: "Avec trait gris séparateur et sous-titre explicite.", p: "P1" },
+      { t: "Horizontal cover (left/center/right)", d: "Indépendant des photos intérieures.", p: "P1" },
+      { t: "Vertical cover (top/center/bottom)", d: "Indépendant des photos intérieures.", p: "P1" },
+      { t: "Mini-aperçu cover dédié", d: "Rectangle portrait avec photo positionnable + faux titre.", p: "P2" },
+      { t: "Aperçu droit (onglet Couv.)", d: "La zone photo bouge selon ces 2 réglages.", p: "P1" },
+    ],
+  },
+  {
+    id: "photo-style",
+    title: "🖌️ Style des photos",
+    items: [
+      { t: "Slider Bordure", d: "Largeur de la bordure photo, 0-10 px.", p: "P1" },
+      { t: "ColorPicker Couleur bordure", d: "Clic pastille → palette 64 couleurs + sélecteur système.", p: "P1" },
+      { t: "Slider Coins arrondis", d: "Rayon 0-30 px visible dans l'aperçu.", p: "P1" },
+      { t: "Case Ombre portée", d: "Ombre légère sous les photos dans l'aperçu.", p: "P1" },
+      { t: "Slider Opacité photo", d: "30% → 100% — visible via teinte plus pâle.", p: "P2" },
+      { t: "Slider Rotation photo", d: "-180° → +180° (effet visible dans PDF généré).", p: "P2" },
+      { t: "Segmented Filtre (none/bw/sepia/vintage)", d: "L'aperçu change la teinte des photos.", p: "P1" },
+    ],
+  },
+  {
+    id: "templates",
+    title: "🎨 Templates prédéfinis",
+    items: [
+      { t: "5 templates : Voyage / Familial / Evenement / Portfolio / Instagram", d: "Tous visibles en grille 2 colonnes.", p: "P1" },
+      { t: "Cartes de 340×380 px", d: "Mockups bien visibles, pas tassés.", p: "P1" },
+      { t: "Mockup Voyage (avion + montagne + soleil)", d: "Reconnaissable au premier coup d'œil.", p: "P2" },
+      { t: "Mockup Familial (4 polaroids + silhouettes)", d: "Ambiance famille évidente.", p: "P2" },
+      { t: "Mockup Evenement (anneaux + confettis)", d: "Ambiance cérémonie évidente.", p: "P2" },
+      { t: "Mockup Portfolio (2 colonnes + appareil photo)", d: "Look magazine évident.", p: "P2" },
+      { t: "Mockup Instagram (grille 3×3 colorée)", d: "Logo IG + handle '@monalbum'.", p: "P2" },
+      { t: "Clic template → applique le preset complet", d: "Theme + format + photos/page + orientation, etc.", p: "P1" },
+    ],
+  },
+  {
+    id: "themes",
+    title: "🎨 Thèmes couleurs",
+    items: [
+      { t: "9 thèmes en grille (3 colonnes)", d: "Neutre, Classique, Moderne, Nature, Élégant, Minimaliste, Vintage, Océan, Nuit.", p: "P1" },
+      { t: "Chaque carte montre 4 pastilles", d: "P (primaire) / A (accent) / F (fond) / T (texte).", p: "P1" },
+      { t: "Mini-mockup en haut de chaque carte", d: "Titre dans couleur primaire + bande accent.", p: "P2" },
+      { t: "Carte sélectionnée encadrée bleue", d: "Bordure 2px + fond légèrement teinté.", p: "P2" },
+      { t: "Clic → preview droit utilise les vraies couleurs", d: "L'aperçu adapte ses accents.", p: "P1" },
+    ],
+  },
+  {
+    id: "typo",
+    title: "✏️ Typographie",
+    items: [
+      { t: "4 sliders tailles : Titre / Sous-titre / Corps / Légende", d: "Avec affichage 'XX pt' à droite.", p: "P1" },
+      { t: "Segmented Alignement (left/center/right/justify)", d: "Aperçu typo change immédiatement.", p: "P0" },
+      { t: "Segmented Colonnes (1/2/3)", d: "Reflété dans le PDF.", p: "P2" },
+      { t: "Slider Interligne (1.0 → 2.5)", d: "Le mini-aperçu typo change d'espacement.", p: "P1" },
+      { t: "Case Titre italique", d: "Aperçu droit : titre italique sur couverture.", p: "P1" },
+      { t: "Case Titre souligné", d: "Trait sous le titre dans l'aperçu.", p: "P1" },
+      { t: "ColorPicker Couleur titre", d: "Aperçu droit applique la couleur sur le titre couverture.", p: "P1" },
+      { t: "ColorPicker Couleur corps", d: "Couleur du corps de texte.", p: "P2" },
+      { t: "10 presets typo builtins", d: "Defaut, Magazine, Voyage, Familial, Mariage, Anniversaire, Portfolio, Document, Enfance, Cinema.", p: "P1" },
+      { t: "Bouton '+ Sauver ma typo'", d: "À droite du label 'Presets'.", p: "P1" },
+      { t: "Popup de sauvegarde stylé (avec icône)", d: "CTkToplevel propre, pas simpledialog.", p: "P1" },
+      { t: "Bordure bleue sur preset actif", d: "Mise en évidence.", p: "P2" },
+      { t: "Label 'Preset actif : ...' avec valeurs", d: "Sous la ligne de boutons.", p: "P2" },
+      { t: "Mini-aperçu typo (titre/sous-titre/corps/légende)", d: "Bloc gris avec sample en bas de la carte.", p: "P1" },
+    ],
+  },
+  {
+    id: "watermark",
+    title: "💧 Filigrane",
+    items: [
+      { t: "Entry texte filigrane", d: "Champ libre pour saisir le texte.", p: "P1" },
+      { t: "Slider Opacité (10-100 %)", d: "Aperçu inline pâlit.", p: "P1" },
+      { t: "Slider Taille (12-72 pt)", d: "Aperçu inline grossit.", p: "P1" },
+      { t: "Segmented Position (5 ancrages)", d: "haut-g / haut-d / centre / bas-g / bas-d — visible dans aperçu inline.", p: "P1" },
+      { t: "Slider Rotation (-90 → +90°)", d: "Indiqué en texte 'rot ±X°' dans aperçu inline.", p: "P2" },
+      { t: "ColorPicker Couleur", d: "Palette 64 couleurs + sélecteur système.", p: "P1" },
+      { t: "Case Gras + Case Italique", d: "Style appliqué dans aperçu inline.", p: "P2" },
+      { t: "Aperçu inline (sous les sliders)", d: "Bloc gris avec le texte tel qu'il sera rendu.", p: "P1" },
+      { t: "Filigrane visible dans aperçu droit", d: "Sur les onglets Couv. et Page.", p: "P1" },
+    ],
+  },
+  {
+    id: "content",
+    title: "📋 Contenu et organisation",
+    items: [
+      { t: "Section 1 — Structure du livre", d: "Grouper par / Format date / Table des matières.", p: "P1" },
+      { t: "OptionMenu 'Grouper par'", d: "step / date / location.", p: "P1" },
+      { t: "OptionMenu Format date", d: "5 formats au choix.", p: "P2" },
+      { t: "Case Table des matières", d: "Bandeau 'TOC' visible dans aperçu droit.", p: "P1" },
+      { t: "Section 2 — Sources de texte", d: "Commentaires / Noms de dossiers.", p: "P1" },
+      { t: "Case Afficher commentaires", d: "Commentaires Polarsteps sous les photos.", p: "P2" },
+      { t: "Case Utiliser noms de dossiers", d: "Override des titres.", p: "P2" },
+      { t: "Section 3 — Mise en valeur auto", d: "Mosaïque intelligente / Photos pleine page.", p: "P2" },
+    ],
+  },
+  {
+    id: "auto-titles",
+    title: "🏷️ Titres automatiques",
+    items: [
+      { t: "Plus de case 'Activer...'", d: "Champs toujours éditables sans condition préalable.", p: "P1" },
+      { t: "OptionMenu Template", d: "Liste des modèles préfabriqués.", p: "P1" },
+      { t: "Entry Template personnalisé", d: "Édition libre — accepte {Lieu}, {Date}, {Type}, etc.", p: "P0" },
+      { t: "Entry Template de secours", d: "Fallback éditable.", p: "P2" },
+      { t: "Cases : Indices / Dates / Capitaliser", d: "3 options de nettoyage.", p: "P2" },
+      { t: "Bouton 'Tester sur le dossier actuel' + icône loupe", d: "Analyse le dossier sélectionné.", p: "P1" },
+      { t: "Aperçu des résultats", d: "Liste des titres générés.", p: "P2" },
+    ],
+  },
+  {
+    id: "print",
+    title: "🖨️ Options d'impression",
+    items: [
+      { t: "Case Repères de marge", d: "Rectangle vert pointillé dans aperçu.", p: "P1" },
+      { t: "Case Repères de coupe", d: "Traits noirs aux 4 coins dans aperçu.", p: "P1" },
+      { t: "Case Fond perdu", d: "Rectangle rouge pointillé externe dans aperçu.", p: "P1" },
+      { t: "Case Mode livre (marges alternées)", d: "Marge G/D asymétrique selon page impaire/paire.", p: "P1" },
+      { t: "Bouton 'Exporter fiche imprimeur (HTML)'", d: "Génère un HTML avec specs complètes + ouvre dans navigateur.", p: "P1" },
+    ],
+  },
+  {
+    id: "preview-pane",
+    title: "👁️ Panneau d'aperçu temps réel",
+    items: [
+      { t: "Onglet Couv. par défaut", d: "Page couverture avec photo + titre + sous-titre.", p: "P0" },
+      { t: "Onglet Page", d: "Grille de photos selon photos/page.", p: "P0" },
+      { t: "Onglet Separ.", d: "Page séparateur avec étape.", p: "P1" },
+      { t: "Bandeau format en haut", d: "'A4 · portrait · M 12mm · E 5mm · ...'.", p: "P2" },
+      { t: "Page proportionnelle au format réel", d: "A5 plus petit qu'A3 visuellement.", p: "P0" },
+      { t: "Resize de la fenêtre redessine", d: "Aperçu suit la taille.", p: "P1" },
+      { t: "Statut 'A jour' / 'Mise à jour...'", d: "Coin haut-droite du preview pane.", p: "P2" },
+    ],
+  },
+  {
+    id: "actions",
+    title: "🚀 Actions (boutons bas-droite)",
+    items: [
+      { t: "Bouton Apercu (cadre bleu)", d: "Lance le rendu PDF de prévisualisation.", p: "P0" },
+      { t: "Bouton Generer (vert)", d: "Lance la génération du PDF complet.", p: "P0" },
+      { t: "Bouton Annuler (apparaît pendant génération)", d: "Permet d'interrompre.", p: "P1" },
+      { t: "Boutons dans le footer, pas en flottant", d: "N'occulte plus le contenu.", p: "P1" },
+    ],
+  },
+  {
+    id: "footer",
+    title: "🦶 Footer",
+    items: [
+      { t: "Status text à gauche", d: "'Pret' / 'Generation...' / etc.", p: "P2" },
+      { t: "Barre de progression centre", d: "Animation pendant la génération.", p: "P1" },
+      { t: "Bouton Sauver (config)", d: "Persiste les réglages.", p: "P1" },
+      { t: "Bouton Ouvrir (dossier sortie)", d: "Ouvre l'explorateur sur le dossier.", p: "P2" },
+      { t: "Bouton Aide", d: "Relance le wizard.", p: "P2" },
+    ],
+  },
+  {
+    id: "popups",
+    title: "🪟 Popups & Fenêtres",
+    items: [
+      { t: "Wizard 1ᵉʳ lancement — icône d'app visible", d: "Icône AutoBook en haut-gauche.", p: "P2" },
+      { t: "Popup 'Sauver typo' — icône d'app", d: "Icône visible sur la barre de titre.", p: "P2" },
+      { t: "Popup 'Sauver preset' — icône d'app", d: "Icône visible.", p: "P2" },
+      { t: "Popup ColorPicker palette", d: "64 swatches + bouton 'Plus de couleurs (palette système)'.", p: "P1" },
+      { t: "Tooltips sur hover — pas de flash gris", d: "Apparaissent après 350 ms, propres.", p: "P2" },
+      { t: "Plus aucun rectangle gris fantôme", d: "Pas de carré inexplicable nulle part.", p: "P1" },
+    ],
+  },
+  {
+    id: "scroll",
+    title: "📜 Navigation & Scroll",
+    items: [
+      { t: "5 onglets en haut du centre", d: "Source / Mise en page / Style / Texte / Export.", p: "P0" },
+      { t: "Scrollbar visible (14 px) sur chaque onglet", d: "Couleur primary au survol.", p: "P1" },
+      { t: "Ctrl+1 → onglet 1", d: "Raccourci de navigation onglets.", p: "P2" },
+      { t: "Ctrl+K → palette de commandes", d: "Recherche d'action rapide.", p: "P1" },
+      { t: "Tabs ne dépassent pas l'écran", d: "Layout compact 13\".", p: "P2" },
+    ],
+  },
+  {
+    id: "build",
+    title: "📦 Compilation & Exécutables",
+    items: [
+      { t: "python build.py --light produit AutoBook-light.exe", d: "~119 MB, sans console.", p: "P1" },
+      { t: "python build.py --debug produit AutoBook-debug.exe", d: "~120 MB, AVEC console pour logs.", p: "P1" },
+      { t: "python build.py --all → les deux", d: "Lance les 2 builds enchaînés.", p: "P1" },
+      { t: "Pas de fenêtre console à l'ouverture (light)", d: "Lancement propre sans terminal.", p: "P1" },
+      { t: "Icône .ico sur le .exe", d: "Visible dans l'Explorateur Windows.", p: "P2" },
+    ],
+  },
+];
+
+// ============================================================================
+// Rendu & persistance
+// ============================================================================
+
+const STORAGE_KEY = "autobook_test_checklist_v1";
+const COLLAPSE_KEY = "autobook_test_checklist_collapsed_v1";
+
+function loadState() {
+  try {
+    return JSON.parse(localStorage.getItem(STORAGE_KEY) || "{}");
+  } catch (e) {
+    return {};
+  }
+}
+function saveState(state) {
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+}
+function loadCollapse() {
+  try {
+    return JSON.parse(localStorage.getItem(COLLAPSE_KEY) || "{}");
+  } catch (e) {
+    return {};
+  }
+}
+function saveCollapse(c) {
+  localStorage.setItem(COLLAPSE_KEY, JSON.stringify(c));
+}
+
+function itemKey(secId, idx) {
+  return `${secId}:${idx}`;
+}
+
+function render() {
+  const main = document.getElementById("checklist");
+  const state = loadState();
+  const collapsed = loadCollapse();
+  main.innerHTML = "";
+
+  DATA.forEach(sec => {
+    const card = document.createElement("section");
+    card.className = "card" + (collapsed[sec.id] ? " collapsed" : "");
+
+    const header = document.createElement("header");
+    header.innerHTML = `
+      <span class="chevron">▾</span>
+      <h2>${sec.title}</h2>
+      <span class="count" id="count-${sec.id}"></span>
+    `;
+    header.addEventListener("click", () => {
+      card.classList.toggle("collapsed");
+      collapsed[sec.id] = card.classList.contains("collapsed");
+      saveCollapse(collapsed);
+    });
+    card.appendChild(header);
+
+    const body = document.createElement("div");
+    body.className = "body";
+
+    sec.items.forEach((it, idx) => {
+      const k = itemKey(sec.id, idx);
+      const done = !!state[k];
+      const row = document.createElement("div");
+      row.className = "item" + (done ? " done" : "");
+      row.innerHTML = `
+        <input type="checkbox" id="cb-${k}" ${done ? "checked" : ""}>
+        <label for="cb-${k}">
+          <span class="title">${it.t}</span>
+          <span class="desc">${it.d}</span>
+        </label>
+        <span class="priority ${it.p.toLowerCase()}">${it.p}</span>
+      `;
+      const cb = row.querySelector("input");
+      cb.addEventListener("change", () => {
+        const s = loadState();
+        s[k] = cb.checked;
+        saveState(s);
+        row.classList.toggle("done", cb.checked);
+        updateProgress();
+      });
+      body.appendChild(row);
+    });
+
+    card.appendChild(body);
+    main.appendChild(card);
+  });
+
+  updateProgress();
+}
+
+function updateProgress() {
+  const state = loadState();
+  let total = 0, done = 0;
+  DATA.forEach(sec => {
+    let sDone = 0, sTotal = sec.items.length;
+    sec.items.forEach((_, idx) => {
+      total++;
+      sTotal; // unused
+      if (state[itemKey(sec.id, idx)]) {
+        done++;
+        sDone++;
+      }
+    });
+    const el = document.getElementById(`count-${sec.id}`);
+    if (el) {
+      const okAll = sDone === sec.items.length;
+      el.innerHTML = okAll
+        ? `<strong>✓ ${sDone} / ${sec.items.length}</strong>`
+        : `${sDone} / ${sec.items.length}`;
+    }
+  });
+  const pct = total === 0 ? 0 : Math.round((done * 100) / total);
+  document.getElementById("bar-fill").style.width = pct + "%";
+  document.getElementById("lbl-count").textContent = `${done} / ${total}`;
+  document.getElementById("lbl-pct").textContent = `${pct} %`;
+}
+
+function expandAll() {
+  document.querySelectorAll("section.card").forEach(c => c.classList.remove("collapsed"));
+  const collapsed = {};
+  saveCollapse(collapsed);
+}
+function collapseAll() {
+  const collapsed = {};
+  document.querySelectorAll("section.card").forEach(c => {
+    c.classList.add("collapsed");
+    const id = c.querySelector("h2").textContent;
+  });
+  DATA.forEach(s => collapsed[s.id] = true);
+  saveCollapse(collapsed);
+}
+function resetAll() {
+  if (!confirm("Réinitialiser TOUTES les cases (perd ta progression) ?")) return;
+  localStorage.removeItem(STORAGE_KEY);
+  render();
+}
+
+render();
+</script>
+</body>
+</html>

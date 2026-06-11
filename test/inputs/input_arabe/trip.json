@@ -1,0 +1,36 @@
+{
+  "name": "رحلة عبر شمال أفريقيا 2024",
+  "start_date": 1719792000.0,
+  "end_date": 1720224000.0,
+  "cover_photo_path": "cover.jpg",
+  "all_steps": [
+    {
+      "id": 601,
+      "uuid": "uuid-step-0601",
+      "name": "القاهرة",
+      "display_name": "القاهرة",
+      "description": "الأهرامات، أبو الهول.",
+      "start_time": 1719792000.0,
+      "location": {
+        "lat": 47.203752888563244,
+        "lon": -6.046592793427386,
+        "name": "القاهرة",
+        "detail": "مصر"
+      }
+    },
+    {
+      "id": 602,
+      "uuid": "uuid-step-0602",
+      "name": "مراكش",
+      "display_name": "مراكش",
+      "description": "ساحة جامع الفناء.",
+      "start_time": 1720051200.0,
+      "location": {
+        "lat": 52.62608620901875,
+        "lon": 10.274487563791737,
+        "name": "مراكش",
+        "detail": "المغرب"
+      }
+    }
+  ]
+}

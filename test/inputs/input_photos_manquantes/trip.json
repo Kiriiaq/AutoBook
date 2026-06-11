@@ -1,0 +1,22 @@
+{
+  "name": "Test photos manquantes",
+  "start_date": 1711929600.0,
+  "end_date": 1712016000.0,
+  "cover_photo_path": "cover.jpg",
+  "all_steps": [
+    {
+      "id": 201,
+      "uuid": "uuid-step-0201",
+      "name": "Brest",
+      "display_name": "Brest",
+      "description": "Photos volontairement incompletes.",
+      "start_time": 1711929600.0,
+      "location": {
+        "lat": 48.50867250449954,
+        "lon": 3.911044569585183,
+        "name": "Brest",
+        "detail": "France"
+      }
+    }
+  ]
+}

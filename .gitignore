@@ -24,9 +24,17 @@ env/
 .venv/
 
 # PyInstaller
-build/
+# PyInstaller cree des sous-dossiers de travail dans build/<name>/ et
+# des binaires dans dist/. On les ignore tous, sauf nos fichiers source
+# (.spec, .bat, .md, wrapper Python) qui doivent etre versionnes.
+build/*
+!build/build_AutoBook.spec
+!build/build_AutoBook_debug.spec
+!build/build.bat
+!build/build_report.md
+!build/main_debug.py
+!build/README.md
 dist/
-*.spec
 
 # IDE & Editors
 .vscode/

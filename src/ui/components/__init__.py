@@ -21,6 +21,10 @@ from src.ui.components.choice_presets import (
     LAYOUT_MODE_CHOICES, TEMPLATE_CHOICES,
 )
 from src.ui.components.project_library import ProjectLibraryPanel, ProjectRow
+from src.ui.components.stepper import Stepper
+from src.ui.components.collapsible_sidebar import CollapsibleSidebar
+from src.ui.components.command_palette import CommandPalette
+from src.ui.components.color_picker import ColorPicker, PRESET_PALETTE
 
 __all__ = [
     # Design system
@@ -37,6 +41,8 @@ __all__ = [
     "SmartSlider", "ModeToggle",
     "WizardWindow", "QuickDropZone",
     "ProjectLibraryPanel", "ProjectRow",
+    "Stepper", "CollapsibleSidebar", "CommandPalette",
+    "ColorPicker", "PRESET_PALETTE",
     # Choice presets
     "PAGE_FORMAT_CHOICES", "ORIENTATION_CHOICES", "COVER_STYLE_CHOICES",
     "SORT_CHOICES", "PHOTO_FILTER_CHOICES", "PHOTO_STYLE_CHOICES",

@@ -26,6 +26,23 @@ class WizardWindow(ctk.CTkToplevel):
         self.geometry(f"{DIMENSIONS['wizard_width']}x{DIMENSIONS['wizard_height']}")
         self.minsize(640, 520)
         self.configure(fg_color=COLORS["bg_app"])
+        # Icone d'application sur la barre de titre + taskbar
+        try:
+            import sys as _sys
+            from pathlib import Path as _Path
+            if getattr(_sys, "frozen", False):
+                base = _Path(_sys._MEIPASS)
+            else:
+                base = _Path(__file__).parent.parent.parent.parent
+            icon_path = base / "assets" / "icons" / "icon.ico"
+            if icon_path.exists():
+                try:
+                    self.iconbitmap(str(icon_path))
+                except Exception:
+                    pass
+                self.after(150, lambda p=str(icon_path): self.iconbitmap(p))
+        except Exception:
+            pass
         self.on_finish = on_finish
         self.on_cancel = on_cancel
 

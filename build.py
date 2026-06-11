@@ -2,15 +2,22 @@
 """Build AutoBook executable with PyInstaller.
 
 Usage:
-    python build.py           # Full build (all libs embedded)
-    python build.py --light   # Light build (no libs, needs Python + deps installed)
+    python build.py                # Full build, no console (production)
+    python build.py --light        # Light onefile, no console (production)
+    python build.py --debug        # Full build, console kept (debug)
+    python build.py --all          # Build BOTH : light onefile no-console + debug
+
+Notes:
+    - --light : exclut les libs lourdes, exige Python + deps sur la machine cible
+    - --debug : garde la console noire ouverte (utile pour voir les stacktraces)
+    - sans flag : build "full" complet, sans console (recommande pour livraison)
 """
 
-import subprocess
-import sys
+import argparse
 import os
 import shutil
-import argparse
+import subprocess
+import sys
 from pathlib import Path
 
 APP_NAME = "AutoBook"
@@ -55,26 +62,54 @@ ALL_HEAVY_LIBS = [
 ]
 
 
-def build(light=False):
+def _output_suffix(light: bool, debug: bool) -> str:
+    """Suffixe applique au nom de sortie pour distinguer les variantes."""
+    parts = []
+    if light:
+        parts.append("light")
+    if debug:
+        parts.append("debug")
+    return ("-" + "-".join(parts)) if parts else ""
+
+
+def build(light: bool = False, debug: bool = False) -> Path:
+    """Construit un executable PyInstaller.
+
+    Args:
+        light: si True, exclut les libs lourdes (necessite Python sur la cible)
+        debug: si True, garde la fenetre console (utile pour stack-traces live)
+
+    Returns:
+        Le chemin de l'executable produit.
+    """
     project_dir = Path(__file__).parent
-    suffix = "-light" if light else ""
+    suffix = _output_suffix(light=light, debug=debug)
     output_name = f"{APP_NAME}-{VERSION}{suffix}"
     dist_dir = project_dir / "dist"
     build_dir = project_dir / "build"
 
-    # Clean build artifacts
-    if build_dir.exists():
-        shutil.rmtree(build_dir)
-    for spec in project_dir.glob("*.spec"):
-        spec.unlink()
+    # Clean build artifacts (specifiques a cette variante)
+    variant_build = build_dir / output_name
+    if variant_build.exists():
+        shutil.rmtree(variant_build)
+    # On nettoie aussi les .spec generes precedemment pour CETTE variante.
+    spec_file = project_dir / f"{output_name}.spec"
+    if spec_file.exists():
+        spec_file.unlink()
     dist_dir.mkdir(exist_ok=True)
+
+    # `--console` vs `--windowed` :
+    # - debug : console noire visible (stdout/stderr visibles)
+    # - prod  : --windowed = pas de console. main.py initialise deja
+    #           sys.stdout/sys.stderr a un StringIO si ils sont None.
+    console_flag = "--console" if debug else "--windowed"
 
     cmd = [
         sys.executable, "-m", "PyInstaller",
-        "--onefile", "--console",
+        "--onefile", console_flag,
         "--name", output_name,
         "--distpath", str(dist_dir),
-        "--workpath", str(build_dir),
+        "--workpath", str(variant_build),
         "--specpath", str(project_dir),
         "--noconfirm",
     ]
@@ -84,7 +119,7 @@ def build(light=False):
         cmd.extend(["--icon", str(icon_path)])
 
     if light:
-        # Light: exclude heavy libs but KEEP modules needed by the app
+        # Light : exclut les libs lourdes mais GARDE les modules necessaires
         keep = set(HIDDEN_IMPORTS)
         for mod in ALL_HEAVY_LIBS:
             if mod not in keep:
@@ -94,13 +129,13 @@ def build(light=False):
         for mod in GLOBAL_EXCLUDES:
             cmd.extend(["--exclude-module", mod])
     else:
-        # Full: include needed, exclude unneeded
+        # Full : embarque tout ce qu'il faut, exclut le superflu
         for hi in HIDDEN_IMPORTS:
             cmd.extend(["--hidden-import", hi])
         for mod in EXCLUDE_MODULES + GLOBAL_EXCLUDES:
             cmd.extend(["--exclude-module", mod])
 
-    # Bundle assets and src
+    # Bundle assets + src
     for data_dir in ["assets", "src"]:
         src_path = project_dir / data_dir
         if src_path.exists():
@@ -108,28 +143,53 @@ def build(light=False):
 
     cmd.append(str(project_dir / "main.py"))
 
-    mode = "light (no libs)" if light else "full"
-    print(f"Building {output_name}.exe ({mode})...")
+    mode_bits = []
+    mode_bits.append("light (no libs)" if light else "full")
+    mode_bits.append("debug-console" if debug else "no-console")
+    mode_label = ", ".join(mode_bits)
+
+    print(f"[build.py] Building {output_name}.exe ({mode_label})...")
     result = subprocess.run(cmd, cwd=str(project_dir))
 
-    # Cleanup
-    if build_dir.exists():
-        shutil.rmtree(build_dir)
-    for spec in project_dir.glob("*.spec"):
-        spec.unlink()
+    # Cleanup intermediaires
+    if variant_build.exists():
+        shutil.rmtree(variant_build)
+    if spec_file.exists():
+        spec_file.unlink()
 
     exe = dist_dir / f"{output_name}.exe"
     if result.returncode == 0 and exe.exists():
         size = exe.stat().st_size / (1024 * 1024)
-        print(f"OK: {exe.name} ({size:.1f} MB)")
+        print(f"[build.py] OK  : {exe.name} ({size:.1f} MB)")
+        return exe
     else:
-        print("BUILD FAILED")
+        print(f"[build.py] FAIL: {output_name} did not build")
         sys.exit(1)
 
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=f"Build {APP_NAME}")
-    parser.add_argument("--light", action="store_true",
-                        help="Light build without libraries (needs Python + deps on target)")
+    parser.add_argument(
+        "--light", action="store_true",
+        help="Light onefile sans libs lourdes (Python + deps requis sur cible)",
+    )
+    parser.add_argument(
+        "--debug", action="store_true",
+        help="Conserve la console noire pour debug (stack-traces visibles)",
+    )
+    parser.add_argument(
+        "--all", action="store_true",
+        help="Construit DEUX variantes : light no-console + full debug-console",
+    )
     args = parser.parse_args()
-    build(light=args.light)
+
+    if args.all:
+        # Variante 1 : light onefile sans console (livraison legere)
+        exe_light = build(light=True, debug=False)
+        # Variante 2 : full avec console (debug)
+        exe_debug = build(light=False, debug=True)
+        print("\n[build.py] All variants built:")
+        print(f"  - {exe_light}")
+        print(f"  - {exe_debug}")
+    else:
+        build(light=args.light, debug=args.debug)

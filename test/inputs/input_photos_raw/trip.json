@@ -1,0 +1,22 @@
+{
+  "name": "Test photos RAW",
+  "start_date": 1722470400.0,
+  "end_date": 1722556800.0,
+  "cover_photo_path": "cover.jpg",
+  "all_steps": [
+    {
+      "id": 701,
+      "uuid": "uuid-step-0701",
+      "name": "Session photo RAW",
+      "display_name": "Session photo RAW",
+      "description": "3 fichiers RAW : NEF, CR2, DNG. PLACEHOLDERS octets aleatoires - remplacer par de vrais fichiers RAW pour validation reelle.",
+      "start_time": 1722470400.0,
+      "location": {
+        "lat": 50.97625300253642,
+        "lon": -7.221875968499559,
+        "name": "Studio Paris",
+        "detail": "France"
+      }
+    }
+  ]
+}

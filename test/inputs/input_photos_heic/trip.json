@@ -1,0 +1,22 @@
+{
+  "name": "Test HEIC",
+  "start_date": 1725148800.0,
+  "end_date": 1725235200.0,
+  "cover_photo_path": "cover.jpg",
+  "all_steps": [
+    {
+      "id": 801,
+      "uuid": "uuid-step-0801",
+      "name": "iPhone shots",
+      "display_name": "iPhone shots",
+      "description": "Photos HEIC PLACEHOLDERS - remplacer par de vrais HEIC iPhone.",
+      "start_time": 1725148800.0,
+      "location": {
+        "lat": 55.78703067270982,
+        "lon": -1.5683139500152148,
+        "name": "Marseille",
+        "detail": "France"
+      }
+    }
+  ]
+}

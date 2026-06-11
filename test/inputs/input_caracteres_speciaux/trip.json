@@ -1,0 +1,50 @@
+{
+  "name": "Voyage été 2024 — Île & forêt 🌴",
+  "start_date": 1717200000.0,
+  "end_date": 1717718400.0,
+  "cover_photo_path": "cover.jpg",
+  "all_steps": [
+    {
+      "id": 301,
+      "uuid": "uuid-step-0301",
+      "name": "Île de Ré",
+      "display_name": "Île de Ré",
+      "description": "Plage à 25°C, vent μ-fort, force ±2 nœuds.",
+      "start_time": 1717200000.0,
+      "location": {
+        "lat": 43.85591765240742,
+        "lon": -1.2917978088568187,
+        "name": "Île de Ré",
+        "detail": "France"
+      }
+    },
+    {
+      "id": 302,
+      "uuid": "uuid-step-0302",
+      "name": "Forêt Noire",
+      "display_name": "Forêt Noire",
+      "description": "Symboles I&C : Ω, μ, ±, °, ∞.",
+      "start_time": 1717372800.0,
+      "location": {
+        "lat": 47.55763470380016,
+        "lon": -6.530063321302688,
+        "name": "Forêt Noire",
+        "detail": "Allemagne"
+      }
+    },
+    {
+      "id": 303,
+      "uuid": "uuid-step-0303",
+      "name": "Vacances 🌴",
+      "display_name": "Vacances 🌴",
+      "description": "Soleil ☀️ et palmiers 🌴 - 30°C.",
+      "start_time": 1717545600.0,
+      "location": {
+        "lat": 54.65988522639721,
+        "lon": 4.663833263189584,
+        "name": "Plage tropicale",
+        "detail": "Costa Rica"
+      }
+    }
+  ]
+}

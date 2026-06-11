@@ -328,7 +328,47 @@ class PDFGenerator:
                  show_center_lines: bool = False, max_workers: int = 4,
                  auto_titles_enabled: bool = False, auto_titles_template: str = "{Lieu} — {Date}",
                  auto_titles_fallback: str = "{Nom}", auto_titles_clean_indices: bool = True,
-                 auto_titles_normalize_dates: bool = True, auto_titles_capitalize: bool = True) -> None:
+                 auto_titles_normalize_dates: bool = True, auto_titles_capitalize: bool = True,
+                 # === Lot E : reconciliation IHM <-> PDFGenerator ===
+                 # Typographie (effectif : override des tuples FONT correspondants)
+                 title_font_size: Optional[int] = None,
+                 subtitle_font_size: Optional[int] = None,
+                 body_font_size: Optional[int] = None,
+                 caption_font_size: Optional[int] = None,
+                 # Typographie (expose only : non encore utilises dans le rendu)
+                 date_font_size: int = 12,
+                 location_font_size: int = 14,
+                 comment_font_size: int = 10,
+                 paragraph_spacing: int = 10,
+                 # Layout (expose only)
+                 full_page_photos: bool = False,
+                 # Print (effectif : nouvelle methode draw_bleed_marks)
+                 bleed_marks: bool = False,
+                 # Watermark (effectif : draw_watermark appele dans new_page)
+                 watermark_text: str = "",
+                 watermark_opacity: float = 0.3,
+                 watermark_font_size: int = 36,
+                 # Watermark — refonte 2026.7 (effectif)
+                 watermark_position: str = "center",   # haut-g/haut-d/centre/bas-g/bas-d
+                 watermark_rotation: int = 0,           # -90 a +90 deg
+                 watermark_color: str = "#000000",
+                 watermark_bold: bool = False,
+                 watermark_italic: bool = True,
+                 # Photos style — refonte 2026.7 (effectif)
+                 photo_border_width: float = 0.0,
+                 photo_border_color: str = "#000000",
+                 photo_border_radius: float = 0.0,
+                 photo_shadow: bool = False,
+                 # Contenu (effectif partiel : date_format est utilisable)
+                 enable_comments: bool = False,
+                 use_folder_names: bool = False,
+                 include_toc: bool = False,
+                 date_format: str = "%d/%m/%Y",
+                 group_by: str = "step",
+                 # Qualite / cache (expose only)
+                 pdf_quality: str = "high",
+                 use_cache: bool = True,
+                 cache_quality: int = 85) -> None:
         """Initialize the PDF generator.
 
         Args:
@@ -415,6 +455,67 @@ class PDFGenerator:
                 normalize_dates=auto_titles_normalize_dates,
                 capitalize_words=auto_titles_capitalize
             )
+
+        # === Lot E : reconciliation IHM <-> PDFGenerator ===
+        # Override des tailles de police IHM si fournies (effectif).
+        # Les tuples FONT sont des constantes de classe (nom_police, taille) ;
+        # on cree des copies d'instance pour ne pas polluer les autres
+        # instances de PDFGenerator.
+        if title_font_size is not None:
+            self.TITLE_HEADING_FONT = (self.TITLE_HEADING_FONT[0], int(title_font_size))
+        if subtitle_font_size is not None:
+            self.HEADING_FONT = (self.HEADING_FONT[0], int(subtitle_font_size))
+        if body_font_size is not None:
+            self.MAIN_FONT = (self.MAIN_FONT[0], int(body_font_size))
+            self.BOLD_FONT = (self.BOLD_FONT[0], int(body_font_size))
+            self.ITALIC_FONT = (self.ITALIC_FONT[0], int(body_font_size))
+        if caption_font_size is not None:
+            self.CAPTION_FONT = (self.CAPTION_FONT[0], int(caption_font_size))
+            self.DESCRIPTION_FONT = (self.DESCRIPTION_FONT[0], int(caption_font_size))
+
+        # Typographie additionnelle (expose uniquement, pas d'usage actuel
+        # dans le rendu - reservee aux evolutions futures).
+        self.date_font_size = int(date_font_size)
+        self.location_font_size = int(location_font_size)
+        self.comment_font_size = int(comment_font_size)
+        self.paragraph_spacing = int(paragraph_spacing)
+        self.full_page_photos = bool(full_page_photos)
+
+        # Impression : bleed_marks (effectif via draw_bleed_marks).
+        self.bleed_marks = bool(bleed_marks)
+
+        # Filigrane — base (effectif via draw_watermark dans new_page).
+        self.watermark_text = str(watermark_text or "")
+        self.watermark_opacity = max(0.0, min(1.0, float(watermark_opacity)))
+        self.watermark_font_size = int(watermark_font_size)
+        # Filigrane — options avancees (refonte 2026.7)
+        # position : haut-g, haut-d, centre, bas-g, bas-d, ou "center" (compat)
+        self.watermark_position = str(watermark_position or "center")
+        self.watermark_rotation = max(-90, min(90, int(watermark_rotation)))
+        self.watermark_color = str(watermark_color or "#000000")
+        self.watermark_bold = bool(watermark_bold)
+        self.watermark_italic = bool(watermark_italic)
+
+        # Style photos — TOUTES options effectives (refonte 2026.7).
+        # photo_border_width est en pt (reportlab natif). 0 = pas de bordure.
+        self.photo_border_width = max(0.0, float(photo_border_width))
+        self.photo_border_color = str(photo_border_color or "#000000")
+        # radius est en pt aussi, capé pour rester subtil
+        self.photo_border_radius = max(0.0, float(photo_border_radius))
+        self.photo_shadow = bool(photo_shadow)
+
+        # Contenu : date_format est utilisable depuis les helpers, les
+        # autres sont exposes pour usage futur.
+        self.enable_comments = bool(enable_comments)
+        self.use_folder_names = bool(use_folder_names)
+        self.include_toc = bool(include_toc)
+        self.date_format = str(date_format or "%d/%m/%Y")
+        self.group_by = str(group_by or "step")
+
+        # Qualite / cache : exposes uniquement (pas d'integration moteur).
+        self.pdf_quality = str(pdf_quality)
+        self.use_cache = bool(use_cache)
+        self.cache_quality = max(50, min(100, int(cache_quality)))
 
         # Import settings to get page formats
         from ..config.settings import Settings
@@ -1994,20 +2095,71 @@ class PDFGenerator:
         # HEIC/HEIF et formats standard - Pillow gère directement (avec pillow-heif)
         return Image.open(photo_path)
 
-    def photo_with_position(self, photo_path: Union[Path, str], x: float, y: float, width: float, height: float) -> None:
-        """Add a photo at specific position with specific dimensions, sans effets."""
+    def photo_with_position(self, photo_path: Union[Path, str],
+                              x: float, y: float,
+                              width: float, height: float) -> None:
+        """Add a photo at specific position with specific dimensions.
+
+        Applique en plus les options de style photo definies sur l'instance :
+          - photo_shadow : ombre portee (offset 3 pt, alpha 0.2)
+          - photo_border_width + photo_border_color : bordure autour
+          - photo_border_radius : coins arrondis (clip dans un rect rond)
+        """
         try:
-            # Convertir si nécessaire (RAW, HEIC)
             image_path = self.get_supported_image_path(photo_path)
 
-            # Dessiner simplement l'image sans ombres ni effets
+            # ── 1. Ombre portee (avant l'image, pour qu'elle soit derriere) ──
+            shadow = bool(getattr(self, "photo_shadow", False))
+            if shadow:
+                self.doc.saveState()
+                try:
+                    self.doc.setFillAlpha(0.18)
+                except Exception:
+                    pass
+                self.doc.setFillGray(0.2)
+                offset = 3.0
+                radius = float(getattr(self, "photo_border_radius", 0.0) or 0.0)
+                if radius > 0:
+                    self.doc.roundRect(
+                        x + offset, y - offset,
+                        width, height, radius,
+                        stroke=0, fill=1,
+                    )
+                else:
+                    self.doc.rect(
+                        x + offset, y - offset,
+                        width, height, stroke=0, fill=1,
+                    )
+                self.doc.restoreState()
+
+            # ── 2. L'image elle-meme ──
             self.doc.drawImage(
                 image_path,
-                x,
-                y,
-                width=width,
-                height=height
+                x, y,
+                width=width, height=height,
             )
+
+            # ── 3. Bordure (apres l'image, pour qu'elle soit dessus) ──
+            border_w = float(getattr(self, "photo_border_width", 0.0) or 0.0)
+            if border_w > 0:
+                from reportlab.lib.colors import HexColor
+                try:
+                    border_color = HexColor(
+                        getattr(self, "photo_border_color", "#000000") or "#000000"
+                    )
+                except Exception:
+                    border_color = HexColor("#000000")
+                self.doc.saveState()
+                self.doc.setStrokeColor(border_color)
+                self.doc.setLineWidth(border_w)
+                radius = float(getattr(self, "photo_border_radius", 0.0) or 0.0)
+                if radius > 0:
+                    self.doc.roundRect(
+                        x, y, width, height, radius, stroke=1, fill=0,
+                    )
+                else:
+                    self.doc.rect(x, y, width, height, stroke=1, fill=0)
+                self.doc.restoreState()
         except Exception as e:
             print(f"Erreur lors du chargement de l'image {photo_path}: {e}")
             if not self.skip_missing_photos:
@@ -2046,9 +2198,19 @@ class PDFGenerator:
         if self.crop_marks:
             self.draw_crop_marks()
 
+        # Add bleed marks if enabled (Lot E)
+        if getattr(self, "bleed_marks", False):
+            self.draw_bleed_marks()
+
         # Add print margins guide if enabled
         if self.print_margins:
             self.draw_print_margins()
+
+        # Add watermark if configured (Lot E)
+        if getattr(self, "watermark_text", ""):
+            # On ne place pas le filigrane sur la couverture (page 1).
+            if self.page_number > 1:
+                self.draw_watermark()
 
     def draw_crop_marks(self) -> None:
         """Draw crop marks at page corners."""
@@ -2088,6 +2250,112 @@ class PDFGenerator:
                      self.height - (2 * bleed_margin))
 
         self.doc.setDash([])  # Reset to solid line
+
+    def draw_bleed_marks(self) -> None:
+        """Draw bleed marks (extra cut indicators, Lot E).
+
+        Marks placees au-dela de la zone safe pour indiquer la zone de
+        fond perdu (typiquement 3-5 mm). Differentes des crop marks :
+        indiquent un debord pour eviter les bords blancs apres decoupe.
+        """
+        bleed = 9   # ~3 mm a 72 DPI
+        mark_len = 8
+
+        # Couleur magenta cyan tradi-impression
+        self.doc.setStrokeColorRGB(0.0, 0.6, 0.6)
+        self.doc.setLineWidth(0.4)
+        self.doc.setDash([3, 2])
+
+        # 4 segments horizontaux et verticaux a l'exterieur de la marge
+        # safe, marquant la zone de bleed.
+        for x in (bleed, self.width - bleed):
+            self.doc.line(x - mark_len, bleed, x + mark_len, bleed)
+            self.doc.line(x - mark_len, self.height - bleed,
+                           x + mark_len, self.height - bleed)
+        for y in (bleed, self.height - bleed):
+            self.doc.line(bleed, y - mark_len, bleed, y + mark_len)
+            self.doc.line(self.width - bleed, y - mark_len,
+                           self.width - bleed, y + mark_len)
+
+        self.doc.setDash([])
+        # Restore couleur de texte
+        self.doc.setFillColor(self.TEXT_COLOR)
+
+    def draw_watermark(self) -> None:
+        """Draw a watermark text on the current page (refonte 2026.7).
+
+        Honore les options avancees : position (5 ancrages), rotation,
+        couleur, gras, italique. Opacite simulee via alpha PDF 1.4.
+        """
+        text = getattr(self, "watermark_text", "")
+        if not text:
+            return
+        try:
+            # Choix de la police (gras/italique selon options)
+            bold = bool(getattr(self, "watermark_bold", False))
+            italic = bool(getattr(self, "watermark_italic", True))
+            if bold and italic and hasattr(self, "BOLD_FONT"):
+                font_name = self.BOLD_FONT[0]
+            elif bold and hasattr(self, "BOLD_FONT"):
+                font_name = self.BOLD_FONT[0]
+            elif italic and hasattr(self, "ITALIC_FONT"):
+                font_name = self.ITALIC_FONT[0]
+            else:
+                font_name = self.MAIN_FONT[0]
+
+            font_size = int(getattr(self, "watermark_font_size", 36))
+            opacity = float(getattr(self, "watermark_opacity", 0.3))
+            position = str(getattr(self, "watermark_position", "center"))
+            rotation = int(getattr(self, "watermark_rotation", 0))
+            color_hex = str(getattr(self, "watermark_color", "#000000"))
+
+            # Convertit hex -> reportlab Color
+            from reportlab.lib.colors import HexColor
+            try:
+                fg_color = HexColor(color_hex)
+            except Exception:
+                fg_color = HexColor("#000000")
+
+            self.doc.saveState()
+            try:
+                self.doc.setFillAlpha(opacity)
+                self.doc.setStrokeAlpha(opacity)
+            except Exception:
+                pass
+            self.doc.setFillColor(fg_color)
+            self.doc.setFont(font_name, font_size)
+
+            # Calcul du point d'ancrage selon la position choisie.
+            # En PDF, l'origine (0,0) est en BAS A GAUCHE de la page.
+            margin = 30  # 30 pt = ~1 cm
+            text_width = self.doc.stringWidth(text, font_name, font_size)
+            placements = {
+                "haut-g": (margin + text_width / 2,
+                            self.height - margin - font_size / 2),
+                "haut-d": (self.width - margin - text_width / 2,
+                            self.height - margin - font_size / 2),
+                "centre": (self.width / 2, self.height / 2),
+                "center": (self.width / 2, self.height / 2),  # alias compat
+                "bas-g":  (margin + text_width / 2, margin + font_size / 2),
+                "bas-d":  (self.width - margin - text_width / 2,
+                           margin + font_size / 2),
+            }
+            cx, cy = placements.get(position, placements["centre"])
+
+            # Si rotation = 0 et position centre, on garde la diagonale -30°
+            # historique pour rester reconnaissable comme "filigrane".
+            effective_rotation = rotation
+            if rotation == 0 and position in ("centre", "center"):
+                effective_rotation = -30
+
+            self.doc.translate(cx, cy)
+            self.doc.rotate(effective_rotation)
+            self.doc.drawString(-text_width / 2, -font_size / 2, text)
+            self.doc.restoreState()
+            # Restore couleur de texte par defaut.
+            self.doc.setFillColor(self.TEXT_COLOR)
+        except Exception as exc:
+            self.logger.warning(f"Watermark failed: {exc}")
 
     def check_space(self, needed_space: int) -> bool:
         """Check if there is enough space on the current page."""

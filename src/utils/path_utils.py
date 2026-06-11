@@ -2,10 +2,33 @@
 Utilitaires pour la gestion des chemins de fichiers.
 """
 
+import os
 import re
+import sys
 import unicodedata
 from pathlib import Path
 from typing import List
+
+
+def resource_path(relative_path: str) -> str:
+    """Resolve a resource path that works both as script and as PyInstaller .exe.
+
+    En mode .exe (onefile), PyInstaller extrait les ressources dans un dossier
+    temporaire dont le chemin est expose via ``sys._MEIPASS``. En mode script,
+    on s'appuie sur la racine du projet (parent de ``src``).
+
+    Args:
+        relative_path: Chemin relatif a la racine du projet (ex: "assets/icons/icon.ico").
+
+    Returns:
+        Chemin absolu en string vers la ressource demandee.
+    """
+    if getattr(sys, "frozen", False) and hasattr(sys, "_MEIPASS"):
+        base = sys._MEIPASS
+    else:
+        # __file__ est dans src/utils/path_utils.py ⇒ racine = 2 parents au-dessus
+        base = str(Path(__file__).resolve().parent.parent.parent)
+    return os.path.join(base, relative_path)
 
 
 def clean_folder_name(name: str) -> str:

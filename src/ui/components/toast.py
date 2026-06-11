@@ -72,17 +72,50 @@ class Toast(ctk.CTkFrame):
 
 
 class ToastManager:
-    """Pile de toasts en bas a droite."""
+    """Pile de toasts en bas a droite.
+
+    Refonte : le conteneur ne prend AUCUNE place tant qu'aucun toast n'est
+    affiche. Avant, un CTkFrame transparent "place()" en se laissait parfois
+    une trace de cadre gris a l'ecran ; ici on cree le conteneur a la volee
+    a chaque show() et on le detruit quand il est vide.
+    """
 
     def __init__(self, root):
         self.root = root
-        self.container = ctk.CTkFrame(root, fg_color="transparent")
-        self.container.place(relx=1.0, rely=1.0,
-                              x=-SPACING["lg"], y=-SPACING["lg"], anchor="se")
+        self.container: ctk.CTkFrame | None = None
+
+    def _ensure_container(self) -> None:
+        if self.container is None:
+            self.container = ctk.CTkFrame(self.root, fg_color="transparent")
+            self.container.place(relx=1.0, rely=1.0,
+                                  x=-SPACING["lg"], y=-SPACING["lg"],
+                                  anchor="se")
+
+    def _maybe_destroy_container(self) -> None:
+        if (self.container is not None
+                and not self.container.winfo_children()):
+            try:
+                self.container.place_forget()
+                self.container.destroy()
+            except Exception:
+                pass
+            self.container = None
 
     def show(self, message: str, level: str = "info", **kwargs) -> Toast:
+        self._ensure_container()
         toast = Toast(self.container, message, level=level, **kwargs)
         toast.pack(pady=(SPACING["xs"], 0), anchor="e")
+        # Apres destruction du toast, on nettoie le conteneur si vide
+        original_dismiss = toast.dismiss
+
+        def _wrapped_dismiss(*a, **kw):
+            original_dismiss(*a, **kw)
+            # Differe le check : le widget se detruit dans tk apres le tick.
+            try:
+                self.root.after(50, self._maybe_destroy_container)
+            except Exception:
+                pass
+        toast.dismiss = _wrapped_dismiss  # type: ignore
         return toast
 
     def success(self, message: str, **kwargs) -> Toast:

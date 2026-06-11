@@ -30,6 +30,9 @@ class OptionChoice:
     icon: str = ""
     preview_drawer: Optional[Callable] = None  # (canvas, w, h) -> None
     accent_color: Optional[str] = None  # Couleur accent (groupe parent)
+    # Hauteur de la zone d'apercu (default 64 px). On peut la pousser jusqu'a
+    # 200 px pour les templates pour qu'on voie vraiment le mockup.
+    preview_height: int = 64
 
 
 class OptionCard(ctk.CTkFrame):
@@ -60,6 +63,10 @@ class OptionCard(ctk.CTkFrame):
         self.on_select = on_select
         self._selected = False
         self._accent = accent_color or choice.accent_color or COLORS["primary"]
+        # Wraplength base sur la VRAIE largeur de la carte (et plus la valeur
+        # par defaut de DIMENSIONS). Sans ca les cartes plus larges que la
+        # taille standard tronquaient le texte (180 px ≠ 170 px par defaut).
+        self._wrap = max(80, width - 2 * SPACING["md"] - 4)
         self._build()
         self.set_selected(selected)
         self._bind_clicks()
@@ -93,11 +100,12 @@ class OptionCard(ctk.CTkFrame):
         )
         self.check_lbl.pack(side="right")
 
-        # Apercu visuel
+        # Apercu visuel — hauteur configurable via OptionChoice.preview_height
         if self.choice.preview_drawer is not None:
             preview = ctk.CTkFrame(
                 self, fg_color=COLORS["bg_hover"],
-                corner_radius=RADIUS["base"], height=64,
+                corner_radius=RADIUS["base"],
+                height=max(64, int(self.choice.preview_height)),
             )
             preview.pack(fill="x", padx=SPACING["md"],
                           pady=(SPACING["xs"], SPACING["xs"]))
@@ -110,7 +118,7 @@ class OptionCard(ctk.CTkFrame):
             ctk.CTkLabel(
                 self, text=self.choice.description,
                 font=FONTS["body_sm"], text_color=COLORS["text_muted"],
-                wraplength=DIMENSIONS["option_card_width"] - 24,
+                wraplength=self._wrap,
                 justify="left", anchor="w",
             ).pack(fill="x", padx=SPACING["md"], pady=(SPACING["xs"], 0))
 
@@ -119,7 +127,7 @@ class OptionCard(ctk.CTkFrame):
             ctk.CTkLabel(
                 self, text=f"Ex : {self.choice.example}",
                 font=FONTS["caption"], text_color=COLORS["text_subtle"],
-                wraplength=DIMENSIONS["option_card_width"] - 24,
+                wraplength=self._wrap,
                 justify="left", anchor="w",
             ).pack(fill="x", padx=SPACING["md"], pady=(SPACING["xxs"], 0))
 
@@ -128,7 +136,7 @@ class OptionCard(ctk.CTkFrame):
             ctk.CTkLabel(
                 self, text=f"Impact : {self.choice.impact}",
                 font=FONTS["caption"], text_color=self._accent,
-                wraplength=DIMENSIONS["option_card_width"] - 24,
+                wraplength=self._wrap,
                 justify="left", anchor="w",
             ).pack(fill="x", padx=SPACING["md"],
                    pady=(SPACING["xxs"], SPACING["md"]))

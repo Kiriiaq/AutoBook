@@ -1,0 +1,148 @@
+{
+  "name": "Tour d'Europe 2024",
+  "start_date": 1710460800.0,
+  "end_date": 1712188800.0,
+  "cover_photo_path": "cover.jpg",
+  "all_steps": [
+    {
+      "id": 101,
+      "uuid": "uuid-step-0101",
+      "name": "Paris",
+      "display_name": "Paris",
+      "description": "Tour Eiffel, Louvre, Notre-Dame.",
+      "start_time": 1710460800.0,
+      "location": {
+        "lat": 54.344171341932594,
+        "lon": -0.7276866656419667,
+        "name": "Paris",
+        "detail": "France"
+      }
+    },
+    {
+      "id": 102,
+      "uuid": "uuid-step-0102",
+      "name": "Lyon",
+      "display_name": "Lyon",
+      "description": "Vieux Lyon, traboules, gastronomie.",
+      "start_time": 1710633600.0,
+      "location": {
+        "lat": 54.08825536697431,
+        "lon": 0.9262545121336903,
+        "name": "Lyon",
+        "detail": "France"
+      }
+    },
+    {
+      "id": 103,
+      "uuid": "uuid-step-0103",
+      "name": "Marseille",
+      "display_name": "Marseille",
+      "description": "Vieux-Port, Notre-Dame de la Garde.",
+      "start_time": 1710806400.0,
+      "location": {
+        "lat": 38.99971528055008,
+        "lon": 4.148506792801804,
+        "name": "Marseille",
+        "detail": "France"
+      }
+    },
+    {
+      "id": 104,
+      "uuid": "uuid-step-0104",
+      "name": "Barcelone",
+      "display_name": "Barcelone",
+      "description": "Sagrada Familia, Park Guell.",
+      "start_time": 1710979200.0,
+      "location": {
+        "lat": 54.65212123331294,
+        "lon": 9.752917778910508,
+        "name": "Barcelone",
+        "detail": "Espagne"
+      }
+    },
+    {
+      "id": 105,
+      "uuid": "uuid-step-0105",
+      "name": "Madrid",
+      "display_name": "Madrid",
+      "description": "Prado, Retiro.",
+      "start_time": 1711152000.0,
+      "location": {
+        "lat": 48.47787373473058,
+        "lon": 11.258112590572505,
+        "name": "Madrid",
+        "detail": "Espagne"
+      }
+    },
+    {
+      "id": 106,
+      "uuid": "uuid-step-0106",
+      "name": "Lisbonne",
+      "display_name": "Lisbonne",
+      "description": "Alfama, Belem.",
+      "start_time": 1711324800.0,
+      "location": {
+        "lat": 54.36983720934452,
+        "lon": -3.7960372133041487,
+        "name": "Lisbonne",
+        "detail": "Portugal"
+      }
+    },
+    {
+      "id": 107,
+      "uuid": "uuid-step-0107",
+      "name": "Porto",
+      "display_name": "Porto",
+      "description": "Ribeira, Vallee du Douro.",
+      "start_time": 1711497600.0,
+      "location": {
+        "lat": 39.60809579505609,
+        "lon": -5.674085848329181,
+        "name": "Porto",
+        "detail": "Portugal"
+      }
+    },
+    {
+      "id": 108,
+      "uuid": "uuid-step-0108",
+      "name": "Rome",
+      "display_name": "Rome",
+      "description": "Colisee, Vatican.",
+      "start_time": 1711670400.0,
+      "location": {
+        "lat": 56.34724606544935,
+        "lon": 1.054811420873767,
+        "name": "Rome",
+        "detail": "Italie"
+      }
+    },
+    {
+      "id": 109,
+      "uuid": "uuid-step-0109",
+      "name": "Florence",
+      "display_name": "Florence",
+      "description": "Uffizi, Duomo.",
+      "start_time": 1711843200.0,
+      "location": {
+        "lat": 43.49717032324201,
+        "lon": 4.439797153353808,
+        "name": "Florence",
+        "detail": "Italie"
+      }
+    },
+    {
+      "id": 110,
+      "uuid": "uuid-step-0110",
+      "name": "Venise",
+      "display_name": "Venise",
+      "description": "Place Saint-Marc, gondoles.",
+      "start_time": 1712016000.0,
+      "location": {
+        "lat": 56.44949861644488,
+        "lon": -3.060724257711942,
+        "name": "Venise",
+        "detail": "Italie"
+      }
+    }
+  ]
+}

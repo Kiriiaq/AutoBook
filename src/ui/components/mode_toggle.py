@@ -33,21 +33,43 @@ class ModeToggle(ctk.CTkFrame):
         self._current = current
         self.on_change = on_change
         self._buttons = {}
+        # Memorise les images pour eviter le garbage-collect des CTkImage.
+        self._icon_imgs = {}
 
         for mode in (UIMode.BEGINNER, UIMode.ADVANCED, UIMode.EXPERT):
             label = MODE["labels"][mode]
-            glyph = IconLoader.fallback_text(_MODE_ICONS[mode])
-            btn = ctk.CTkButton(
-                self, text=f"  {glyph}  {label}",
-                font=FONTS["label_sm"],
-                fg_color=COLORS["primary"] if mode == current else "transparent",
-                text_color=COLORS["text_on_primary"] if mode == current
-                            else COLORS["text_muted"],
-                hover_color=COLORS["primary_hover"] if mode == current
-                              else COLORS["border"],
-                corner_radius=RADIUS["pill"], height=28,
-                command=lambda m=mode: self._select(m),
+            is_active = mode == current
+            # Icone vectorielle (vrai dessin Lucide-like), pas l'emoji fallback,
+            # pour assurer un rendu net et coherent quel que soit le bouton.
+            icon_color = (
+                COLORS["text_on_primary"] if is_active else COLORS["text_muted"]
             )
+            icon_img = IconLoader.get(_MODE_ICONS[mode], size=16,
+                                       color=icon_color)
+            if icon_img is None:
+                # Fallback Unicode si Pillow indisponible.
+                text = f"  {IconLoader.fallback_text(_MODE_ICONS[mode])}  {label}"
+                btn = ctk.CTkButton(
+                    self, text=text, font=FONTS["label_sm"],
+                    fg_color=COLORS["primary"] if is_active else "transparent",
+                    text_color=icon_color,
+                    hover_color=COLORS["primary_hover"] if is_active
+                                  else COLORS["border"],
+                    corner_radius=RADIUS["pill"], height=28,
+                    command=lambda m=mode: self._select(m),
+                )
+            else:
+                self._icon_imgs[mode] = icon_img
+                btn = ctk.CTkButton(
+                    self, text=f"  {label}", image=icon_img, compound="left",
+                    font=FONTS["label_sm"],
+                    fg_color=COLORS["primary"] if is_active else "transparent",
+                    text_color=icon_color,
+                    hover_color=COLORS["primary_hover"] if is_active
+                                  else COLORS["border"],
+                    corner_radius=RADIUS["pill"], height=28,
+                    command=lambda m=mode: self._select(m),
+                )
             btn.pack(side="left", padx=2, pady=2)
             self._buttons[mode] = btn
 
@@ -56,12 +78,29 @@ class ModeToggle(ctk.CTkFrame):
             return
         self._current = mode
         for m, btn in self._buttons.items():
-            if m == mode:
-                btn.configure(fg_color=COLORS["primary"],
-                              text_color=COLORS["text_on_primary"])
+            is_active = m == mode
+            icon_color = (
+                COLORS["text_on_primary"] if is_active else COLORS["text_muted"]
+            )
+            # On regenere l'icone vectorielle avec la couleur correspondante
+            # pour conserver la coherence visuelle (active = blanc / inactif = gris).
+            new_img = IconLoader.get(_MODE_ICONS[m], size=16, color=icon_color)
+            if new_img is not None:
+                self._icon_imgs[m] = new_img
+                btn.configure(
+                    fg_color=COLORS["primary"] if is_active else "transparent",
+                    text_color=icon_color,
+                    image=new_img,
+                    hover_color=COLORS["primary_hover"] if is_active
+                                  else COLORS["border"],
+                )
             else:
-                btn.configure(fg_color="transparent",
-                              text_color=COLORS["text_muted"])
+                btn.configure(
+                    fg_color=COLORS["primary"] if is_active else "transparent",
+                    text_color=icon_color,
+                    hover_color=COLORS["primary_hover"] if is_active
+                                  else COLORS["border"],
+                )
         if self.on_change:
             self.on_change(mode)
 

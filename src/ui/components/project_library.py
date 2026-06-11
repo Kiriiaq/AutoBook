@@ -9,6 +9,7 @@ Permet a l'utilisateur de :
 
 from __future__ import annotations
 
+from tkinter import messagebox
 from typing import Callable, List, Optional
 
 import customtkinter as ctk
@@ -211,7 +212,14 @@ class ProjectRow(ctk.CTkFrame):
 
 
 class ProjectLibraryPanel(ctk.CTkFrame):
-    """Panneau complet : liste des projets + actions globales."""
+    """Panneau complet : liste des projets + actions globales.
+
+    Deux layouts :
+    - compact_layout=False (defaut) : header large avec 4 boutons en ligne
+      (utilise quand le panneau prend toute la largeur).
+    - compact_layout=True : titre puis 4 boutons empiles verticalement
+      (utilise dans la sidebar etroite de la refonte 2026.2).
+    """
 
     def __init__(
         self,
@@ -221,24 +229,32 @@ class ProjectLibraryPanel(ctk.CTkFrame):
         on_save_current: Optional[Callable[[], BookProject]] = None,
         on_new: Optional[Callable[[], BookProject]] = None,
         on_generate_all: Optional[Callable[[List[BookProject]], None]] = None,
+        compact_layout: bool = False,
     ):
         super().__init__(
             parent,
             fg_color=COLORS["bg_card"],
-            corner_radius=RADIUS["lg"],
+            corner_radius=RADIUS["lg"] if not compact_layout else 0,
             border_color=COLORS["border"],
-            border_width=1,
+            border_width=1 if not compact_layout else 0,
         )
         self.library = library
         self.on_load = on_load
         self.on_save_current = on_save_current
         self.on_new = on_new
         self.on_generate_all = on_generate_all
+        self._compact = compact_layout
         self._rows: List[ProjectRow] = []
         self._build()
         self.refresh()
 
     def _build(self) -> None:
+        if self._compact:
+            self._build_compact()
+        else:
+            self._build_wide()
+
+    def _build_wide(self) -> None:
         # Header
         header = ctk.CTkFrame(self, fg_color="transparent")
         header.pack(fill="x", padx=SPACING["base"], pady=(SPACING["base"], SPACING["sm"]))
@@ -288,12 +304,80 @@ class ProjectLibraryPanel(ctk.CTkFrame):
             command=self._handle_generate_all,
         ).pack(side="left", padx=SPACING["xs"])
 
+        ctk.CTkButton(
+            actions, text="Vider la bibliotheque",
+            font=FONTS["label_sm"], height=32,
+            fg_color="transparent", text_color=COLORS["danger"],
+            hover_color=COLORS["danger_subtle"],
+            border_width=1, border_color=COLORS["danger"],
+            command=self._handle_clear_all,
+        ).pack(side="left", padx=SPACING["xs"])
+
         # Liste scrollable
         self.scroll = ctk.CTkScrollableFrame(
             self, fg_color="transparent", height=240,
         )
         self.scroll.pack(fill="both", expand=True,
                           padx=SPACING["base"], pady=(0, SPACING["base"]))
+
+    def _build_compact(self) -> None:
+        """Layout vertical optimise pour sidebar ~280px de large."""
+        # Compteur
+        self.subtitle_lbl = ctk.CTkLabel(
+            self, text="",
+            font=FONTS["caption"], text_color=COLORS["text_muted"],
+            anchor="w",
+        )
+        self.subtitle_lbl.pack(fill="x",
+                                padx=SPACING["sm"],
+                                pady=(SPACING["xs"], SPACING["sm"]))
+
+        # 4 boutons globaux en pile verticale
+        btn_kwargs = dict(height=30, corner_radius=RADIUS["base"],
+                          font=FONTS["label_sm"])
+
+        ctk.CTkButton(
+            self, text="+ Nouveau projet",
+            fg_color=COLORS["primary"], hover_color=COLORS["primary_hover"],
+            text_color="white", command=self._handle_new,
+            **btn_kwargs,
+        ).pack(fill="x", padx=SPACING["sm"], pady=SPACING["xxs"])
+
+        ctk.CTkButton(
+            self, text="Sauver le projet",
+            fg_color="transparent", text_color=COLORS["primary"],
+            hover_color=COLORS["primary_subtle"],
+            border_width=1, border_color=COLORS["primary"],
+            command=self._handle_save_current, **btn_kwargs,
+        ).pack(fill="x", padx=SPACING["sm"], pady=SPACING["xxs"])
+
+        ctk.CTkButton(
+            self, text="▶ Generer tous",
+            fg_color=COLORS["success"], hover_color="#059669",
+            text_color="white", command=self._handle_generate_all,
+            **btn_kwargs,
+        ).pack(fill="x", padx=SPACING["sm"], pady=SPACING["xxs"])
+
+        ctk.CTkButton(
+            self, text="Vider la bibliotheque",
+            fg_color="transparent", text_color=COLORS["danger"],
+            hover_color=COLORS["danger_subtle"],
+            border_width=1, border_color=COLORS["danger"],
+            command=self._handle_clear_all, **btn_kwargs,
+        ).pack(fill="x", padx=SPACING["sm"], pady=(SPACING["xxs"], SPACING["sm"]))
+
+        # Separateur visuel
+        ctk.CTkFrame(self, height=1, fg_color=COLORS["border"]).pack(
+            fill="x", padx=SPACING["sm"], pady=(0, SPACING["xs"]),
+        )
+
+        # Liste scrollable (utilise tout l'espace restant)
+        self.scroll = ctk.CTkScrollableFrame(
+            self, fg_color="transparent",
+        )
+        self.scroll.pack(fill="both", expand=True,
+                          padx=SPACING["xxs"],
+                          pady=(0, SPACING["xs"]))
 
     # ----- Refresh ------------------------------------------------------
 
@@ -313,15 +397,16 @@ class ProjectLibraryPanel(ctk.CTkFrame):
 
         if n == 0:
             empty = ctk.CTkFrame(self.scroll, fg_color="transparent")
-            empty.pack(fill="x", pady=SPACING["lg"])
+            empty.pack(fill="x", pady=SPACING["md"])
+            # wraplength evite le tronquage dans la sidebar compacte (240 px)
             ctk.CTkLabel(
                 empty,
-                text="Aucun projet pour le moment.\n"
-                     "Cliquez sur '+ Nouveau projet' pour commencer.",
-                font=FONTS["body"],
+                text="Aucun projet.\nCliquez sur + ci-dessus pour creer le premier.",
+                font=FONTS["body_sm"],
                 text_color=COLORS["text_muted"],
                 justify="center",
-            ).pack(pady=SPACING["lg"])
+                wraplength=200,
+            ).pack(pady=SPACING["md"])
             self._rows.append(empty)
             return
 
@@ -383,9 +468,43 @@ class ProjectLibraryPanel(ctk.CTkFrame):
             self.refresh()
 
     def _handle_delete(self, project_id: str) -> None:
+        project = self.library.get(project_id)
+        if project is None:
+            return
+        confirm = messagebox.askyesno(
+            "Supprimer le projet",
+            f"Supprimer le projet '{project.name}' ?\n\n"
+            "Cette action est definitive. Le PDF deja genere "
+            "ne sera pas supprime.",
+            icon="warning",
+        )
+        if not confirm:
+            return
         if self.library.remove(project_id):
             self.library.save()
             self.refresh()
+
+    def _handle_clear_all(self) -> None:
+        n = len(self.library)
+        if n == 0:
+            messagebox.showinfo(
+                "Bibliotheque vide",
+                "La bibliotheque ne contient deja aucun projet.",
+            )
+            return
+        confirm = messagebox.askyesno(
+            "Vider la bibliotheque",
+            f"Supprimer tous les projets ({n}) ?\n\n"
+            "Cette action est definitive. Les PDF deja generes "
+            "ne seront pas supprimes.",
+            icon="warning",
+        )
+        if not confirm:
+            return
+        for project in list(self.library):
+            self.library.remove(project.id)
+        self.library.save()
+        self.refresh()
 
     def _handle_rename(self, project_id: str, new_name: str) -> None:
         project = self.library.get(project_id)

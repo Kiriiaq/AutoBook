@@ -1,0 +1,50 @@
+{
+  "name": "日本旅行 2024",
+  "start_date": 1711929600.0,
+  "end_date": 1712534400.0,
+  "cover_photo_path": "cover.jpg",
+  "all_steps": [
+    {
+      "id": 401,
+      "uuid": "uuid-step-0401",
+      "name": "東京",
+      "display_name": "東京",
+      "description": "東京タワー、渋谷、新宿。",
+      "start_time": 1711929600.0,
+      "location": {
+        "lat": 48.983443282607155,
+        "lon": -0.42041842468890245,
+        "name": "東京",
+        "detail": "日本"
+      }
+    },
+    {
+      "id": 402,
+      "uuid": "uuid-step-0402",
+      "name": "京都",
+      "display_name": "京都",
+      "description": "金閣寺、嵐山、清水寺。",
+      "start_time": 1712188800.0,
+      "location": {
+        "lat": 52.48011942874027,
+        "lon": 5.460960844784486,
+        "name": "京都",
+        "detail": "日本"
+      }
+    },
+    {
+      "id": 403,
+      "uuid": "uuid-step-0403",
+      "name": "大阪",
+      "display_name": "大阪",
+      "description": "大阪城、道頓堀。",
+      "start_time": 1712361600.0,
+      "location": {
+        "lat": 42.18435483465043,
+        "lon": -2.189474805772731,
+        "name": "大阪",
+        "detail": "日本"
+      }
+    }
+  ]
+}

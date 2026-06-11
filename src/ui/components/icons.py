@@ -49,6 +49,7 @@ ICON_FALLBACK = {
     "pin": "📌", "drag": "⋮⋮",
     "library": "📚", "book": "📖",
     "moon": "☾", "sun": "☼",
+    "search": "⌕", "magnifier": "⌕", "find": "⌕",
 }
 
 
@@ -277,6 +278,25 @@ def _draw_tools(d, c, s):
     d.line([(15 * u, 3 * u), (21 * u, 9 * u)], fill=c, width=max(2, int(2 * u)))
 
 
+def _draw_search(d, c, s):
+    """Loupe Lucide-like : cercle marque + manche epais.
+
+    Trait du cercle epaissi (stroke 2x) et manche plus visible (stroke 2.5x)
+    pour rester lisible meme a 16 px. On dessine le manche en 2 segments
+    (interieur + exterieur) pour effet d'epaisseur naturel.
+    """
+    u = s / 24
+    stroke = max(2, int(2.2 * u))
+    # Cercle de la loupe (centre 10,10 rayon 6) — un peu plus petit pour
+    # laisser plus de place au manche, ce qui rend l'icone reconnaissable.
+    d.ellipse([(3.5 * u, 3.5 * u), (16.5 * u, 16.5 * u)],
+                outline=c, width=stroke)
+    # Manche : partant du bord bas-droit du cercle, allant vers 21,21
+    handle_stroke = max(3, int(2.8 * u))
+    d.line([(15 * u, 15 * u), (21 * u, 21 * u)],
+            fill=c, width=handle_stroke)
+
+
 _DRAWERS = {
     "folder": _draw_folder, "folder-open": _draw_folder,
     "folder-output": _draw_folder, "folder-input": _draw_folder,
@@ -306,6 +326,7 @@ _DRAWERS = {
     "user": _draw_user,
     "settings": _draw_settings,
     "tools": _draw_tools, "wrench": _draw_tools,
+    "search": _draw_search, "magnifier": _draw_search, "find": _draw_search,
 }
 
 

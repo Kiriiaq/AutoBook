@@ -44,8 +44,24 @@ if sys.platform == "win32":
 
 
 def main():
-    """Main entry point with splash screen."""
+    """Main entry point with splash screen.
+
+    Note importante : le splash utilise son propre `tk.Tk()` comme root.
+    Si on cree `AlbumMakerGUI` (qui est aussi un Tk root via `ctk.CTk`)
+    AVANT que le splash soit detruit, les images Tk de la fenetre principale
+    sont liees au root du splash. Quand `splash.close()` detruit ce root,
+    on obtient l'erreur "_tkinter.TclError: image 'pyimage1' doesn't exist"
+    au lancement du mainloop.
+
+    Ordre correct :
+      1. Splash ON
+      2. Import des modules (pas d'instanciation Tk)
+      3. Splash OFF + petit reset Tk
+      4. Creation de `AlbumMakerGUI` (nouveau root propre)
+      5. mainloop
+    """
     import time
+    import tkinter as tk
     from src.utils.splash_screen import SplashScreen
 
     debug = os.environ.get("AUTOBOOK_DEBUG", "0") == "1"
@@ -53,7 +69,6 @@ def main():
         import logging
         logging.basicConfig(level=logging.DEBUG)
 
-    # Splash screen with progress (all in main thread)
     splash = SplashScreen("AutoBook", "1.0.0", width=450, height=220)
     splash.show()
 
@@ -61,21 +76,24 @@ def main():
         splash.update_progress(20, "Loading configuration...")
         time.sleep(0.1)
 
-        splash.update_progress(40, "Initializing modules...")
-        time.sleep(0.1)
-
-        splash.update_progress(60, "Creating interface...")
+        splash.update_progress(50, "Initializing modules...")
+        # Import seul : ne cree pas de widget Tk.
         from src.ui.main_window import AlbumMakerGUI
-        app = AlbumMakerGUI()
         time.sleep(0.1)
 
-        splash.update_progress(80, "Finalizing...")
-        time.sleep(0.1)
+        splash.update_progress(85, "Preparing interface...")
+        time.sleep(0.15)
 
         splash.update_progress(100, "Starting...")
-        time.sleep(0.2)
+        time.sleep(0.1)
 
+        # Detruire le splash AVANT de construire l'IHM principale,
+        # sinon les images de la GUI seront orphelines (pyimage1).
         splash.close()
+        # Reset du root Tk par defaut pour eviter une reference morte.
+        tk._default_root = None
+
+        app = AlbumMakerGUI()
         app.mainloop()
 
     except Exception as e:
@@ -83,13 +101,13 @@ def main():
         import traceback
         traceback.print_exc()
         try:
-            import tkinter as tk
             from tkinter import messagebox
+            tk._default_root = None
             root = tk.Tk()
             root.withdraw()
             messagebox.showerror("Error", f"Failed to start: {e}")
             root.destroy()
-        except:
+        except Exception:
             pass
         sys.exit(1)
 
