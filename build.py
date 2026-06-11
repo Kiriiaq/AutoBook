@@ -21,7 +21,10 @@ import sys
 from pathlib import Path
 
 APP_NAME = "AutoBook"
-VERSION = "1.0.0"
+# B-22 audit : version unique lue depuis src/__init__.py
+sys.path.insert(0, str(Path(__file__).parent))
+from src import __version__ as VERSION  # noqa: E402
+
 ICON = "assets/icons/icon.ico"
 
 HIDDEN_IMPORTS = [

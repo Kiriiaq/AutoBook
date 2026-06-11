@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-AutoBook v1.0.0 - Professional Album Maker
+AutoBook - Professional Album Maker
 Main entry point for the application.
 """
 
@@ -38,7 +38,7 @@ if sys.platform == "win32":
 if sys.platform == "win32":
     try:
         import ctypes
-        ctypes.windll.shell32.SetCurrentProcessExplicitAppUserModelID("AutoBook.v1.0")
+        ctypes.windll.shell32.SetCurrentProcessExplicitAppUserModelID("AutoBook.v2.3")
     except Exception:
         pass
 
@@ -70,7 +70,8 @@ def main():
         import logging
         logging.basicConfig(level=logging.DEBUG)
 
-    splash = SplashScreen("AutoBook", "1.0.0", width=450, height=220)
+    from src import __version__
+    splash = SplashScreen("AutoBook", __version__, width=450, height=220)
     splash.show()
 
     try:

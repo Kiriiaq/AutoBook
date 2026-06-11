@@ -18,36 +18,40 @@ Téléchargez [AutoBook.exe](https://github.com/Kiriiaq/AutoBook/releases) (~20 
 git clone https://github.com/Kiriiaq/AutoBook.git
 cd AutoBook
 pip install -r requirements.txt
-python gui.py
+python main.py
+```
+
+### Ligne de commande
+```bash
+pip install -e .
+album-maker --input <dossier_polarsteps> --output album.pdf [--portrait] [--no-cover]
 ```
 
 ---
 
 ## Fonctionnalités
 
+> Note (audit 2026-06) : quelques options visibles dans l'interface sont
+> marquées « (bientôt) » et grisées — elles apparaissent dans l'aperçu mais
+> ne sont pas encore appliquées au PDF final (effets photo, couleurs de
+> titre, cadre décoratif, groupement par date/lieu, table des matières,
+> qualité PDF/cache).
+
 ### Formats et Mise en Page
 
 | Option | Valeurs |
 |--------|---------|
-| **Formats de page** | A3, A4, A5, Letter, Legal, 10x15cm, 13x18cm, 15x21cm, 20x30cm, 20x20cm, 30x30cm |
+| **Formats de page** | A3, A4, A5, Letter, Legal, 10x15cm, 13x18cm, 15x21cm, 20x30cm, 20x20cm, 30x30cm, 21x10cm, 30x15cm |
 | **Orientation** | Portrait / Paysage |
 | **Photos par page** | 1-9 (disposition automatique) |
 | **Marges** | 3-50mm (ajustables par slider) |
 | **Espacement photos** | 0-20mm |
+| **Extras de page** | Numéros de page, en-tête, pied de page |
+| **Alignement couverture** | Position H/V dédiée pour la photo de page 1 |
 
-### Thèmes et Style
+### Thèmes (9)
 
-| Thème | Description |
-|-------|-------------|
-| Neutre | Noir et blanc, professionnel |
-| Classique | Bleu marine et or |
-| Moderne | Gris anthracite et bleu |
-| Nature | Vert forêt |
-| Élégant | Violet royal |
-| Minimaliste | Gris épuré |
-| Vintage | Marron sépia |
-| Océan | Bleu turquoise |
-| Nuit | Bleu nuit profond |
+Neutre, Classique, Moderne, Nature, Élégant, Minimaliste, Vintage, Océan, Nuit — sélection visuelle par cartes avec aperçu des couleurs.
 
 ### Templates Prédéfinis
 
@@ -61,137 +65,58 @@ python gui.py
 
 ### Typographie
 
-| Paramètre | Plage | Description |
-|-----------|-------|-------------|
-| Titre | 14-48pt | Nom du voyage |
-| Sous-titre | 10-36pt | Lieux, dates |
-| Corps | 8-24pt | Descriptions |
-| Légende | 6-18pt | Sous les photos |
-| Colonnes texte | 1-3 | Disposition du texte |
-| Interligne | 1.0-2.5 | Espacement des lignes |
+Tailles de police (titre, sous-titre, corps, légende), alignement (gauche/centre/droite/justifié), colonnes de texte (1-3), interligne (1.0-2.5), 10 presets prédéfinis + presets personnels persistés.
 
-### Options d'Impression
+### Impression professionnelle
 
-- **Repères de marge** : Zone de sécurité pour l'impression
-- **Repères de coupe** : Coins pour la découpe professionnelle
-- **Marques de fond perdu** : Pour l'impression avec débord
-- **Mode livre** : Marges alternées gauche/droite pour la reliure
+Repères de marge, repères de coupe, marques de fond perdu, mode livre (marges alternées pour reliure), export d'une fiche imprimeur HTML.
 
-### Style des Photos (Section repliable)
+### Style des photos
 
-| Paramètre | Plage | Description |
-|-----------|-------|-------------|
-| Bordure | 0-10px | Épaisseur du cadre |
-| Couleur bordure | Hex | Code couleur (#000000) |
-| Coins arrondis | 0-30px | Rayon des angles |
-| Ombre portée | Oui/Non | Effet de profondeur |
+Bordure (épaisseur + couleur via palette visuelle), coins arrondis, ombre portée.
 
-### Filigrane (Section repliable)
+### Filigrane
 
-| Paramètre | Plage | Description |
-|-----------|-------|-------------|
-| Texte | Libre | Ex: © Mon Album 2024 |
-| Opacité | 10-100% | Transparence |
-| Taille | 12-72pt | Taille de police |
+Texte, opacité, taille, position (5 ancrages), rotation, couleur, gras/italique — avec aperçu en direct.
 
-### Contenu et Organisation (Section repliable)
+### Titres automatiques
 
-| Paramètre | Options | Description |
-|-----------|---------|-------------|
-| Grouper par | step/date/location | Méthode de regroupement |
-| Format date | %d/%m/%Y, etc. | Affichage des dates |
-| Table des matières | Oui/Non | Navigation PDF |
-| Commentaires | Oui/Non | Afficher commentaires Polarsteps |
-| Mosaïque intelligente | Oui/Non | Disposition adaptative |
+Génération des titres de sections à partir des noms de dossiers (opt-in) :
+templates `{Lieu} — {Date}`, `{Type} {Lieu}`…, nettoyage des indices
+numériques, normalisation des dates, capitalisation. Exemples :
 
-### Qualité et Performance (Section repliable)
-
-| Paramètre | Options | Description |
-|-----------|---------|-------------|
-| Qualité PDF | high/medium/low | Compression images |
-| Qualité cache | 50-100% | JPEG en cache |
-| Utiliser cache | Oui/Non | Accélère les regénérations |
-| Cœurs CPU | 1-16 | Parallélisation |
-
-### Titres Automatiques (Section repliable) - NOUVEAU v2.3.0
-
-Génération intelligente des titres de sections à partir des noms de dossiers.
-
-| Paramètre | Options | Description |
-|-----------|---------|-------------|
-| Activer | Oui/Non | Active l'analyse automatique |
-| Template | Prédéfinis | Lieu et Date, Date et Lieu, Type et Lieu, etc. |
-| Template personnalisé | Variables | `{Lieu} — {Date}`, `{Type} {Lieu}`, etc. |
-| Template secours | Variables | Utilisé si l'analyse échoue |
-| Supprimer indices | Oui/Non | Retire les préfixes 01_, 001_, etc. |
-| Normaliser dates | Oui/Non | 2024_01_15 → 15 Janvier 2024 |
-| Capitaliser | Oui/Non | Met en majuscule les mots |
-
-**Variables disponibles :**
-- `{Lieu}` / `{Location}` - Nom du lieu extrait
-- `{Date}` - Date formatée (jour mois année)
-- `{Type}` / `{Event}` - Type d'événement (Voyage, Weekend, Vacances, etc.)
-- `{Année}` / `{Year}` - Année seule
-- `{Mois}` / `{Month}` - Mois seul
-- `{Nom}` / `{Name}` - Nom original du dossier
-
-**Exemples de parsing :**
 ```
-2024_01_15_Voyage_Islande    → Islande — 15 Janvier 2024 (90% confiance)
-Weekend_Strasbourg_2023_09   → Strasbourg — Septembre 2023 (80% confiance)
-Vacances_Ski_Le_Casset       → Vacances Ski Le Casset (70% confiance)
-01_Paris                     → Paris (40% confiance)
+2024_01_15_Voyage_Islande    → Islande — 15 Janvier 2024
+Weekend_Strasbourg_2023_09   → Strasbourg — Septembre 2023
+01_Paris                     → Paris
 ```
 
-**Types d'événements reconnus :**
-Voyage, Vacances, Weekend, Ski, Randonnée, Mariage, Anniversaire, Noël, Festival, Concert, Exposition, Musée, Plage, Camping, Road Trip, City Trip
+### Multi-projets
 
-### Formats Images Supportés
+Bibliothèque de projets persistée (`~/.autobook/projects.json`) : créer,
+dupliquer, renommer, supprimer, et **générer tous les projets prêts en lot**
+(annulable à tout moment avec Échap).
 
-| Format | Extension | Notes |
-|--------|-----------|-------|
-| JPEG | .jpg, .jpeg | Standard |
-| PNG | .png | Avec transparence |
-| HEIC | .heic, .heif | Apple (iOS) |
-| RAW | .nef, .cr2, .arw, .dng | Appareils pro |
+### Formats d'images
 
-### Support Multi-Langues
+JPEG, PNG, GIF, BMP, TIFF, **HEIC/HEIF** (Apple), **RAW** (NEF, CR2, CR3, ARW, DNG, ORF, RW2, PEF, SRW, RAF — conversion automatique).
 
-| Langue | Police | Détection |
-|--------|--------|-----------|
-| Français/Anglais | DejaVuSans | Par défaut |
-| Thaï | NotoSansThai | Unicode U+0E00-0E7F |
-| Japonais | NotoSansCJKjp | Hiragana, Katakana, Kanji |
-| Chinois | NotoSansSC | CJK Unifié |
-| Coréen | NotoSansKR | Hangul |
-| Arabe | NotoSansArabic | RTL supporté |
-| Hindi | NotoSansDevanagari | Devanagari |
+### Multi-langues
 
----
+Détection automatique et téléchargement des polices Noto : thaï, japonais, chinois, coréen, arabe, hébreu, hindi (+ DejaVu pour l'européen).
 
-## Interface
+### Raccourcis clavier
 
-L'interface moderne (CustomTkinter) est organisée en sections :
-
-### Sections Principales (toujours visibles)
-- **📁 Source de données** : Dossier Polarsteps + image couverture
-- **💾 Fichier de sortie** : Chemin du PDF
-- **📐 Mise en page** : Format, orientation, photos/page, marges
-- **🖼️ Options photos** : Couverture, tri, photos manquantes
-- **🎨 Templates prédéfinis** : Application d'un template + thème couleurs
-- **✏️ Typographie** : Tailles de police, alignement, colonnes
-- **🖨️ Options d'impression** : Repères, mode livre
-- **⚡ Performance** : Cœurs CPU
-- **📐 Alignement des photos** : Position horizontale/verticale
-
-### Sections Avancées (repliables)
-- **🎨 Style des photos** : Bordures, ombres, coins arrondis
-- **💧 Filigrane** : Texte, opacité, taille
-- **📋 Contenu et organisation** : Groupement, TDM, commentaires
-- **⚙️ Qualité et cache** : Qualité PDF, gestion du cache
-- **🏷️ Titres automatiques** : Génération intelligente depuis les noms de dossiers
-
-Chaque section dispose d'un **bouton ↺** pour réinitialiser ses valeurs par défaut.
+| Raccourci | Action |
+|-----------|--------|
+| `Ctrl+K` | Palette de commandes |
+| `Ctrl+G` | Générer l'album |
+| `Ctrl+Shift+G` | Générer tous les projets |
+| `Ctrl+N` | Nouveau projet |
+| `Ctrl+S` | Sauver la configuration |
+| `Ctrl+B` | Replier/déplier la sidebar |
+| `F1`–`F5` / `Ctrl+1..3` | Naviguer entre les onglets |
+| `Échap` | Annuler la génération en cours |
 
 ---
 
@@ -199,83 +124,65 @@ Chaque section dispose d'un **bouton ↺** pour réinitialiser ses valeurs par d
 
 ```
 AutoBook/
-├── gui.py                      # Interface graphique principale (CustomTkinter)
-├── __init__.py                 # Package metadata
-├── __main__.py                 # Point d'entrée CLI/GUI
+├── main.py                     # Point d'entrée GUI (splash + AlbumMakerGUI)
+├── build.py                    # Build PyInstaller (full / light / debug)
 ├── requirements.txt            # Dépendances Python
-├── LICENSE                     # Licence double (AGPL + Commercial)
-├── README.md                   # Ce fichier
-├── AutoBook.spec               # Build PyInstaller (release)
-├── AutoBook_Debug.spec         # Build PyInstaller (debug)
-├── ico/                        # Icônes de l'application
-│   ├── icon full.ico
-│   ├── icon full.png
-│   ├── icon simple.ico
-│   └── icon simple.png
-└── src/
-    ├── cli.py                  # Interface ligne de commande (Click)
-    ├── config/
-    │   ├── settings.py         # Classe Settings (40+ paramètres)
-    │   └── themes.py           # Thèmes couleurs (9) + Templates (5)
-    ├── core/
-    │   ├── pdf_generator.py    # Moteur de génération PDF
-    │   ├── models.py           # Modèles de données (Trip, Step, etc.)
-    │   ├── layouts.py          # Calcul des grilles photos
-    │   ├── font_manager.py     # Gestion polices multi-langues
-    │   ├── comments.py         # API Polarsteps commentaires
-    │   ├── pdf_styling.py      # Utilitaires de style PDF
-    │   └── fonts/              # Polices TTF/OTF embarquées
-    ├── utils/
-    │   ├── date_utils.py            # Parsing timestamps
-    │   ├── path_utils.py            # Manipulation chemins
-    │   ├── image_cache.py           # Cache images MD5
-    │   ├── json_utils.py            # Lecture/écriture JSON
-    │   └── folder_title_generator.py # Génération automatique de titres (NEW v2.3)
-    └── data/
-        └── config.example.json # Exemple de configuration
+├── pyproject.toml              # Packaging + ruff + pytest
+├── assets/icons/icon.ico       # Icône de l'application
+├── docs/                       # Documentation (checklist de test, releases, exemple de config)
+├── src/
+│   ├── __init__.py             # __version__
+│   ├── cli.py                  # CLI (click) : album-maker
+│   ├── config/
+│   │   ├── settings.py         # Classe Settings (persistance ~/.album_maker_config.json)
+│   │   └── themes.py           # Thèmes couleurs (9) + templates (5)
+│   ├── core/
+│   │   ├── pdf_generator.py    # Moteur de génération PDF (ReportLab)
+│   │   ├── models.py           # Modèles Trip / Step / commentaires
+│   │   ├── project.py          # BookProject + ProjectLibrary (multi-projets)
+│   │   ├── font_manager.py     # Polices multi-langues (téléchargement Noto)
+│   │   └── fonts/              # Polices embarquées (DejaVu)
+│   ├── ui/
+│   │   ├── main_window.py      # Fenêtre principale (CustomTkinter)
+│   │   └── components/         # PreviewPane, OptionCard, Stepper, sidebar, palette…
+│   └── utils/                  # date_utils, path_utils, image_cache, titres auto, splash
+├── tests/                      # Suite pytest (58 tests)
+├── test/                       # Corpus E2E : inputs multilingues + scripts run/compare
+└── _archive/                   # Code mort archivé lors de l'audit 2026-06 (jamais importé)
+```
+
+---
+
+## Tests
+
+```bash
+# Tests unitaires
+pytest --tb=short -q
+
+# Génération E2E sur le corpus (multilingue, RAW, HEIC, cas corrompus)
+python test/scripts/run_tests.py              # tous les inputs
+python test/scripts/run_tests.py input_nominal
+python test/scripts/_generate_inputs.py       # regénère le corpus photo (non versionné)
 ```
 
 ---
 
 ## Build (Exécutable)
 
-### Version Release (sans console)
 ```bash
-pyinstaller --clean AutoBook.spec
-# Sortie: dist/AutoBook.exe
-```
-
-### Version Debug (avec console)
-```bash
-pyinstaller --clean AutoBook_Debug.spec
-# Sortie: dist/AutoBook_Debug.exe
-```
-
-### Dépendances de build
-```bash
-pip install pyinstaller
+pip install -e ".[dev]"
+python build.py            # build complet, sans console (production)
+python build.py --debug    # console visible (stack-traces)
+python build.py --light    # onefile léger (Python requis sur la cible)
 ```
 
 ---
 
 ## Configuration
 
-Les paramètres sont sauvegardés dans `~/.album_maker_config.json` et rechargés automatiquement au démarrage.
-
-### Exemple de configuration
-```json
-{
-    "page_format": "A4",
-    "landscape_mode": true,
-    "photos_per_page": 2,
-    "theme_name": "Classique",
-    "page_margin": 20,
-    "photo_spacing": 8,
-    "pdf_quality": "high",
-    "include_cover": true,
-    "book_mode": false
-}
-```
+Les paramètres sont sauvegardés dans `~/.album_maker_config.json` (bouton
+« Sauver »), les projets et presets dans `~/.autobook/`. Un exemple de
+configuration est fourni dans [docs/config.example.json](docs/config.example.json).
 
 ---
 
@@ -308,70 +215,40 @@ Pour intégration commerciale, SaaS, ou sans obligation de partage du code :
 4. Push (`git push origin feature/ma-feature`)
 5. Ouvrez une Pull Request
 
-### Convention de commits
-- `feat:` Nouvelle fonctionnalité
-- `fix:` Correction de bug
-- `docs:` Documentation
-- `style:` Formatage
-- `refactor:` Refactoring
-- `perf:` Performance
-
----
-
-## Changelog
-
-### v2.2.0 (Janvier 2025)
-- **Nouvelles sections IHM** : Style photos, Filigrane, Contenu, Qualité
-- **Sections repliables** : Interface plus claire avec paramètres avancés
-- **Infobulles** : Documentation intégrée pour chaque paramètre
-- **Nouveaux paramètres** : 20+ paramètres exposés dans l'IHM
-  - Style photos : bordures, ombres, coins arrondis
-  - Filigrane : texte, opacité, taille
-  - Organisation : groupement, TDM, commentaires
-  - Qualité : PDF, cache, performance
-- **Marques de fond perdu** : Pour impression professionnelle
-- **Gestion du cache** : Bouton vider le cache, qualité configurable
-
-### v2.1.0 (Décembre 2024)
-- Interface CustomTkinter moderne
-- Boutons de réinitialisation par panneau
-- Centrage photos amélioré (horizontal + vertical)
-- Support colonnes texte (1-3)
-- Correction chevauchement 3 photos portrait
-
-### v2.0.0
-- Templates prédéfinis (Voyage, Familial, Événement, Portfolio)
-- Support HEIC/RAW
-- Mosaïque intelligente
-- Mode sombre, mode livre
-
-### v1.0.0
-- Support multi-langues (7 langues)
-- 8 thèmes couleurs
-- Cache images
-
----
-
-## Build Executables
-
-```bash
-pip install -e ".[dev]"
-
-# Release (no console window)
-pyinstaller --onefile --noconsole --name "autobook-release" --icon "ico/icon simple.ico" --add-data "ico;ico" --add-data "src;src" gui.py
-
-# Debug (with console)
-set AUTOBOOK_DEBUG=1
-pyinstaller --onefile --console --debug=all --name "autobook-debug" --icon "ico/icon simple.ico" --add-data "ico;ico" --add-data "src;src" gui.py
-```
-
-## Development
-
 ```bash
 pip install -e ".[dev]"
 ruff check .
 pytest --tb=short -q
 ```
+
+---
+
+## Changelog
+
+### v2.3.0 (Juin 2026)
+- **Audit complet** : annulation réelle des générations, options non
+  câblées clairement grisées, commentaires Polarsteps lus depuis trip.json,
+  persistance complète des réglages, tri EXIF, CI réparée
+- **Titres automatiques** : génération depuis les noms de dossiers (opt-in)
+- **Rangement** : code mort archivé dans `_archive/`, lint ruff vert,
+  version unifiée
+
+### v2.2.0 (Janvier 2025)
+- Nouvelles sections IHM : Style photos, Filigrane, Contenu, Qualité
+- Sections repliables, infobulles, 20+ paramètres exposés
+- Marques de fond perdu, gestion du cache
+
+### v2.1.0 (Décembre 2024)
+- Interface CustomTkinter moderne, boutons de réinitialisation
+- Centrage photos amélioré, colonnes texte (1-3)
+
+### v2.0.0
+- Templates prédéfinis, support HEIC/RAW, mosaïque intelligente, mode livre
+
+### v1.0.0
+- Support multi-langues (7 langues), 8 thèmes couleurs, cache images
+
+---
 
 ## Support
 
@@ -381,4 +258,4 @@ pytest --tb=short -q
 
 ---
 
-**Requis** : Python 3.11+ | **Dépendances** : reportlab, Pillow, customtkinter, tqdm, pillow-heif (optionnel), rawpy (optionnel)
+**Requis** : Python 3.11+ | **Dépendances** : customtkinter, reportlab, Pillow, click — optionnelles : PyMuPDF (aperçu), rawpy/imageio (RAW), pillow-heif (HEIC)

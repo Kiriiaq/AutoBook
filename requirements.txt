@@ -1,30 +1,19 @@
-# Album Maker - Dépendances
+# AutoBook - Dependances Python
+# Alignees sur pyproject.toml et sur les imports reels (audit 2026-06-11).
+# Retirees : python-dateutil et tqdm (jamais importes).
+# Ajoutees : customtkinter et click (importes mais absents de ce fichier).
 
-# === Dépendances essentielles ===
+# === Coeur ===
+customtkinter>=5.2.0,<6.0.0     # Interface graphique
+click>=8.0.0,<9.0.0             # CLI (commande album-maker)
+reportlab>=4.0.0,<5.0.0         # Generation PDF
+Pillow>=10.0.0,<11.0.0          # Traitement d'images
 
-# Génération PDF
-reportlab>=4.0.0
+# === Optionnelles ===
+PyMuPDF>=1.24.0                 # Apercu PDF temps reel dans l'IHM
+rawpy>=0.19.0,<1.0.0            # Formats RAW (NEF, CR2, ARW, DNG...)
+imageio>=2.31.0,<3.0.0          # Ecriture JPEG des conversions RAW
+pillow-heif>=0.13.0,<1.0.0      # HEIC/HEIF (Apple)
 
-# Traitement d'images
-Pillow>=10.0.0
-
-# Barres de progression
-tqdm>=4.66.0
-
-# Gestion des dates
-python-dateutil>=2.8.2
-
-# === Dépendances optionnelles ===
-
-# Apercu PDF temps reel dans l'IHM (refonte UX 2026)
-PyMuPDF>=1.24.0
-
-# Support des formats RAW (NEF, CR2, ARW, DNG)
-rawpy>=0.18.0
-imageio>=2.31.0
-
-# Support HEIC/HEIF (Apple)
-pillow-heif>=0.13.0
-
-# Build
-# pyinstaller>=6.17.0
+# === Build (decommenter pour construire l'exe) ===
+# pyinstaller>=6.0.0
