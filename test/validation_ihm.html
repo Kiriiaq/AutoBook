@@ -3,156 +3,114 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Qualification IHM — AutoBook v2.2.0</title>
+<title>Qualification IHM — AutoBook v2.3.0</title>
 <style>
   :root {
-    --bg: #f8fafc;
-    --card: #ffffff;
-    --border: #e2e8f0;
-    --primary: #3b82f6;
-    --primary-hover: #2563eb;
-    --success: #10b981;
-    --danger: #ef4444;
-    --warning: #f59e0b;
-    --text: #0f172a;
-    --text-muted: #475569;
-    --bg-ok: #ecfdf5;
-    --bg-nok: #fef2f2;
-    --bg-na: #f1f5f9;
+    --bg:#f1f5f9; --card:#fff; --border:#e2e8f0; --border-strong:#cbd5e1;
+    --primary:#3b82f6; --primary-hover:#2563eb; --primary-subtle:#eff6ff;
+    --success:#10b981; --danger:#ef4444; --warning:#f59e0b;
+    --text:#0f172a; --muted:#475569; --subtle:#64748b;
+    --ok-bg:#dcfce7; --ok-bd:#10b981; --nok-bg:#fee2e2; --nok-bd:#ef4444;
+    --auto-bg:#ecfeff; --auto-bd:#06b6d4;
   }
-  * { box-sizing: border-box; }
-  body {
-    font-family: "Segoe UI", -apple-system, sans-serif;
-    background: var(--bg);
-    color: var(--text);
-    margin: 0;
-    padding: 24px;
-    line-height: 1.4;
-  }
-  h1 { margin: 0 0 4px 0; font-size: 24px; }
-  h2 { margin: 24px 0 12px 0; font-size: 16px; color: var(--text-muted); border-bottom: 2px solid var(--border); padding-bottom: 6px; }
-  .header {
-    background: var(--card);
-    border: 1px solid var(--border);
-    border-radius: 12px;
-    padding: 20px 24px;
-    margin-bottom: 20px;
-  }
-  .header-grid {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-    gap: 12px;
-    margin-top: 14px;
-  }
-  .field { display: flex; flex-direction: column; }
-  .field label { font-size: 11px; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.5px; }
-  .field input, .field select {
-    border: 1px solid var(--border);
-    border-radius: 6px;
-    padding: 6px 8px;
-    font-size: 13px;
-    margin-top: 2px;
-  }
-  .actions {
-    display: flex; gap: 8px; flex-wrap: wrap;
-    margin: 16px 0;
-  }
-  button {
-    background: var(--primary);
-    color: white;
-    border: none;
-    border-radius: 6px;
-    padding: 8px 14px;
-    font-size: 13px;
-    cursor: pointer;
-    font-family: inherit;
-  }
-  button:hover { background: var(--primary-hover); }
-  button.secondary { background: var(--card); color: var(--primary); border: 1px solid var(--primary); }
-  button.danger { background: var(--danger); }
-  .summary {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
-    gap: 10px;
-    margin: 16px 0;
-  }
-  .stat {
-    background: var(--card);
-    border: 1px solid var(--border);
-    border-radius: 8px;
-    padding: 10px 14px;
-    text-align: center;
-  }
-  .stat .label { font-size: 11px; color: var(--text-muted); }
-  .stat .value { font-size: 22px; font-weight: bold; }
-  .ok .value { color: var(--success); }
-  .nok .value { color: var(--danger); }
-  .na .value { color: var(--text-muted); }
-  .pending .value { color: var(--warning); }
+  *{box-sizing:border-box;}
+  body{font-family:"Segoe UI",-apple-system,sans-serif;background:var(--bg);
+    color:var(--text);margin:0;padding:20px;line-height:1.4;}
+  h1{margin:0 0 4px;font-size:23px;}
+  h2{margin:26px 0 10px;font-size:17px;}
+  .sub{color:var(--muted);font-size:13px;}
+  .header{background:var(--card);border:1px solid var(--border);
+    border-radius:12px;padding:18px 22px;margin-bottom:16px;}
+  .header-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));
+    gap:10px;margin-top:12px;}
+  .field{display:flex;flex-direction:column;}
+  .field label{font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.5px;}
+  .field input,.field select{border:1px solid var(--border);border-radius:6px;
+    padding:6px 8px;font-size:13px;margin-top:2px;font-family:inherit;}
+  .toolbar{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0;position:sticky;top:0;
+    background:var(--bg);padding:8px 0;z-index:50;}
+  button{background:var(--primary);color:#fff;border:none;border-radius:6px;
+    padding:8px 13px;font-size:13px;cursor:pointer;font-family:inherit;}
+  button:hover{background:var(--primary-hover);}
+  button.secondary{background:var(--card);color:var(--primary);border:1px solid var(--primary);}
+  button.ghost{background:var(--card);color:var(--muted);border:1px solid var(--border);}
+  button.danger{background:var(--danger);}
+  button.small{padding:4px 9px;font-size:12px;}
+  .summary{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));
+    gap:9px;margin:12px 0;}
+  .stat{background:var(--card);border:1px solid var(--border);border-radius:8px;
+    padding:8px 12px;text-align:center;}
+  .stat .label{font-size:11px;color:var(--muted);}
+  .stat .value{font-size:21px;font-weight:bold;}
+  .ok .value{color:var(--success);} .nok .value{color:var(--danger);}
+  .auto .value{color:var(--auto-bd);} .pending .value{color:var(--warning);}
+  .progress-wrap{height:10px;background:var(--border);border-radius:6px;overflow:hidden;margin:6px 0 2px;}
+  .progress-bar{height:100%;width:0;background:var(--success);transition:width .3s;}
 
-  table {
-    width: 100%;
-    border-collapse: collapse;
-    background: var(--card);
-    border-radius: 8px;
-    overflow: hidden;
-    box-shadow: 0 1px 2px rgba(0,0,0,0.04);
-  }
-  thead { background: #1e293b; color: white; }
-  th, td {
-    padding: 10px 12px;
-    text-align: left;
-    border-bottom: 1px solid var(--border);
-    font-size: 13px;
-    vertical-align: top;
-  }
-  th { font-size: 12px; text-transform: uppercase; letter-spacing: 0.5px; }
-  tr.section { background: #dbeafe; }
-  tr.section td { font-weight: bold; font-size: 13px; }
-  tr.row-ok td { background: var(--bg-ok); }
-  tr.row-nok td { background: var(--bg-nok); }
-  tr.row-na td { background: var(--bg-na); }
-  td.code { font-family: "Consolas", monospace; font-size: 12px; color: var(--text-muted); white-space: nowrap; }
-  td.status select {
-    border: 1px solid var(--border);
-    border-radius: 4px;
-    padding: 3px 6px;
-    font-size: 12px;
-  }
-  td.observed input, td.comment textarea {
-    width: 100%;
-    border: 1px solid var(--border);
-    border-radius: 4px;
-    padding: 4px 6px;
-    font-size: 12px;
-    font-family: inherit;
-  }
-  td.comment textarea { min-height: 30px; resize: vertical; }
-  .footer-actions {
-    margin-top: 24px;
-    padding-top: 16px;
-    border-top: 2px solid var(--border);
-    text-align: center;
-    color: var(--text-muted);
-    font-size: 12px;
-  }
-  pre.export {
-    background: #1e293b;
-    color: #f1f5f9;
-    padding: 14px;
-    border-radius: 8px;
-    overflow-x: auto;
-    font-size: 12px;
-    max-height: 360px;
-    overflow-y: auto;
-  }
-  @media print {
-    body { background: white; padding: 12px; font-size: 11px; }
-    .actions, .footer-actions, button { display: none !important; }
-    .header { box-shadow: none; }
-    table { box-shadow: none; page-break-inside: auto; }
-    tr { page-break-inside: avoid; }
-    thead { display: table-header-group; }
+  /* Panneau / maquette */
+  .panel{background:var(--card);border:1px solid var(--border);border-radius:12px;
+    margin-bottom:18px;overflow:hidden;}
+  .panel-head{display:flex;align-items:center;justify-content:space-between;
+    padding:12px 16px;background:#1e293b;color:#fff;}
+  .panel-head .t{font-size:15px;font-weight:600;}
+  .panel-head .meta{font-size:12px;opacity:.85;}
+  .panel-body{padding:16px;}
+  .mockup{border:1px dashed var(--border-strong);border-radius:8px;padding:14px;
+    background:#fafcff;}
+  .mock-row{display:flex;gap:10px;flex-wrap:wrap;align-items:stretch;margin-bottom:10px;}
+  .mock-label{font-size:11px;color:var(--subtle);text-transform:uppercase;
+    letter-spacing:.5px;margin:10px 0 4px;}
+
+  /* Element cliquable (cycle non-verifie -> OK -> NOK) */
+  .el{position:relative;border:1.5px solid var(--border-strong);border-radius:7px;
+    padding:8px 11px;font-size:13px;cursor:pointer;user-select:none;background:#fff;
+    min-height:38px;display:flex;flex-direction:column;justify-content:center;
+    transition:all .12s;}
+  .el:hover{border-color:var(--primary);}
+  .el .eid{font-size:10px;color:var(--subtle);font-family:Consolas,monospace;}
+  .el .elabel{font-weight:500;}
+  .el[data-st="OK"]{background:var(--ok-bg);border-color:var(--ok-bd);}
+  .el[data-st="NOK"]{background:var(--nok-bg);border-color:var(--nok-bd);}
+  .el .mark{position:absolute;top:4px;right:7px;font-weight:bold;font-size:13px;}
+  .el[data-st="OK"] .mark{color:var(--ok-bd);}
+  .el[data-st="NOK"] .mark{color:var(--nok-bd);}
+  .badge-auto{display:inline-block;font-size:10px;background:var(--auto-bg);
+    color:var(--auto-bd);border:1px solid var(--auto-bd);border-radius:4px;
+    padding:0 4px;margin-left:5px;vertical-align:middle;}
+  .badge-rm{display:inline-block;font-size:10px;background:#f1f5f9;color:var(--subtle);
+    border:1px solid var(--border-strong);border-radius:4px;padding:0 4px;margin-left:5px;}
+  .el.auto{cursor:default;opacity:.92;background:var(--auto-bg);border-color:var(--auto-bd);border-style:solid;}
+  .el.auto:hover{border-color:var(--auto-bd);}
+  .el.removed{cursor:default;opacity:.55;background:#f8fafc;border-style:dotted;}
+  .el .cmt{margin-top:6px;width:100%;border:1px solid var(--nok-bd);border-radius:4px;
+    padding:4px 6px;font-size:12px;font-family:inherit;display:none;}
+  .el[data-st="NOK"] .cmt{display:block;}
+
+  /* faux widgets dans les maquettes */
+  .w-btn{background:var(--primary);color:#fff;}
+  .w-btn-ok{background:var(--success);color:#fff;}
+  .w-btn-danger{background:var(--danger);color:#fff;}
+  .w-btn-ghost{background:#fff;color:var(--primary);border-color:var(--primary)!important;}
+  .w-input{background:#fff;color:var(--subtle);font-style:italic;}
+  .w-tabbar{display:flex;gap:4px;background:#fff;border:1px solid var(--border);
+    border-radius:8px;padding:4px;margin-bottom:10px;}
+  .w-tab{flex:1;text-align:center;padding:6px;border-radius:6px;font-size:12px;cursor:pointer;}
+  .w-tab.active{background:var(--primary);color:#fff;}
+  .grow{flex:1;}
+  .col{display:flex;flex-direction:column;gap:8px;}
+  .layout2{display:grid;grid-template-columns:240px 1fr;gap:12px;}
+  @media(max-width:720px){.layout2{grid-template-columns:1fr;}}
+
+  .resid{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:16px;}
+  .resid .el{margin-bottom:8px;}
+  pre.export{background:#1e293b;color:#f1f5f9;padding:14px;border-radius:8px;
+    overflow:auto;font-size:12px;max-height:340px;}
+  .legend{font-size:12px;color:var(--muted);margin:4px 0 0;}
+  .legend b{color:var(--text);}
+  @media print{
+    body{background:#fff;padding:8px;font-size:11px;}
+    .toolbar,button,pre.export{display:none!important;}
+    .panel,.header{break-inside:avoid;}
   }
 </style>
 </head>
@@ -160,10 +118,14 @@
 
 <div class="header">
   <h1>Qualification IHM — AutoBook</h1>
-  <div style="color:var(--text-muted);font-size:13px;">Checklist interactive des 90 éléments d'interface. Persistance localStorage. Export JSON / Markdown.</div>
+  <div class="sub">Maquettes interactives, panneau par panneau. Cliquez chaque élément :
+    <b>gris</b> (à vérifier) → <b style="color:var(--success)">vert</b> (OK) →
+    <b style="color:var(--danger)">rouge</b> (NOK + commentaire). Les éléments
+    <span class="badge-auto">auto ✓</span> sont déjà couverts par un test automatique
+    et exclus du décompte manuel.</div>
   <div class="header-grid">
     <div class="field"><label>Outil</label><input id="hdr-outil" value="AutoBook"></div>
-    <div class="field"><label>Version</label><input id="hdr-version" value="2.2.0"></div>
+    <div class="field"><label>Version</label><input id="hdr-version" value="2.3.0"></div>
     <div class="field"><label>Testeur</label><input id="hdr-testeur" placeholder="Nom prénom"></div>
     <div class="field"><label>Date</label><input id="hdr-date" type="date"></div>
     <div class="field"><label>Environnement</label><input id="hdr-env" value="Windows 11 / Python 3.11 / CTk 5.2"></div>
@@ -171,397 +133,492 @@
       <select id="hdr-build">
         <option>Mode script (python main.py)</option>
         <option>AutoBook.exe (production)</option>
-        <option>AutoBook_DEBUG.exe</option>
+        <option>AutoBook-1.0.0-debug.exe</option>
       </select>
     </div>
   </div>
 </div>
 
 <div class="summary">
-  <div class="stat"><div class="label">Total</div><div class="value" id="stat-total">90</div></div>
-  <div class="stat ok"><div class="label">OK</div><div class="value" id="stat-ok">0</div></div>
-  <div class="stat nok"><div class="label">NOK</div><div class="value" id="stat-nok">0</div></div>
-  <div class="stat na"><div class="label">N/A</div><div class="value" id="stat-na">0</div></div>
-  <div class="stat pending"><div class="label">À tester</div><div class="value" id="stat-pending">90</div></div>
-  <div class="stat"><div class="label">Avancement</div><div class="value" id="stat-pct">0 %</div></div>
+  <div class="stat"><div class="label">Manuel total</div><div class="value" id="s-total">0</div></div>
+  <div class="stat ok"><div class="label">OK</div><div class="value" id="s-ok">0</div></div>
+  <div class="stat nok"><div class="label">NOK</div><div class="value" id="s-nok">0</div></div>
+  <div class="stat pending"><div class="label">À vérifier</div><div class="value" id="s-pending">0</div></div>
+  <div class="stat auto"><div class="label">Auto ✓</div><div class="value" id="s-auto">0</div></div>
+  <div class="stat"><div class="label">Avancement</div><div class="value" id="s-pct">0 %</div></div>
 </div>
+<div class="progress-wrap"><div class="progress-bar" id="s-progress"></div></div>
 
-<div class="actions">
-  <button onclick="saveLocal()">💾 Sauvegarder</button>
+<div class="toolbar">
+  <button onclick="save()">💾 Sauvegarder</button>
   <button class="secondary" onclick="exportJSON()">📥 Exporter JSON</button>
-  <button class="secondary" onclick="exportMD()">📝 Générer résumé Markdown</button>
+  <button class="secondary" onclick="exportMD()">📝 Résumé Markdown</button>
   <button class="secondary" onclick="window.print()">🖨️ Imprimer / PDF</button>
+  <button class="ghost" onclick="markAllPending('OK')">✓ Tout OK (global)</button>
   <button class="danger" onclick="resetAll()">♻️ Réinitialiser</button>
 </div>
 
-<table id="tbl">
-  <thead>
-    <tr>
-      <th style="width:60px;">ID</th>
-      <th style="width:160px;">Élément</th>
-      <th>Action attendue</th>
-      <th style="width:90px;">Statut</th>
-      <th style="width:200px;">Valeur observée</th>
-      <th style="width:250px;">Commentaire</th>
-    </tr>
-  </thead>
-  <tbody id="tbody"></tbody>
-</table>
+<div id="panels"></div>
+
+<h2>Checklist résiduelle <span class="sub">(non représentable graphiquement — à vérifier en conditions réelles)</span></h2>
+<div class="resid" id="resid"></div>
 
 <h2>Export</h2>
-<pre class="export" id="export-area">Cliquez sur Exporter JSON ou Markdown pour générer le contenu ici.</pre>
+<pre class="export" id="export-area">Cliquez « Exporter JSON » ou « Résumé Markdown ».</pre>
 
-<div class="footer-actions">
-  AutoBook QA — qualification IHM autonome. Aucun serveur requis. Sauvegarde automatique 5 s après modification.
+<div class="sub" style="text-align:center;margin-top:20px;">
+  AutoBook QA — qualification IHM autonome v2.3.0. Aucun serveur requis.
+  Sauvegarde auto 4 s après modification. Les statuts d'une session précédente sont conservés.
 </div>
 
 <script>
-const ITEMS = [
-  // section, id, element, action attendue
-  { section: "Header" },
-  ["E-01", "Logo + sous-titre", "Affiché à gauche du header, fond bleu, texte blanc."],
-  ["E-02", "ModeToggle", "3 boutons Débutant/Avancé/Expert ; clic bascule, persiste."],
-  { section: "Bibliothèque" },
-  ["E-03", "Bouton + Nouveau projet", "Ouvre dialog dossier ; crée projet ; toast vert ; ligne ajoutée."],
-  ["E-04", "Bouton Sauver projet courant", "Met à jour le projet sélectionné avec settings actuels."],
-  ["E-05", "Bouton Generer tous", "Lance batch sur projets prêts ; confirmation préalable."],
-  ["E-06", "Bouton Vider la bibliotheque", "Modal warning avec n ; OK -> tous supprimés."],
-  ["E-07", "Liste scrollable ProjectRow", "Scrollable verticalement si >5 projets ; hauteur ~70px par ligne."],
-  ["E-08", "Indicateur statut", "Barre verticale gauche : gris=pending, jaune=running, vert=done, rouge=error."],
-  ["E-09", "Bouton Renommer", "Popup ; Entrée confirme ; Esc annule ; nom mis à jour."],
-  ["E-10", "Bouton Dupliquer", "Crée copie ' (copie)' ; status reset à pending."],
-  ["E-11", "Bouton Supprimer", "Modal de confirmation obligatoire (Lot B)."],
-  ["E-12", "Clic sur ligne projet", "Sélectionne, met en surbrillance bleue, charge les settings."],
-  { section: "QuickDropZone" },
-  ["E-13", "Bandeau Ajout rapide", "Visible si library ≥1 ; clic ouvre dialog ; crée projet avec config courante."],
-  { section: "Carte Source de données" },
-  ["E-14", "Entry Dossier Polarsteps", "Champ texte modifiable ; placeholder visible."],
-  ["E-15", "Bouton Parcourir source", "Ouvre filedialog.askdirectory ; selection met à jour Entry."],
-  ["E-16", "Entry Image de couverture", "Champ texte modifiable, optionnel."],
-  ["E-17", "Bouton Parcourir cover", "Filtre images (jpg/png/webp)."],
-  { section: "Carte Fichier de sortie" },
-  ["E-18", "Entry Fichier PDF", "Champ texte, modifiable."],
-  ["E-19", "Bouton Parcourir sortie", "Filedialog asksaveasfilename, extension .pdf."],
-  { section: "Carte Mise en page" },
-  ["E-20", "OptionCardGroup Format", "5 cartes-vignettes A3/A4/A5/Letter/Legal ; sélection visuelle (border accent + check)."],
-  ["E-21", "Switch Orientation paysage", "Toggle ; preview se rafraichit."],
-  ["E-22", "Slider Photos/page", "Range 1-9 ; label numérique synchronisé."],
-  ["E-23", "Slider Marge", "Range 5-50 mm ; label 'Xmm (Ypx)'."],
-  ["E-24", "Slider Espacement", "Range 2-20 mm ; label 'Xmm (Ypx)'."],
-  ["E-25", "Bouton reset ↺ (mise en page)", "Remet aux valeurs par défaut + log."],
-  { section: "Carte Options photos" },
-  ["E-26", "Checkbox Inclure couverture", "Toggle + tooltip 250ms."],
-  ["E-27", "Checkbox Ignorer photos manquantes", "Toggle + tooltip."],
-  ["E-28", "OptionCardGroup Tri", "Cartes-vignettes pour mode de tri."],
-  { section: "Carte Templates" },
-  ["E-29", "OptionCardGroup Templates", "Cartes-vignettes ; clic applique le template (couleurs, paramètres)."],
-  ["E-30", "OptionMenu Thème couleurs + preview swatches", "Liste des thèmes + 3 pastilles de couleur sous le menu."],
-  { section: "Carte Typographie" },
-  ["E-31", "Slider Titre (taille)", "Range 14-48 ; label 'Xpt'."],
-  ["E-32", "Slider Sous-titre", "Range 10-36 ; label 'Xpt'."],
-  ["E-33", "Slider Corps", "Range 8-24 ; label 'Xpt'."],
-  ["E-34", "Slider Légende", "Range 6-18 ; label 'Xpt'."],
-  ["E-35", "SegmentedButton Alignement", "left/center/right/justify."],
-  ["E-36", "SegmentedButton Colonnes", "1/2/3."],
-  ["E-37", "Slider Interligne", "Range 1.0-2.5 ; label '1.X'."],
-  { section: "Carte Impression" },
-  ["E-38", "Checkbox Repères de marge", "Toggle + tooltip."],
-  ["E-39", "Checkbox Repères de coupe", "Toggle + tooltip."],
-  ["E-40", "Checkbox Marques de fond perdu", "Toggle + tooltip."],
-  ["E-41", "Checkbox Mode livre", "Toggle + tooltip."],
-  { section: "Carte Performance" },
-  ["E-42", "Slider Cœurs CPU", "Range 1 - cpu_count() ; label 'X/N'."],
-  { section: "Carte Alignement photos" },
-  ["E-43", "SegmentedButton Horizontal", "left/center/right."],
-  ["E-44", "SegmentedButton Vertical", "top/center/bottom."],
-  ["E-45", "SegmentedButton Bords", "none/inner."],
-  ["E-46", "Checkbox Lignes de centre (debug)", "Toggle."],
-  { section: "Carte Style des photos (collapsible)" },
-  ["E-47", "Slider Bordure", "Range 0-10 px ; label 'X.Xpx'."],
-  ["E-48", "Entry Couleur bordure", "Code hex #XXXXXX ; preview color box."],
-  ["E-49", "Slider Rayon coins", "Range 0-30 px ; label 'Xpx'."],
-  ["E-50", "Checkbox Ombre portée", "Toggle."],
-  { section: "Carte Filigrane (collapsible)" },
-  ["E-51", "Entry Texte filigrane", "Champ texte ; vide = désactivé."],
-  ["E-52", "Slider Opacité", "Range 0.1-1.0 ; label 'X %'."],
-  ["E-53", "Slider Taille", "Range 12-72 ; label 'Xpt'."],
-  { section: "Carte Contenu (collapsible)" },
-  ["E-54", "OptionMenu Grouper par", "step/date/location."],
-  ["E-55", "OptionMenu Format date", "5 formats."],
-  ["E-56", "Checkbox Table des matières", "Toggle."],
-  ["E-57", "Checkbox Afficher commentaires", "Toggle."],
-  ["E-58", "Checkbox Noms dossiers titres", "Toggle."],
-  ["E-59", "Checkbox Mosaïque intelligente", "Toggle."],
-  ["E-60", "Checkbox Photos pleine page", "Toggle."],
-  { section: "Carte Qualité et cache (collapsible)" },
-  ["E-61", "OptionMenu Qualité PDF", "high/medium/low."],
-  ["E-62", "Slider Qualité cache", "Range 50-100 % ; label 'X %'."],
-  ["E-63", "Checkbox Utiliser le cache", "Toggle."],
-  ["E-64", "Bouton Vider le cache", "Confirmation + supprime cache disque."],
-  { section: "Carte Titres automatiques (collapsible)" },
-  ["E-65", "Checkbox Activer titres auto", "Toggle ; active/désactive les sous-options."],
-  ["E-66", "OptionMenu Template prédéfini", "Liste des templates de titre."],
-  ["E-67", "Entry Template personnalisé", "Avec variables {Lieu}, {Date}, etc."],
-  ["E-68", "Entry Template de secours", "Fallback si analyse échoue."],
-  ["E-69", "Checkbox Supprimer indices", "Toggle."],
-  ["E-70", "Checkbox Normaliser dates", "Toggle."],
-  ["E-71", "Checkbox Capitaliser mots", "Toggle."],
-  ["E-72", "Bouton Tester sur dossier", "Analyse + affiche aperçu titres générés."],
-  { section: "PreviewPane (apercu temps reel)" },
-  ["E-73", "Onglets Couverture / Page / Séparateur", "3 onglets ; clic active onglet ; canvas redessine."],
-  ["E-74", "Canvas aperçu", "Affiche schéma ou rendu PDF (PyMuPDF) selon dispo."],
-  ["E-75", "Bouton page précédente ‹", "Décrémente page courante."],
-  ["E-76", "Bouton page suivante ›", "Incrémente page courante."],
-  ["E-77", "Label 'Page X / N'", "Synchronisé avec navigation."],
-  ["E-78", "Estimateur (pages / Mo / coût)", "Texte mis à jour après chaque debounce."],
-  { section: "Footer" },
-  ["E-79", "Label statut", "Texte courant 'Prêt' / 'Génération...' / 'Erreur'."],
-  ["E-80", "Label % progression", "À droite du statut, '0 %' / 'i/N' / 'Generation...' (Lot C)."],
-  ["E-81", "ProgressBar", "Hauteur 16 px, couleur primary, fond gris clair (Lot C)."],
-  ["E-82", "Bouton Generer mon album (P0)", "Grand vert, désactivé sans source (Lot D)."],
-  ["E-83", "Bouton Annuler (P0bis)", "Rouge, masqué par défaut, apparaît pendant traitement (Lot D)."],
-  ["E-84", "Bouton Apercu rapide (P1)", "Outline primary."],
-  ["E-85", "Bouton Sauver config (P2)", "Bordure légère (Lot C)."],
-  ["E-86", "Bouton Ouvrir dossier (P2)", "Bordure légère."],
-  ["E-87", "Bouton Refaire le tour (P2)", "Bordure légère ; relance le wizard."],
-  { section: "Raccourcis clavier (Lot A)" },
-  ["E-88", "Ctrl+1/2/3", "Bascule mode UI ; toast."],
-  ["E-89", "Ctrl+4 / Ctrl+5", "Focus colonne params / aperçu ; toast."],
-  ["E-90", "Ctrl+G/Maj+G/N/S/Echap", "Generer / Generer tous / Nouveau / Sauver / Annuler."],
+// =====================================================================
+// Modele : panneaux -> elements. auto:true => pre-coche, hors decompte
+// manuel. removed:true => element retire de l'IHM (audit), informatif.
+// Les IDs E-xx sont STABLES (compat localStorage des campagnes anterieures).
+// =====================================================================
+const PANELS = [
+  { id:"sidebar", title:"Sidebar — Bibliothèque de projets", meta:"col 0 · CollapsibleSidebar",
+    render: p => mock([
+      row([ widget("Projets ◀","w-input grow") ]),
+      lbl("Boutons globaux (pile verticale)"),
+      col([
+        el("E-03","+ Nouveau projet","w-btn"),
+        el("E-04","Sauver le projet","w-btn-ghost"),
+        el("E-05","▶ Générer tous","w-btn-ok"),
+        el("E-06","Vider la bibliothèque","w-btn-danger"),
+      ]),
+      lbl("Liste scrollable des projets (ProjectRow)"),
+      el("E-07","Liste scrollable (>5 projets)","grow"),
+      el("E-08","Barre statut (gris/jaune/vert/rouge)","grow"),
+      row([ el("E-09","Renommer","w-btn-ghost small"),
+            el("E-10","Dupliquer","w-btn-ghost small"),
+            el("E-11","Supprimer (confirmation)","w-btn-danger small") ]),
+      el("E-12","Clic ligne → sélection + chargement settings","grow"),
+      el("E-02","ModeToggle Débutant/Avancé/Expert","grow",{removed:true}),
+      el("E-13","QuickDropZone (bandeau ajout rapide)","grow",{removed:true}),
+    ]) },
+
+  { id:"header", title:"Header", meta:"row 0 · plein écran",
+    render: p => mock([
+      row([ widget("AutoBook · «nom projet»","grow"),
+            el("E-01b","Bouton « Rechercher » (Ctrl+K)","w-btn-ghost") ]),
+    ]) },
+
+  { id:"tab-source", title:"Onglet 1 — Source", meta:"cartes Source / Sortie / Photos",
+    render: p => mock([
+      tabbar(0),
+      lbl("Carte « Source de données »"),
+      row([ el("E-14","Entry Dossier Polarsteps","w-input grow"),
+            el("E-15","Parcourir source","w-btn-ghost") ]),
+      row([ el("E-16","Entry Image de couverture","w-input grow"),
+            el("E-17","Parcourir cover","w-btn-ghost") ]),
+      lbl("Carte « Fichier de sortie »"),
+      row([ el("E-18","Entry Fichier PDF","w-input grow"),
+            el("E-19","Parcourir sortie (.pdf)","w-btn-ghost") ]),
+      lbl("Carte « Options photos »"),
+      col([ el("E-26","☑ Inclure couverture (+ tooltip)","grow"),
+            el("E-27","☑ Ignorer photos manquantes (+ tooltip)","grow"),
+            el("E-28","OptionCardGroup Tri (cartes vignettes)","grow") ]),
+    ]) },
+
+  { id:"tab-layout", title:"Onglet 2 — Layout", meta:"Mise en page / Alignement",
+    render: p => mock([
+      tabbar(1),
+      lbl("Carte « Mise en page »"),
+      el("E-20","OptionCardGroup Format (A3/A4/A5/Letter/Legal + photo)","grow"),
+      row([ el("E-21","Switch Orientation paysage","grow"),
+            el("E-22","Slider Photos/page (1-9)","grow") ]),
+      row([ el("E-23","Slider Marge (label mm/px)","grow"),
+            el("E-24","Slider Espacement (label mm/px)","grow") ]),
+      row([ el("E-25b","Presets layout (Carnet, Album, Mosaïque…)","grow"),
+            el("E-25c","+ Sauver mon preset","w-btn-ghost") ]),
+      lbl("Extras de page"),
+      col([ el("E-25d","☑ Numéros de page","grow"),
+            el("E-25e","☐ Cadre décoratif (bientôt — grisé)","grow",{disabled:true}),
+            el("E-25f","Entry En-tête","w-input grow"),
+            el("E-25g","Entry Pied de page","w-input grow") ]),
+      el("E-25","Bouton reset ↺ (mise en page)","w-btn-ghost small"),
+      lbl("Carte « Alignement des photos »"),
+      row([ el("E-43","SegmentedButton Horizontal (g/c/d)","grow"),
+            el("E-44","SegmentedButton Vertical (h/c/b)","grow") ]),
+      el("E-45","SegmentedButton Bords none/inner","grow",{removed:true}),
+      el("E-46","☑ Lignes de centre (debug)","grow"),
+      lbl("Alignement DÉDIÉ couverture (refonte 2026.10)"),
+      row([ el("E-43b","Couverture Horizontal (g/c/d)","grow"),
+            el("E-44b","Couverture Vertical (h/c/b)","grow") ]),
+    ]) },
+
+  { id:"tab-style", title:"Onglet 3 — Style", meta:"Templates / Style photos / Filigrane",
+    render: p => mock([
+      tabbar(2),
+      lbl("Carte « Templates prédéfinis »"),
+      el("E-29","OptionCardGroup Templates (Voyage/Familial/Événement/Portfolio/Instagram)","grow"),
+      el("E-30","Grille cartes-thèmes (swatches P/A/F/T)","grow"),
+      lbl("Carte « Style des photos »"),
+      row([ el("E-47","Slider Bordure (0-10 px)","grow"),
+            el("E-48","ColorPicker Couleur bordure","grow") ]),
+      row([ el("E-49","Slider Coins arrondis (0-30 px)","grow"),
+            el("E-50","☑ Ombre portée","grow") ]),
+      lbl("Effets visuels (bientôt — grisés)"),
+      row([ el("E-50b","Slider Opacité (grisé)","grow",{disabled:true}),
+            el("E-50c","Slider Rotation (grisé)","grow",{disabled:true}),
+            el("E-50d","Filtre none/bw/sépia/vintage (grisé)","grow",{disabled:true}) ]),
+      lbl("Carte « Filigrane »"),
+      col([ el("E-51","Entry Texte filigrane","w-input grow"),
+            row([ el("E-52","Slider Opacité","grow"),
+                  el("E-53","Slider Taille","grow") ]),
+            row([ el("E-51b","Position (5 ancrages)","grow"),
+                  el("E-51c","Slider Rotation","grow") ]),
+            row([ el("E-51d","ColorPicker Couleur","grow"),
+                  el("E-51e","☑ Gras / ☑ Italique","grow") ]),
+            el("E-51f","Aperçu filigrane en direct","grow") ]),
+    ]) },
+
+  { id:"tab-text", title:"Onglet 4 — Texte", meta:"Typographie / Titres auto / Contenu",
+    render: p => mock([
+      tabbar(3),
+      lbl("Carte « Typographie »"),
+      row([ el("E-31","Slider Titre (14-48)","grow"),
+            el("E-32","Slider Sous-titre (10-36)","grow") ]),
+      row([ el("E-33","Slider Corps (8-24)","grow"),
+            el("E-34","Slider Légende (6-18)","grow") ]),
+      row([ el("E-35","SegmentedButton Alignement","grow"),
+            el("E-36","SegmentedButton Colonnes 1/2/3","grow") ]),
+      el("E-37","Slider Interligne (1.0-2.5)","grow"),
+      row([ el("E-31b","Style titre Italique/Souligné (bientôt)","grow",{disabled:true}),
+            el("E-31c","Couleur titre/corps (bientôt)","grow",{disabled:true}) ]),
+      el("E-37b","Presets typo (10) + aperçu en direct","grow"),
+      lbl("Carte « Titres automatiques »"),
+      col([ el("E-65","☑ Activer titres auto (opt-in)","grow"),
+            el("E-66","OptionMenu Template prédéfini","grow"),
+            el("E-67","Entry Template personnalisé {Lieu}{Date}","w-input grow"),
+            el("E-68","Entry Template de secours","w-input grow"),
+            row([ el("E-69","☑ Supprimer indices","grow"),
+                  el("E-70b","☑ Normaliser dates","grow"),
+                  el("E-71","☑ Capitaliser","grow") ]),
+            el("E-72","Bouton « Tester sur le dossier »","w-btn-ghost") ]),
+      lbl("Carte « Contenu et organisation »"),
+      col([ el("E-54","OptionMenu Grouper par (bientôt — grisé)","grow",{disabled:true}),
+            el("E-55","OptionMenu Format date","grow"),
+            el("E-56","☐ Table des matières (bientôt — grisé)","grow",{disabled:true}),
+            el("E-57","☑ Afficher commentaires","grow"),
+            el("E-58","☐ Noms dossiers titres (bientôt — grisé)","grow",{disabled:true}),
+            el("E-59","☐ Mosaïque intelligente (bientôt — grisé)","grow",{disabled:true}),
+            el("E-60b","☐ Photos pleine page (bientôt — grisé)","grow",{disabled:true}) ]),
+    ]) },
+
+  { id:"tab-export", title:"Onglet 5 — Export", meta:"Impression / Performance / Qualité",
+    render: p => mock([
+      tabbar(4),
+      lbl("Carte « Options d'impression »"),
+      col([ el("E-38","☑ Repères de marge","grow"),
+            el("E-39","☑ Repères de coupe","grow"),
+            el("E-40","☑ Marques de fond perdu","grow"),
+            el("E-41","☑ Mode livre (marges alternées)","grow"),
+            el("E-41b","Bouton « Exporter fiche imprimeur (HTML) »","w-btn") ]),
+      lbl("Carte « Performance »"),
+      el("E-42","Slider Cœurs CPU (1-N, label X/N)","grow"),
+      lbl("Carte « Qualité et cache » (bientôt — grisés)"),
+      col([ el("E-61","OptionMenu Qualité PDF (grisé)","grow",{disabled:true}),
+            el("E-62","Slider Qualité cache (grisé)","grow",{disabled:true}),
+            el("E-63","☐ Utiliser le cache (grisé)","grow",{disabled:true}),
+            el("E-64","Bouton « Vider le cache »","w-btn-ghost") ]),
+    ]) },
+
+  { id:"stepper", title:"Stepper", meta:"sous les onglets",
+    render: p => mock([
+      el("E-stepper","Stepper 5 étapes (Source→Layout→Style→Texte→Export), cliquable","grow"),
+    ]) },
+
+  { id:"preview", title:"PreviewPane — Aperçu temps réel", meta:"col 2",
+    render: p => mock([
+      el("E-73","3 onglets Couv./Page/Sépar.","grow",{auto:true}),
+      el("E-74","Canvas aperçu (schéma ou rendu PyMuPDF)","grow"),
+      row([ el("E-75","‹ page précédente","w-btn-ghost small"),
+            el("E-77","Label « Page X / N » / nom onglet","grow"),
+            el("E-76","page suivante ›","w-btn-ghost small") ]),
+      el("E-78","Estimateur (pages/Mo/coût)","grow",{removed:true}),
+    ]) },
+
+  { id:"footer", title:"Footer", meta:"row 2 · plein écran",
+    render: p => mock([
+      row([ el("E-85","Sauver config","w-btn-ghost small"),
+            el("E-86","Ouvrir dossier","w-btn-ghost small"),
+            el("E-87","Aide (relance wizard)","w-btn-ghost small") ]),
+      lbl("Zone statut + progression (col 1)"),
+      col([ el("E-79","Label statut (Prêt/Génération/Erreur/Annulé)","grow"),
+            el("E-80","Label % progression (0 % / i/N)","grow",{auto:true}),
+            el("E-81","ProgressBar (≥6 px, à 0 au lancement)","grow",{auto:true}) ]),
+      lbl("Zone actions (col 2)"),
+      row([ el("E-84","Aperçu rapide (P1)","w-btn-ghost small"),
+            el("E-82","Générer mon album (désactivé sans source)","w-btn-ok",{auto:true}),
+            el("E-83","Annuler (masqué hors traitement)","w-btn-danger",{auto:true}) ]),
+    ]) },
+
+  { id:"shortcuts", title:"Raccourcis clavier", meta:"bind_all (insensibles au focus)",
+    render: p => mock([
+      row([ el("E-88","Ctrl+1/2/3 → onglets 1/2/3","grow",{auto:true}),
+            el("E-89","Ctrl+4 / Ctrl+5 → focus params / aperçu","grow",{auto:true}) ]),
+      row([ el("E-90","Ctrl+G / Ctrl+Shift+G / Ctrl+N / Ctrl+S / Échap","grow",{auto:true}),
+            el("E-90b","Ctrl+K palette · F1..F5 onglets · Ctrl+B sidebar","grow",{auto:true}) ]),
+      el("E-90c","⚠ Ctrl+G majuscule (Verr.Maj) NE lance PLUS le batch","grow",{auto:true}),
+    ]) },
 ];
 
-const STORAGE_KEY = "autobook_qa_ihm_v1";
+// Checklist residuelle (non graphique)
+const RESIDUAL = [
+  ["R-01","Fluidité de l'UI pendant une génération longue (input_volumineux) : fenêtre réactive, pas de freeze."],
+  ["R-02","Ordre de tabulation (Tab) logique dans les cartes d'un onglet."],
+  ["R-03","Comportement au redimensionnement de la fenêtre (1024→1920) : pas de chevauchement, preview qui suit."],
+  ["R-04","Repli/dépli de la sidebar (Ctrl+B) sans artefact visuel."],
+  ["R-05","Rendu réel des thèmes couleurs dans le PDF ouvert (Classique/Marine/Nuit…)."],
+  ["R-06","Lisibilité réelle des polices CJK/Thaï/Arabe dans le PDF (pas de tofu)."],
+  ["R-07","Toasts : apparition bas-droite, fade-out, pas de cadre gris résiduel."],
+  ["R-08","Tooltips : apparition ~350 ms, pas de flash, texte lisible."],
+  ["R-09","Démarrage de l'EXE production < 15 s (extraction MEIPASS)."],
+  ["R-10","Aperçu temps réel : 1 seul rendu après ~300 ms quand on bouge plusieurs sliders."],
+  ["R-11","Fermeture de la fenêtre pendant une génération : pas de processus zombie."],
+  ["R-12","Wizard au 1er lancement (bibliothèque vide) ; absent si bibliothèque non vide."],
+];
+
+const STORAGE_KEY = "autobook_qa_ihm_v2";
+const LEGACY_KEY  = "autobook_qa_ihm_v1";
 let state = {};
 
-function loadState() {
-  try {
-    const raw = localStorage.getItem(STORAGE_KEY);
-    if (raw) state = JSON.parse(raw) || {};
-  } catch (e) { state = {}; }
-  // Restore header
-  ["outil","version","testeur","date","env","build"].forEach(k => {
-    const el = document.getElementById("hdr-"+k);
-    if (el && state["hdr-"+k] !== undefined) el.value = state["hdr-"+k];
-  });
-  if (!document.getElementById("hdr-date").value) {
-    document.getElementById("hdr-date").value = new Date().toISOString().slice(0,10);
-  }
+// ------- Helpers de rendu maquette -------
+function mock(rows){ return `<div class="mockup">${rows.join("")}</div>`; }
+function row(cells){ return `<div class="mock-row">${cells.join("")}</div>`; }
+function col(cells){ return `<div class="mock-row"><div class="col grow">${cells.join("")}</div></div>`; }
+function lbl(t){ return `<div class="mock-label">${esc(t)}</div>`; }
+function widget(t,cls=""){ return `<div class="el ${cls}" style="cursor:default;opacity:.8">${esc(t)}</div>`; }
+
+function el(id,label,cls="",opt={}){
+  const auto = !!opt.auto, removed = !!opt.removed, disabled = !!opt.disabled;
+  const extra = auto?"auto":(removed?"removed":"");
+  const badge = auto?'<span class="badge-auto">auto ✓</span>'
+              : removed?'<span class="badge-rm">retiré</span>'
+              : disabled?'<span class="badge-rm">bientôt</span>':"";
+  const st = auto ? "OK" : ((state[id]||{}).st || "");
+  const cmt = (state[id]||{}).cmt || "";
+  return `<div class="el ${cls} ${extra}" data-eid="${id}" data-auto="${auto}" data-removed="${removed}" data-st="${removed?"":st}">
+    <span class="mark">${st==="OK"?"✓":st==="NOK"?"✗":""}</span>
+    <span class="eid">${id}</span>
+    <span class="elabel">${esc(label)}${badge}</span>
+    <textarea class="cmt" placeholder="Décrire l'anomalie…" data-eid="${id}">${esc(cmt)}</textarea>
+  </div>`;
 }
 
-function saveLocal() {
-  ["outil","version","testeur","date","env","build"].forEach(k => {
-    const el = document.getElementById("hdr-"+k);
-    if (el) state["hdr-"+k] = el.value;
+function tabbar(active){
+  const tabs=["Source","Layout","Style","Texte","Export"];
+  return `<div class="w-tabbar">${tabs.map((t,i)=>
+    `<div class="w-tab ${i===active?"active":""}">${t}</div>`).join("")}</div>`;
+}
+
+// ------- Construction -------
+function build(){
+  const host=document.getElementById("panels");
+  host.innerHTML="";
+  PANELS.forEach(p=>{
+    const div=document.createElement("div");
+    div.className="panel";
+    div.innerHTML=`
+      <div class="panel-head">
+        <span class="t">${esc(p.title)}</span>
+        <span class="meta">${esc(p.meta)} · <span id="cnt-${p.id}"></span>
+          <button class="ghost small" onclick="markPanel('${p.id}','OK')">Tout OK</button></span>
+      </div>
+      <div class="panel-body">${p.render(p)}</div>`;
+    host.appendChild(div);
   });
-  document.querySelectorAll("[data-eid]").forEach(el => {
-    const eid = el.dataset.eid;
-    const field = el.dataset.field;
-    state[eid] = state[eid] || {};
-    state[eid][field] = el.value;
+  // Residual
+  const r=document.getElementById("resid");
+  r.innerHTML=RESIDUAL.map(([id,label])=>{
+    const st=(state[id]||{}).st||""; const cmt=(state[id]||{}).cmt||"";
+    return `<div class="el" data-eid="${id}" data-auto="false" data-removed="false" data-st="${st}">
+      <span class="mark">${st==="OK"?"✓":st==="NOK"?"✗":""}</span>
+      <span class="eid">${id}</span><span class="elabel">${esc(label)}</span>
+      <textarea class="cmt" placeholder="Décrire l'anomalie…" data-eid="${id}">${esc(cmt)}</textarea></div>`;
+  }).join("");
+  bindClicks();
+  refresh();
+}
+
+function bindClicks(){
+  document.querySelectorAll(".el[data-eid]").forEach(elm=>{
+    if(elm.dataset.auto==="true"||elm.dataset.removed==="true") return;
+    elm.addEventListener("click",ev=>{
+      if(ev.target.classList.contains("cmt")) return; // ne pas cycler en tapant
+      cycle(elm);
+    });
+    const ta=elm.querySelector(".cmt");
+    if(ta) ta.addEventListener("input",()=>{
+      const id=elm.dataset.eid;
+      state[id]=state[id]||{}; state[id].cmt=ta.value; scheduleSave();
+    });
   });
-  localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-  refreshStats();
+}
+
+function cycle(elm){
+  const id=elm.dataset.eid;
+  const cur=elm.dataset.st||"";
+  const next = cur===""?"OK":cur==="OK"?"NOK":"";
+  elm.dataset.st=next;
+  elm.querySelector(".mark").textContent = next==="OK"?"✓":next==="NOK"?"✗":"";
+  state[id]=state[id]||{}; state[id].st=next;
+  refresh(); scheduleSave();
+}
+
+function markPanel(pid,st){
+  const panel=[...document.querySelectorAll(".panel")].find(p=>
+    p.querySelector(`#cnt-${pid}`));
+  if(!panel) return;
+  panel.querySelectorAll(".el[data-eid]").forEach(elm=>{
+    if(elm.dataset.auto==="true"||elm.dataset.removed==="true") return;
+    elm.dataset.st=st;
+    elm.querySelector(".mark").textContent = st==="OK"?"✓":st==="NOK"?"✗":"";
+    const id=elm.dataset.eid; state[id]=state[id]||{}; state[id].st=st;
+  });
+  refresh(); scheduleSave();
+}
+
+function markAllPending(st){
+  document.querySelectorAll(".el[data-eid]").forEach(elm=>{
+    if(elm.dataset.auto==="true"||elm.dataset.removed==="true") return;
+    if((elm.dataset.st||"")!=="") return;
+    elm.dataset.st=st; elm.querySelector(".mark").textContent="✓";
+    const id=elm.dataset.eid; state[id]=state[id]||{}; state[id].st=st;
+  });
+  refresh(); scheduleSave();
+}
+
+// ------- Stats -------
+function manualEls(){
+  return [...document.querySelectorAll(".el[data-eid]")].filter(e=>
+    e.dataset.auto!=="true" && e.dataset.removed!=="true");
+}
+function refresh(){
+  const els=manualEls();
+  let ok=0,nok=0;
+  els.forEach(e=>{ if(e.dataset.st==="OK")ok++; else if(e.dataset.st==="NOK")nok++; });
+  const total=els.length, pending=total-ok-nok;
+  const auto=[...document.querySelectorAll('.el[data-auto="true"]')].length;
+  set("s-total",total); set("s-ok",ok); set("s-nok",nok);
+  set("s-pending",pending); set("s-auto",auto);
+  const done=ok+nok, pct=total?Math.round(100*done/total):0;
+  set("s-pct",pct+" %");
+  document.getElementById("s-progress").style.width=pct+"%";
+  // compteurs par panneau
+  PANELS.forEach(p=>{
+    const panel=[...document.querySelectorAll(".panel")].find(x=>x.querySelector(`#cnt-${p.id}`));
+    if(!panel) return;
+    const pe=[...panel.querySelectorAll(".el[data-eid]")].filter(e=>
+      e.dataset.auto!=="true"&&e.dataset.removed!=="true");
+    const pok=pe.filter(e=>e.dataset.st==="OK").length;
+    const pnok=pe.filter(e=>e.dataset.st==="NOK").length;
+    document.getElementById("cnt-"+p.id).textContent=`${pok+pnok}/${pe.length}${pnok?` · ${pnok} NOK`:""}`;
+  });
+}
+
+// ------- Persistance -------
+function loadState(){
+  try{
+    let raw=localStorage.getItem(STORAGE_KEY)||localStorage.getItem(LEGACY_KEY);
+    if(raw){
+      const parsed=JSON.parse(raw)||{};
+      // Migration depuis l'ancien format {E-xx:{status,observed,comment}}
+      Object.keys(parsed).forEach(k=>{
+        if(k.startsWith("hdr-")){ const el=document.getElementById(k); if(el) el.value=parsed[k]; return; }
+        const v=parsed[k]||{};
+        state[k]={ st:v.st||v.status||"", cmt:v.cmt||v.comment||"" };
+      });
+    }
+  }catch(e){ state={}; }
+  if(!document.getElementById("hdr-date").value)
+    document.getElementById("hdr-date").value=new Date().toISOString().slice(0,10);
+}
+function save(){
+  ["outil","version","testeur","date","env","build"].forEach(k=>{
+    const el=document.getElementById("hdr-"+k); if(el) state["hdr-"+k]=el.value;
+  });
+  localStorage.setItem(STORAGE_KEY,JSON.stringify(state));
   flash("Sauvegardé.");
 }
+let saveTimer=null;
+function scheduleSave(){ if(saveTimer)clearTimeout(saveTimer); saveTimer=setTimeout(save,4000); }
 
-function buildTable() {
-  const tbody = document.getElementById("tbody");
-  tbody.innerHTML = "";
-  ITEMS.forEach(item => {
-    if (item.section) {
-      const tr = document.createElement("tr");
-      tr.className = "section";
-      tr.innerHTML = `<td colspan="6">${item.section}</td>`;
-      tbody.appendChild(tr);
-      return;
-    }
-    const [eid, libelle, action] = item;
-    const saved = state[eid] || {};
-    const tr = document.createElement("tr");
-    tr.dataset.row = eid;
-    tr.innerHTML = `
-      <td class="code">${eid}</td>
-      <td><strong>${escapeHtml(libelle)}</strong></td>
-      <td>${escapeHtml(action)}</td>
-      <td class="status">
-        <select data-eid="${eid}" data-field="status" onchange="onChange(this)">
-          <option value="">—</option>
-          <option ${saved.status==="OK"?"selected":""}>OK</option>
-          <option ${saved.status==="NOK"?"selected":""}>NOK</option>
-          <option ${saved.status==="N/A"?"selected":""}>N/A</option>
-        </select>
-      </td>
-      <td class="observed"><input type="text" data-eid="${eid}" data-field="observed" value="${escapeAttr(saved.observed || '')}" oninput="onChange(this)"></td>
-      <td class="comment"><textarea data-eid="${eid}" data-field="comment" oninput="onChange(this)">${escapeHtml(saved.comment || "")}</textarea></td>
-    `;
-    applyRowClass(tr, saved.status);
-    tbody.appendChild(tr);
+function resetAll(){
+  if(!confirm("Effacer toutes les saisies manuelles et le localStorage ?")) return;
+  state={}; localStorage.removeItem(STORAGE_KEY); localStorage.removeItem(LEGACY_KEY);
+  build(); flash("Réinitialisé.");
+}
+
+// ------- Exports -------
+function collect(){
+  const items={};
+  document.querySelectorAll(".el[data-eid]").forEach(e=>{
+    const id=e.dataset.eid;
+    const lab=e.querySelector(".elabel")?e.querySelector(".elabel").textContent.replace(/auto ✓|retiré|bientôt/g,"").trim():"";
+    items[id]={ label:lab,
+      auto:e.dataset.auto==="true", removed:e.dataset.removed==="true",
+      status:(state[id]||{}).st||(e.dataset.auto==="true"?"OK (auto)":""),
+      comment:(state[id]||{}).cmt||"" };
   });
-}
-
-function onChange(el) {
-  const eid = el.dataset.eid;
-  state[eid] = state[eid] || {};
-  state[eid][el.dataset.field] = el.value;
-  if (el.dataset.field === "status") {
-    const tr = el.closest("tr");
-    applyRowClass(tr, el.value);
-  }
-  refreshStats();
-  scheduleAutoSave();
-}
-
-function applyRowClass(tr, status) {
-  tr.classList.remove("row-ok","row-nok","row-na");
-  if (status === "OK")  tr.classList.add("row-ok");
-  if (status === "NOK") tr.classList.add("row-nok");
-  if (status === "N/A") tr.classList.add("row-na");
-}
-
-let autoSaveTimer = null;
-function scheduleAutoSave() {
-  if (autoSaveTimer) clearTimeout(autoSaveTimer);
-  autoSaveTimer = setTimeout(saveLocal, 5000);
-}
-
-function refreshStats() {
-  let ok=0, nok=0, na=0, total=0;
-  ITEMS.forEach(item => {
-    if (item.section) return;
-    total++;
-    const s = (state[item[0]] || {}).status;
-    if (s === "OK") ok++;
-    else if (s === "NOK") nok++;
-    else if (s === "N/A") na++;
-  });
-  const pending = total - ok - nok - na;
-  document.getElementById("stat-total").textContent = total;
-  document.getElementById("stat-ok").textContent = ok;
-  document.getElementById("stat-nok").textContent = nok;
-  document.getElementById("stat-na").textContent = na;
-  document.getElementById("stat-pending").textContent = pending;
-  const tested = ok + nok + na;
-  const pct = total ? Math.round(100 * tested / total) : 0;
-  document.getElementById("stat-pct").textContent = pct + " %";
-}
-
-function exportJSON() {
-  saveLocal();
-  const payload = {
-    outil: getVal("hdr-outil"),
-    version: getVal("hdr-version"),
-    testeur: getVal("hdr-testeur"),
-    date: getVal("hdr-date"),
-    environnement: getVal("hdr-env"),
-    build: getVal("hdr-build"),
-    items: {},
+  return {
+    outil:val("hdr-outil"), version:val("hdr-version"), testeur:val("hdr-testeur"),
+    date:val("hdr-date"), environnement:val("hdr-env"), build:val("hdr-build"),
+    items
   };
-  ITEMS.forEach(item => {
-    if (item.section) return;
-    const [eid, libelle, action] = item;
-    payload.items[eid] = {
-      libelle, action,
-      status: (state[eid] || {}).status || "",
-      observed: (state[eid] || {}).observed || "",
-      comment: (state[eid] || {}).comment || "",
-    };
-  });
-  const json = JSON.stringify(payload, null, 2);
-  document.getElementById("export-area").textContent = json;
-  triggerDownload("validation_ihm.json", json, "application/json");
+}
+function exportJSON(){
+  save();
+  const json=JSON.stringify(collect(),null,2);
+  document.getElementById("export-area").textContent=json;
+  download("validation_ihm.json",json,"application/json");
+}
+function exportMD(){
+  save();
+  const data=collect();
+  const els=manualEls();
+  let ok=0,nok=0; els.forEach(e=>{ if(e.dataset.st==="OK")ok++; else if(e.dataset.st==="NOK")nok++; });
+  const auto=[...document.querySelectorAll('.el[data-auto="true"]')].length;
+  const L=[];
+  L.push(`### Validation IHM — ${data.outil} v${data.version}`,"");
+  L.push(`- Testeur : ${data.testeur} · Date : ${data.date} · Build : ${data.build}`);
+  L.push(`- Environnement : ${data.environnement}`);
+  L.push(`- Manuel : **${ok} OK / ${nok} NOK / ${els.length-ok-nok} à vérifier** sur ${els.length}`);
+  L.push(`- Couverts automatiquement (hors décompte) : ${auto}`,"");
+  const nokEls=els.filter(e=>e.dataset.st==="NOK");
+  if(nokEls.length){
+    L.push("#### Anomalies (NOK)");
+    nokEls.forEach(e=>{ const id=e.dataset.eid;
+      L.push(`- **${id}** ${data.items[id].label} — ${(state[id]||{}).cmt||"(sans commentaire)"}`); });
+  } else { L.push("_Aucune anomalie manuelle relevée._"); }
+  const md=L.join("\n");
+  document.getElementById("export-area").textContent=md;
+  download("validation_ihm.md",md,"text/markdown");
 }
 
-function exportMD() {
-  saveLocal();
-  const lines = [];
-  lines.push(`# Qualification IHM — ${getVal("hdr-outil")} v${getVal("hdr-version")}`);
-  lines.push("");
-  lines.push(`- **Testeur** : ${getVal("hdr-testeur")}`);
-  lines.push(`- **Date** : ${getVal("hdr-date")}`);
-  lines.push(`- **Environnement** : ${getVal("hdr-env")}`);
-  lines.push(`- **Build** : ${getVal("hdr-build")}`);
-  lines.push("");
-  let ok=0, nok=0, na=0, total=0;
-  ITEMS.forEach(item => {
-    if (item.section) return;
-    total++;
-    const s = (state[item[0]] || {}).status;
-    if (s === "OK") ok++;
-    else if (s === "NOK") nok++;
-    else if (s === "N/A") na++;
-  });
-  lines.push(`## Synthèse`);
-  lines.push(`- Total testé : **${ok + nok + na} / ${total}**`);
-  lines.push(`- OK : **${ok}**`);
-  lines.push(`- NOK : **${nok}**`);
-  lines.push(`- N/A : **${na}**`);
-  lines.push(`- Reste : ${total - ok - nok - na}`);
-  lines.push("");
-  lines.push(`## Détail par section`);
-  lines.push("");
-  let currentSection = "";
-  ITEMS.forEach(item => {
-    if (item.section) { currentSection = item.section; lines.push(`\n### ${currentSection}\n`); return; }
-    const [eid, libelle] = item;
-    const data = state[eid] || {};
-    const status = data.status || "—";
-    const observed = data.observed ? ` (observé : ${data.observed})` : "";
-    const comment = data.comment ? ` — _${data.comment}_` : "";
-    lines.push(`- **${eid}** ${libelle} : **${status}**${observed}${comment}`);
-  });
-  const nokRows = ITEMS.filter(i => !i.section && (state[i[0]]||{}).status === "NOK");
-  if (nokRows.length) {
-    lines.push("");
-    lines.push(`## Anomalies (NOK)`);
-    nokRows.forEach(item => {
-      const [eid, libelle] = item;
-      const data = state[eid] || {};
-      lines.push(`- **${eid}** ${libelle} — observé : ${data.observed || '(non renseigné)'} — ${data.comment || ''}`);
-    });
-  }
-  const md = lines.join("\n");
-  document.getElementById("export-area").textContent = md;
-  triggerDownload("validation_ihm.md", md, "text/markdown");
+// ------- Utils -------
+function set(id,v){ document.getElementById(id).textContent=v; }
+function val(id){ const e=document.getElementById(id); return e?e.value:""; }
+function esc(s){ return (s||"").replace(/[<>&"]/g,c=>({"<":"&lt;",">":"&gt;","&":"&amp;","\"":"&quot;"}[c])); }
+function download(name,content,mime){
+  const b=new Blob([content],{type:mime}),u=URL.createObjectURL(b);
+  const a=document.createElement("a");a.href=u;a.download=name;document.body.appendChild(a);a.click();
+  setTimeout(()=>{document.body.removeChild(a);URL.revokeObjectURL(u);},50);
 }
-
-function resetAll() {
-  if (!confirm("Effacer toutes les saisies et le localStorage ?")) return;
-  state = {};
-  localStorage.removeItem(STORAGE_KEY);
-  buildTable();
-  refreshStats();
-  flash("Réinitialisé.");
-}
-
-function triggerDownload(filename, content, mime) {
-  const blob = new Blob([content], {type: mime});
-  const url = URL.createObjectURL(blob);
-  const a = document.createElement("a");
-  a.href = url;
-  a.download = filename;
-  document.body.appendChild(a);
-  a.click();
-  setTimeout(() => { document.body.removeChild(a); URL.revokeObjectURL(url); }, 50);
-}
-
-function getVal(id) { const el = document.getElementById(id); return el ? el.value : ""; }
-function escapeHtml(s) { return (s || "").replace(/[<>&"]/g, c => ({"<":"&lt;",">":"&gt;","&":"&amp;","\"":"&quot;"}[c])); }
-function escapeAttr(s) { return escapeHtml(s); }
-function flash(msg) {
-  const el = document.createElement("div");
-  el.textContent = msg;
-  el.style.cssText = "position:fixed;bottom:20px;right:20px;background:#10b981;color:white;padding:10px 16px;border-radius:6px;font-size:13px;box-shadow:0 4px 12px rgba(0,0,0,0.15);z-index:9999;";
-  document.body.appendChild(el);
-  setTimeout(() => el.remove(), 2000);
+function flash(m){
+  const e=document.createElement("div");e.textContent=m;
+  e.style.cssText="position:fixed;bottom:18px;right:18px;background:#10b981;color:#fff;padding:9px 15px;border-radius:6px;font-size:13px;box-shadow:0 4px 12px rgba(0,0,0,.15);z-index:9999;";
+  document.body.appendChild(e);setTimeout(()=>e.remove(),1800);
 }
 
 // Init
 loadState();
-buildTable();
-refreshStats();
-["outil","version","testeur","date","env","build"].forEach(k => {
-  const el = document.getElementById("hdr-"+k);
-  if (el) el.addEventListener("input", () => scheduleAutoSave());
+build();
+["outil","version","testeur","date","env","build"].forEach(k=>{
+  const el=document.getElementById("hdr-"+k); if(el) el.addEventListener("input",scheduleSave);
 });
 </script>
 </body>

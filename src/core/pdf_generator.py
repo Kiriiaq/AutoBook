@@ -674,6 +674,10 @@ class PDFGenerator:
         """
         self.doc = Canvas(self.filename, pagesize=self.pagesize)
         self.y = self.height - self.MARGIN
+        # CORR-03 (qualification 2026-06-12) : compteur remis a zero pour
+        # que new_page() sache qu'aucune page n'a encore ete dessinee
+        # (necessaire si la meme instance regenere plusieurs fois).
+        self.page_number = 0
 
         try:
             # Collecter tout le texte pour détecter les langues
@@ -1658,7 +1662,12 @@ class PDFGenerator:
 
     def new_page(self) -> None:
         """Start a new page."""
-        self.doc.showPage()
+        # CORR-03 (qualification 2026-06-12) : showPage() emet la page
+        # courante du Canvas, meme vide. L'appeler avant d'avoir dessine la
+        # premiere page produisait une page blanche parasite en tete de
+        # chaque PDF (la couverture se retrouvait en page 2 — ANO-01).
+        if self.page_number > 0:
+            self.doc.showPage()
         self.page_number += 1
         self.width, self.height = self.pagesize
 

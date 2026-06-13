@@ -434,7 +434,13 @@ class TestDesignSystem:
 
 @pytest.fixture(scope="module")
 def ctk_root():
-    """Cree un root CTk pour les tests UI, detruit en teardown."""
+    """Cree un root CTk pour les tests UI, detruit en teardown.
+
+    Scope "module" volontaire : un seul interpreteur Tcl pour toutes les
+    classes UI minimise les transitions destroy->create (chacune etant
+    fragile sous Windows). L'instanciation d'AlbumMakerGUI (2e root) est
+    isolee dans un sous-processus par TestMainWindowSmoke (CORR-04).
+    """
     import customtkinter as ctk
     root = ctk.CTk()
     root.withdraw()
@@ -562,50 +568,59 @@ class TestProjectLibraryPanelCompactLayout:
         panel.destroy()
 
 
+# Script execute dans un sous-processus isole pour le smoke test (CORR-04).
+# Cree un interpreteur Tcl/Tk vierge, donc aucune collision avec les roots
+# CTk laisses par les fixtures du module. La racine AutoBook est passee en
+# argv[1] : indispensable car d'autres projets ayant un package "src" peuvent
+# se trouver sur le path (ex. CANIFV4.1). On la place en TETE de sys.path.
+_SMOKE_SCRIPT = r'''
+import sys
+from pathlib import Path
+root = Path(sys.argv[1]).resolve()
+sys.path.insert(0, str(root / "src"))
+sys.path.insert(0, str(root))
+from src.ui.main_window import AlbumMakerGUI
+app = AlbumMakerGUI()
+try:
+    for attr in ("tabs", "stepper", "sidebar", "generate_btn",
+                 "preview_pane", "library_panel"):
+        assert hasattr(app, attr), f"attribut manquant: {attr}"
+    assert len(getattr(app, "_tab_names", [])) == 5, "attendu 5 onglets"
+    app._goto_tab(2)
+    assert app.stepper.get_current() == 2, "navigation onglet KO"
+    print("SMOKE_OK")
+finally:
+    app.destroy()
+'''
+
+
 class TestMainWindowSmoke:
     """Smoke test : la fenetre principale demarre sans erreur (refonte 2026.2).
 
-    NB : ce test doit etre execute dans une session pytest fraiche (pas apres
-    les tests qui creent un root CTk via la fixture ctk_root). On force
-    `tk._default_root = None` au prealable pour eviter la collision
-    'pyimage1 doesn't exist' documentee dans main.py.
+    CORR-04 (qualification 2026-06-12) : execute dans un SOUS-PROCESSUS.
+    Instancier un 2e root CTk (AlbumMakerGUI) dans le meme process que les
+    roots des fixtures UI provoquait un 'tcl_findLibrary' intermittent au
+    teardown (flaky ~1/3). Le sous-processus a son propre interpreteur Tcl,
+    ce qui rend le test deterministe et couvre la chaine complete (grid 3
+    colonnes, header, tabs, stepper, sidebar, sticky button, footer).
     """
 
-    def test_main_window_instantiates(self):
-        """Verifie que AlbumMakerGUI() s'instancie completement.
+    def test_main_window_instantiates(self, tmp_path):
+        import subprocess
+        import sys
 
-        Couvre la chaine entiere : grid 3 colonnes, header compact, tabs,
-        stepper, sidebar, sticky button, footer. Detruit immediatement.
-        """
-        # Reset du root Tk par defaut pour eviter les references mortes
-        # depuis les fixtures ctk_root precedentes (cf. main.py:53-62).
-        import tkinter as tk
-        tk._default_root = None
-        # Force la reinitialisation interne de customtkinter
-        try:
-            import customtkinter as ctk
-            ctk.windows.widgets.font.ctk_font.CTkFont._created_fonts = {}
-        except Exception:
-            pass
-
-        from src.ui.main_window import AlbumMakerGUI
-        app = AlbumMakerGUI()
-        try:
-            # Verifie l'existence des nouveaux attributs (refonte 2026.2)
-            assert hasattr(app, "tabs"), "Tabs manquantes (refonte 2026.2)"
-            assert hasattr(app, "stepper"), "Stepper manquant"
-            assert hasattr(app, "sidebar"), "Sidebar manquante"
-            assert hasattr(app, "generate_btn"), "Sticky generate button manquant"
-            assert hasattr(app, "preview_pane"), "PreviewPane manquant"
-            assert hasattr(app, "library_panel"), "LibraryPanel manquant"
-            # 5 onglets exactement
-            tab_names = getattr(app, "_tab_names", [])
-            assert len(tab_names) == 5, f"Attendu 5 onglets, recu {len(tab_names)}"
-            # Navigation fonctionne
-            app._goto_tab(2)
-            assert app.stepper.get_current() == 2
-        finally:
-            app.destroy()
+        project_root = Path(__file__).resolve().parents[1]
+        script = tmp_path / "_smoke_main_window.py"
+        script.write_text(_SMOKE_SCRIPT, encoding="utf-8")
+        proc = subprocess.run(
+            [sys.executable, str(script), str(project_root)],
+            capture_output=True, text=True, timeout=120,
+            cwd=str(project_root),
+        )
+        assert proc.returncode == 0 and "SMOKE_OK" in proc.stdout, (
+            f"Instanciation AlbumMakerGUI echouee.\n"
+            f"STDOUT:\n{proc.stdout}\nSTDERR:\n{proc.stderr[-2000:]}"
+        )
 
 
 # ===========================================================================

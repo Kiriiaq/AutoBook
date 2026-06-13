@@ -47,12 +47,19 @@ EXPECTED_OK = {
     "input_photos_heic",    # pillow_heif idem
     "Mon voyage 2026 — île",
     "input_trip_zero_steps",  # cover seul ou message
+    # CORR-01 (campagne 2026-06-12) : trip.json structurellement valide mais
+    # quasi vide (nom="", 0 etape) -> l'outil genere un album vide propre.
+    # Comportement verifie identique sur la baseline pre-audit : l'attente
+    # EXPECTED_FAIL etait perimee, pas le code.
+    "input_trip_vide",
+    # CORR-02 (campagne 2026-06-12) : nouvel input limite — titre 500 chars,
+    # etape sans photos, photo 0 octet (couvre T-084 / T-085 / T-098).
+    "input_limite_textes",
 }
 
 # Cas qui doivent echouer "proprement" (exception attrapee, pas de plantage)
 EXPECTED_FAIL = {
     "input_vide",
-    "input_trip_vide",
     "input_trip_malforme",
     "input_trip_corrupt",
 }

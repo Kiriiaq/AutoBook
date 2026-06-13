@@ -1,7 +1,9 @@
-# Rapport de qualification — AutoBook v2.2.0
+# Rapport de qualification — AutoBook v2.3.0
 
-> **Template à remplir après exécution de la campagne.**
-> Toutes les sections marquées `[à compléter]` doivent être remplies par le testeur.
+> Campagne de qualification autonome du 2026-06-12/13.
+> Mise à jour du dossier `test/` existant (créé pour la v2.2.0), pas une
+> régénération : IDs de tests conservés, statuts historisés, références
+> validées sur la version corrigée.
 
 ---
 
@@ -9,227 +11,247 @@
 
 | Champ | Valeur |
 |---|---|
-| Outil | AutoBook |
-| Version testée | 2.2.0 |
-| Testeur | `[à compléter]` |
-| Date début campagne | `[YYYY-MM-DD]` |
-| Date fin campagne | `[YYYY-MM-DD]` |
-| Environnement matériel | `[ex : Dell Latitude i7-1265U, 16 Go RAM, SSD NVMe]` |
+| Outil | AutoBook — générateur d'albums photo PDF depuis données Polarsteps |
+| Version testée | 2.3.0 |
+| Testeur (auto) | Claude (QA autonome) |
+| Testeur (manuel IHM) | `[à compléter — validation_ihm.html]` |
+| Date campagne | 2026-06-12 / 2026-06-13 |
 | OS | Windows 11 Home 10.0.26200 |
-| Python | 3.11.9 (64 bits) |
-| CustomTkinter | 5.2.2 |
-| Build | `[Mode script | AutoBook.exe production | AutoBook_DEBUG.exe]` |
-| Hash commit | `[git rev-parse HEAD]` |
+| Python | 3.11 (64 bits) |
+| CustomTkinter | 5.2.x |
+| Stack | Python 3.11 + CustomTkinter + ReportLab + Pillow ; PyMuPDF (aperçu), rawpy/imageio (RAW), pillow-heif (HEIC) |
+| Build | Mode script (`python main.py`) + qualification headless |
+| Branche / commit | `audit/2026-06-11` — voir `.test_state.json` (`git_commit`) |
 
 ---
 
 ## 2. Périmètre testé
 
-### 2.1 Fonctionnalités couvertes
-- IHM principale (90 éléments) — cf. [`validation_ihm.html`](validation_ihm.html)
-- Génération PDF unitaire et en lot
-- Multi-projets avec bibliothèque persistante
-- Raccourcis clavier (Ctrl+1..5, Ctrl+G/N/S, Echap)
-- Annulation coopérative (Lot D)
-- Cache d'images
-- Templates et thèmes
-- Multi-langues (Latin, CJK, Thai, Arabe)
-- Build EXE (production + debug)
+### 2.1 Couvert
+- Génération PDF unitaire (16 inputs E2E) et logique multi-projets / batch.
+- Moteur : couverture, étapes, pages blanches de fin, filigrane, extras de page
+  (numéros / en-tête / pied), format de date, commentaires, tri photos
+  (date EXIF / nom / taille), titres automatiques, alignement couverture.
+- IHM réelle (fenêtre instanciée, masquée) : présence des widgets, bindings
+  clavier, états des boutons (sans source / busy / annulation), barre de
+  progression, structure du PreviewPane.
+- Multi-langues (latin accentué + emoji + symboles, japonais, thaï, arabe).
+- Robustesse : inputs vides / malformés / corrompus, chemins avec espaces et
+  accents, titre 500 caractères, étape sans photo, photo 0 octet.
+- Annulation coopérative, protection double-clic, réinitialisation d'état.
 
-### 2.2 Fonctionnalités exclues du périmètre
-- Performance sur > 1000 photos (T-053 est à 200 étapes × 5 photos)
-- Comportement réseau (font_manager téléchargement) — fonts pré-installées
-- Compatibilité macOS / Linux (Windows uniquement)
-- Modules tests internes (`tests/test_modules.py`)
+### 2.2 Hors périmètre (validation manuelle ou non automatisable)
+- Rendu visuel réel des thèmes, polices CJK/arabe dans le PDF ouvert.
+- Ergonomie : fluidité pendant traitement, ordre de tabulation,
+  redimensionnement, toasts, tooltips, wizard. → `validation_ihm.html`.
+- Démarrage de l'EXE production (test sur build packagé).
+- Décodage RAW/HEIC **réel** : les fichiers du corpus sont des placeholders
+  (voir 2.3).
 
-### 2.3 Données de test
-- 15 dossiers d'inputs réalistes dans `test/inputs/`
-- 50 photos JPG pour cas nominal (couvre F-01 à F-09)
-- 1000 photos pour cas volumineux (T-053)
-- **Photos RAW et HEIC : PLACEHOLDERS octets aléatoires** (T-058, T-059) — voir note ci-dessous
-- 4 trip.json invalides ou minimaux pour cas limites
-
-> ⚠ **Note T-058/T-059 (Lot J)** : Les fichiers RAW (.nef/.cr2/.dng) et HEIC dans
-> `test/inputs/input_photos_raw/` et `test/inputs/input_photos_heic/` sont des
-> **placeholders d'octets aléatoires renommés**. `rawpy.imread()` et `pillow_heif`
-> ne pourront PAS les décoder et lèveront une exception.
->
-> Ces tests valident **uniquement la gestion d'erreur** d'AutoBook face à un format
-> RAW/HEIC, pas le décodage réel. Pour une validation fonctionnelle complète :
-> 1. Remplacer manuellement les fichiers placeholder par 1 vrai NEF + 1 vrai CR2 +
->    1 vrai DNG (~1 Mo chacun) dans `photos/`.
-> 2. Remplacer les 3 .heic par de vraies photos iPhone HEIC.
-> 3. Relancer `python test\scripts\run_tests.py input_photos_raw input_photos_heic`.
->
-> En l'absence de vrais fichiers, déclarer T-058 et T-059 comme **N/A — placeholders**
-> dans `matrice_tests.xlsx`.
+### 2.3 Note placeholders RAW / HEIC
+`test/inputs/input_photos_raw/` et `input_photos_heic/` contiennent des
+placeholders. La génération réussit (mode `skip_missing_photos`) mais le
+**décodage réel n'est pas vérifié** → tests T-058 / T-059 marqués **N/A**.
+Pour une validation complète : remplacer par de vrais NEF/CR2/DNG + HEIC puis
+relancer `python test/scripts/run_tests.py input_photos_raw input_photos_heic`.
 
 ---
 
-## 3. Synthèse chiffrée
+## 3. Diagnostic état des lieux (Phase 0)
 
-> Données extraites de `matrice_tests.xlsx` (feuille **Synthèse**).
+**Cas détecté : `test/` existe, code source modifié** (audit + lots A→E
+appliqués avant cette campagne). Aucun `.test_state.json` préexistant (1re
+campagne traçant l'état des sources).
 
-### 3.1 Par catégorie
+Inventaire trouvé : `matrice_tests.xlsx` (103 tests, sans colonne Mode),
+`validation_ihm.html` (table plate 90 lignes, v2.2.0), `inputs/` (15 dossiers),
+`outputs_reference/` **vide**, `scripts/` (run_tests / compare_outputs /
+_generate_*), `rapport_qualification.md` (gabarit non rempli).
 
-| Catégorie | Total | OK | NOK | N/A | Taux OK |
+Impact des modifications de code sur le dossier de test :
+- ModeToggle et QuickDropZone supprimés (audit) → tests T-001/T-002/T-030
+  devenus obsolètes → **Retiré**.
+- Raccourcis Ctrl+1/2/3 : naviguent désormais les onglets (plus les modes) →
+  attendus mis à jour.
+- Nombreuses options nouvellement effectives (filigrane avancé, extras de page,
+  alignement couverture, format de date, commentaires) → nouveaux tests.
+
+Actions : colonne **Mode (Auto/Manuel)** ajoutée, statuts Auto remplis par
+exécution, 15 nouveaux tests (T-104→T-118), HTML refondu en maquettes
+interactives, références générées sur la version corrigée.
+
+---
+
+## 4. Synthèse chiffrée
+
+> Source : `matrice_tests.xlsx` (feuille **Synthèse**), exécution réelle.
+
+### 4.1 Global
+| Indicateur | Valeur |
+|---|---:|
+| Tests total | **118** |
+| Mode Auto | 62 |
+| Mode Manuel | 56 |
+| OK (auto) | 57 |
+| N/A (placeholders RAW/HEIC) | 2 |
+| Retiré (fonctionnalités supprimées) | 3 |
+| NOK | 0 |
+| Manuel à dérouler (HTML) | 56 |
+
+**Taux de réussite des tests Auto à verdict : 57 / 57 = 100 %** (hors 2 N/A et
+3 Retiré).
+
+### 4.2 Par catégorie (verdicts Auto)
+| Catégorie | Total | Auto OK | N/A | Retiré | Manuel restant |
 |---|---:|---:|---:|---:|---:|
-| IHM | 30 | `[ ]` | `[ ]` | `[ ]` | `[ ]` % |
-| Paramètres | 15 | `[ ]` | `[ ]` | `[ ]` | `[ ]` % |
-| Entrées | 15 | `[ ]` | `[ ]` | `[ ]` | `[ ]` % |
-| Sorties | 15 | `[ ]` | `[ ]` | `[ ]` | `[ ]` % |
-| Cas limites | 10 | `[ ]` | `[ ]` | `[ ]` | `[ ]` % |
-| Performance | 6 | `[ ]` | `[ ]` | `[ ]` | `[ ]` % |
-| Robustesse | 9 | `[ ]` | `[ ]` | `[ ]` | `[ ]` % |
-| Régression | 3 | `[ ]` | `[ ]` | `[ ]` | `[ ]` % |
-| **TOTAL** | **103** | `[ ]` | `[ ]` | `[ ]` | `[ ]` % |
+| IHM | 33 | 10 | 0 | 3 | 20 |
+| Paramètres | 18 | 4 | 0 | 0 | 14 |
+| Entrées | 15 | 12 | 2 | 0 | 1 |
+| Sorties | 21 | 12 | 0 | 0 | 9 |
+| Cas limites | 10 | 7 | 0 | 0 | 3 |
+| Performance | 6 | 1 | 0 | 0 | 5 |
+| Robustesse | 11 | 8 | 0 | 0 | 3 |
+| Régression | 4 | 3 | 0 | 0 | 1 |
 
-### 3.2 Par sévérité
-
-| Sévérité | Total | OK | NOK | Taux OK |
-|---|---:|---:|---:|---:|
-| Bloquant | 12 | `[ ]` | `[ ]` | `[ ]` % |
-| Majeur | 64 | `[ ]` | `[ ]` | `[ ]` % |
-| Mineur | 26 | `[ ]` | `[ ]` | `[ ]` % |
-| Cosmétique | 1 | `[ ]` | `[ ]` | `[ ]` % |
-
-### 3.3 Taux global de réussite
-
-**`[XX]` % de tests OK sur tests exécutés (hors N/A).**
+### 4.3 Exécutions de référence
+- **pytest** : 89 tests passés (31 nouveaux dans `tests/test_qualification.py`
+  + 58 existants), 3 exécutions consécutives déterministes.
+- **E2E** (`run_tests.py`) : 16 inputs → 13 OK + 3 échecs *attendus* (vide /
+  malformé / corrompu) + 0 échec inattendu.
+- **Comparaison** (`compare_outputs.py`) : 13 / 13 PDF identiques aux références
+  (pages + taille ±5 % + hash texte).
 
 ---
 
-## 4. Anomalies détectées
+## 5. Anomalies détectées
 
-> À remplir après campagne. Une ligne par anomalie. Sévérité Bloquant/Majeur/Mineur/Cosmétique.
-
-| ID Ano | ID Test | Sévérité | Description | Reproductibilité | Contournement | Statut |
+| ID | ID Test | Sévérité | Description | Reproductibilité | Contournement | Statut |
 |---|---|---|---|---|---|---|
-| ANO-001 | T-XXX | `[ ]` | `[ ]` | `[ ]` | `[ ]` | `[ ]` |
-| ANO-002 | | | | | | |
+| ANO-01 | T-061 / T-104 | Majeur | Une **page blanche parasite** ouvrait chaque PDF : `new_page()` appelait `showPage()` avant tout dessin, émettant la page courante (vide) du Canvas. La couverture se retrouvait en page 2. | Systématique (tous les PDF) | Aucun | **Résolu** (CORR-03) |
+| ANO-02 | T-048 | Mineur | L'attente du harnais classait `input_trip_vide` en échec attendu, alors que l'outil génère un album vide propre (comportement correct, identique à la baseline). | Systématique | — | **Résolu** (CORR-01) |
+| ANO-03 | (infra) | Mineur | Smoke test `test_main_window_instantiates` **flaky** (~1/3) : `tcl_findLibrary` au teardown quand un 2e root CTk est créé dans le même process que les fixtures UI. | Intermittente | Lancer en session fraîche | **Résolu** (CORR-04) |
 
-**Légende reproductibilité** : Systématique / Intermittente / Une seule occurrence.
-**Légende statut** : Ouvert / En cours / Résolu / Fermé / Différé.
-
----
-
-## 5. Couverture fonctionnelle (matrice exigences × tests)
-
-| Exigence | Description | Tests associés | Couverture |
-|---|---|---|---|
-| REQ-001 | Sélection dossier source | T-003, T-046, T-060 | `[ ]` |
-| REQ-002 | Sélection fichier sortie | T-004 | `[ ]` |
-| REQ-003 | Génération PDF | T-031..T-040, T-046..T-060, T-061..T-072, T-084 | `[ ]` |
-| REQ-004 | CRUD bibliothèque | T-021, T-022, T-025, T-026, T-030 | `[ ]` |
-| REQ-005 | Génération en lot | T-023, T-081, T-091 | `[ ]` |
-| REQ-006 | Aperçu temps réel | T-075, T-088 | `[ ]` |
-| REQ-007 | Modes UI | T-001, T-002 | `[ ]` |
-| REQ-008 | Raccourcis clavier | T-016..T-020, T-028, T-029, T-101 | `[ ]` |
-| REQ-009 | Annulation traitement | T-080, T-093, T-094, T-095, T-096 | `[ ]` |
-| REQ-010 | Protection double-clic | T-092 | `[ ]` |
-| REQ-011 | Barre progression visible | T-079, T-102 | `[ ]` |
-| REQ-012 | Validation d'entrée | T-047, T-048, T-049, T-050, T-083 | `[ ]` |
-| REQ-013 | Persistance paramètres | T-073, T-074 | `[ ]` |
-| REQ-014 | Templates | T-063 | `[ ]` |
-| REQ-015 | Thèmes couleurs | T-064 | `[ ]` |
-| REQ-016 | Typographie configurable | T-041 | `[ ]` |
-| REQ-017 | Filigrane optionnel | T-042, T-065 | `[ ]` |
-| REQ-018 | Style photos | T-043 | `[ ]` |
-| REQ-019 | Multi-langues | T-054..T-057, T-071, T-072, T-085 | `[ ]` |
-| REQ-020 | Wizard onboarding | T-100 | `[ ]` |
-| REQ-021 | Cache images | T-082, T-090 | `[ ]` |
-| REQ-022 | Confirmation suppression projet | T-027, T-103 | `[ ]` |
-| REQ-023 | Confirmation vidage biblio | T-024 | `[ ]` |
-| REQ-024 | Boutons P0 désactivés sans source | T-076, T-077, T-078 | `[ ]` |
-| REQ-025 | Repères coupe / fond perdu | T-044, T-066 | `[ ]` |
-| REQ-026 | Mode livre | T-067 | `[ ]` |
-| REQ-027 | Mosaïque intelligente | T-068 | `[ ]` |
-| REQ-028 | Photos pleine page | T-069 | `[ ]` |
-| REQ-029 | Titres automatiques | T-045, T-070 | `[ ]` |
-| REQ-030 | Build EXE prod + debug | T-087 | `[ ]` |
-
-**Couverture totale** : 30 exigences / 30 → 100 % d'exigences avec au moins 1 test associé.
+Aucune anomalie ouverte. 0 NOK sur les tests automatiques.
 
 ---
 
-## 6. Conclusion
+## 6. Corrections appliquées (au fil de l'eau, Phase 2)
 
-> À remplir après campagne. Choisir l'une des 3 options :
+| Réf | Symptôme | Cause racine | Fichiers | Re-validation |
+|---|---|---|---|---|
+| **CORR-03** (ANO-01) | Page 1 blanche, couverture décalée, 2 pages de trop | `showPage()` appelé en tête de `new_page()` même avant la 1re page ; compteur `page_number` non réinitialisé en début de `generate_pdf` | `src/core/pdf_generator.py` (`new_page`, `generate_pdf`) | `test_blank_pages_ending`, nominal passé de 42 → 41 pages, page 1 = couverture ; 13/13 références OK |
+| **CORR-01** (ANO-02) | `input_trip_vide` faux négatif | Attente `EXPECTED_FAIL` périmée | `test/scripts/run_tests.py` | E2E : `input_trip_vide` → OK ; `test_trip_vide_generates_clean_empty_album` |
+| **CORR-02** | Cas limites texte non couverts (T-084/085/098) | Input manquant | `test/inputs/input_limite_textes/` (nouveau) | E2E OK ; `test_long_trip_name_cover_fits`, etc. |
+| **CORR-04** (ANO-03) | Smoke test flaky | 2 interpréteurs Tcl simultanés dans un même process | `tests/test_modules.py` (smoke en sous-processus isolé + racine projet passée en argv pour éviter la collision avec un autre projet `src/` du poste) | 5 exécutions consécutives vertes |
 
-### ☐ GO — Validation sans réserve
-Tous les tests Bloquants et Majeurs sont OK, les anomalies restantes sont Mineures ou Cosmétiques.
-
-### ☐ GO conditionnel
-Conditions à lever avant déploiement :
-1. `[ANO-XXX résolu]`
-2. `[Test T-XXX rejoué après correction]`
-3. `[ ]`
-
-### ☐ NO-GO — Validation refusée
-Motifs :
-1. `[Bloquant ANO-XXX]`
-2. `[Taux de réussite Bloquant < 100 %]`
-3. `[ ]`
+> Les corrections de fond du moteur (annulation, options effectives,
+> persistance, tri, etc.) avaient été appliquées lors de l'audit précédent
+> (lots A→E, B-01..B-30) ; cette campagne les **vérifie** par des tests
+> automatiques dédiés et corrige les 3 anomalies ci-dessus découvertes en
+> qualifiant.
 
 ---
 
-## 7. Annexes
+## 7. Couverture fonctionnelle (exigences × tests)
+
+| Exigence | Tests associés | Couverture auto |
+|---|---|---|
+| REQ-001 Sélection source | T-003, T-046, T-060, T-111 | ✓ (E2E + boundary) |
+| REQ-002 Sélection sortie | T-004 | Manuel |
+| REQ-003 Génération PDF | T-046..T-060, T-061, T-062, T-104..T-108 | ✓ |
+| REQ-004 CRUD bibliothèque | T-021..T-026, T-074 | Partiel (persistance ✓) |
+| REQ-005 Génération en lot | T-023, T-081 | Manuel (logique ✓) |
+| REQ-006 Aperçu temps réel | T-118 | ✓ (structure) |
+| REQ-007 Modes UI | T-001, T-002 | **Retiré** (fonction supprimée) |
+| REQ-008 Raccourcis clavier | T-016..T-020, T-028, T-029, T-101, T-113, T-115 | ✓ (bindings) |
+| REQ-009 Annulation | T-093..T-096 | ✓ |
+| REQ-010 Protection double-clic | T-092 | ✓ |
+| REQ-011 Barre progression | T-079, T-102 | ✓ |
+| REQ-012 Validation entrée | T-047..T-050, T-097 | ✓ |
+| REQ-013 Persistance | T-073, T-074, T-107 | ✓ |
+| REQ-014 Templates | T-063, T-112 | ✓ (cohérence values) |
+| REQ-015 Thèmes | T-064 | Manuel (visuel) |
+| REQ-016 Typographie | T-041 | Manuel |
+| REQ-017 Filigrane | T-042, T-065, T-105 | ✓ |
+| REQ-018 Style photos | T-043 | Manuel (visuel) |
+| REQ-019 Multi-langues | T-054..T-057, T-071, T-072 | ✓ (génération) |
+| REQ-020 Wizard | T-100 | Manuel |
+| REQ-021 Cache images | T-082, T-090 | Manuel (option grisée) |
+| REQ-022 Confirmation suppression | T-027, T-103 | Manuel |
+| REQ-023 Confirmation vidage | T-024 | Manuel |
+| REQ-024 Boutons désactivés sans source | T-076, T-077, T-078 | ✓ |
+| REQ-025 Repères pro | T-044, T-066 | Manuel (visuel) |
+| REQ-026 Mode livre | T-067 | Manuel (visuel) |
+| REQ-027 Mosaïque | T-068 | Manuel (option grisée) |
+| REQ-028 Pleine page | T-069 | Manuel (option grisée) |
+| REQ-029 Titres auto | T-045, T-070, T-117 | ✓ |
+| REQ-030 Build EXE | T-087 | Manuel (build) |
+
+**30 / 30 exigences** ont au moins un test associé. Les exigences cœur
+(génération, annulation, validation, persistance, raccourcis, titres auto,
+filigrane) sont couvertes par des tests **automatiques** passants.
+
+---
+
+## 8. Conclusion
+
+### ☑ GO conditionnel
+
+Les 57 tests automatiques à verdict passent (100 %), 0 NOK, et les 3 anomalies
+découvertes en campagne ont été corrigées et re-validées. La logique métier et
+les états d'IHM critiques sont sécurisés par des tests reproductibles.
+
+**Conditions à lever avant déploiement :**
+1. Dérouler la **validation manuelle IHM** (`validation_ihm.html`, 56 points :
+   rendu visuel, ergonomie, thèmes, dialogues) — quelques minutes grâce aux
+   maquettes et aux pré-marquages auto.
+2. Confirmer T-058 / T-059 avec de **vrais fichiers RAW/HEIC** (actuellement
+   N/A — placeholders).
+3. Vérifier le **démarrage de l'EXE production** (T-087) sur build packagé.
+
+Aucune condition bloquante : les points restants relèvent du visuel et du
+packaging, non de la logique.
+
+---
+
+## 9. Annexes
 
 | Document | Lien |
 |---|---|
-| Matrice de tests | [`matrice_tests.xlsx`](matrice_tests.xlsx) |
-| Checklist IHM interactive | [`validation_ihm.html`](validation_ihm.html) |
-| Export JSON IHM | [`validation_ihm.json`](validation_ihm.json) (généré depuis le HTML) |
-| Inputs de test | [`inputs/`](inputs/) |
-| Outputs de référence | [`outputs_reference/`](outputs_reference/) |
-| Outputs réels | [`outputs_reels/`](outputs_reels/) |
-| Log exécution | [`outputs_reels/run_log.json`](outputs_reels/run_log.json) |
-| Rapport diff | [`outputs_reels/diff_report.md`](outputs_reels/diff_report.md) |
-| Pré-rapport d'audit (correction bugs) | (historique conversation) |
-| Rapport de build EXE | [`../build/build_report.md`](../build/build_report.md) |
+| Matrice de tests (118, feuille Synthèse) | [`matrice_tests.xlsx`](matrice_tests.xlsx) |
+| Validation IHM interactive | [`validation_ihm.html`](validation_ihm.html) |
+| État des sources qualifiées | [`.test_state.json`](.test_state.json) |
+| Tests pytest qualification | [`../tests/test_qualification.py`](../tests/test_qualification.py) |
+| Inputs | [`inputs/`](inputs/) |
+| Références PDF | [`outputs_reference/`](outputs_reference/) |
+| Sorties réelles | [`outputs_reels/`](outputs_reels/) |
+| Log exécution E2E | [`outputs_reels/run_log.json`](outputs_reels/run_log.json) |
+| Rapport de comparaison | [`outputs_reels/diff_report.md`](outputs_reels/diff_report.md) |
 
 ---
 
-## 8. Procédure de rejeu
+## 10. Procédure de rejeu
 
-### Génération initiale des références (à faire une fois sur la version validée)
-```bat
-cd D:\#Bureau\AutoBook
-python test\scripts\run_tests.py --as-reference --clean
-```
-
-### Campagne de tests (à chaque release)
 ```bat
 cd D:\#Bureau\AutoBook
 
-REM 1. Exécution automatisée des inputs
-python test\scripts\run_tests.py --clean
+REM 1. Tests unitaires + qualification (pytest)
+python -m pytest tests/ -q
 
-REM 2. Comparaison avec les références
+REM 2. Génération E2E sur le corpus
+python test\scripts\run_tests.py
+
+REM 3. Comparaison aux références
 python test\scripts\compare_outputs.py
 
-REM 3. Validation manuelle de l'IHM
+REM 4. Validation manuelle de l'IHM
 start test\validation_ihm.html
 
-REM 4. Remplir matrice_tests.xlsx et le présent rapport
+REM 5. (si code modifié) rafraîchir l'état des sources
+python test\scripts\_gen_test_state.py
 ```
 
-### Régénération des inputs (si besoin)
-```bat
-python test\scripts\_generate_inputs.py
-```
-
-### Régénération de la matrice vierge (perte de saisies !)
-```bat
-python test\scripts\_generate_matrix.py
-```
-
----
-
-## 9. Signatures
-
-| Rôle | Nom | Signature | Date |
-|---|---|---|---|
-| Testeur | `[à compléter]` | | |
-| Responsable QA | `[à compléter]` | | |
-| Chef de projet | `[à compléter]` | | |
+Régénérer les références (sur version validée) :
+`python test\scripts\run_tests.py --as-reference`
+Mettre à jour la matrice (statuts auto + synthèse) :
+`python test\scripts\_update_matrix_campaign.py`

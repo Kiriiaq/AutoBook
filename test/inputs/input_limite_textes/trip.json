@@ -1,0 +1,53 @@
+{
+ "name": "Haute route limite",
+ "start_date": 1750000000,
+ "end_date": 1750172800,
+ "cover_photo_path": "",
+ "all_steps": [
+  {
+   "id": 9001,
+   "name": "Randonnée du glacier d'Aletsch par la crête sud avec bivouac au refuge Konkordia puis traversée vers la cabane Hollandia par le col du Lötschenlücke sous un vent fort en altitude — Randonnée du glacier d'Aletsch par la crête sud avec bivouac au refuge Konkordia puis traversée vers la cabane Hollandia par le col du Lötschenlücke sous un vent fort en altitude — Randonnée du glacier d'Aletsch par la crête sud avec bivouac au refuge Konkordia puis traversée vers la cabane Hollandia par le col du Löt",
+   "display_name": "Randonnée du glacier d'Aletsch par la crête sud avec bivouac au refuge Konkordia puis traversée vers la cabane Hollandia par le col du Lötschenlücke sous un vent fort en altitude — Randonnée du glacier d'Aletsch par la crête sud avec bivouac au refuge Konkordia puis traversée vers la cabane Hollandia par le col du Lötschenlücke sous un vent fort en altitude — Randonnée du glacier d'Aletsch par la crête sud avec bivouac au refuge Konkordia puis traversée vers la cabane Hollandia par le col du Löt",
+   "description": "Départ 5h30 du refuge. Le sentier longe la moraine, passage d'échelles scellées, vue sur les séracs. Le sentier longe la moraine, passage d'échelles scellées, vue sur les séracs. Le sentier longe la moraine, passage d'échelles scellées, vue sur les séracs. Le sentier longe la moraine, passage d'échelles scellées, vue sur les séracs. Le sentier longe la moraine, passage d'échelles scellées, vue sur les séracs. Le sentier longe la moraine, passage d'échelles scellées, vue sur les séracs. Le sentier longe la moraine, passage d'échelles scellées, vue sur les séracs. Le sentier longe la moraine, passage d'échelles scellées, vue sur les séracs. Le sentier longe la moraine, passage d'échelles scellées, vue sur les séracs. Le sentier longe la moraine, passage d'échelles scellées, vue sur les séracs. Le sentier longe la moraine, passage d'échelles scellées, vue sur les séracs. Le sentier longe la moraine, passage d'échelles scellées, vue sur les séracs. Le sentier longe la moraine, passage d'échelles scellées, vue sur les séracs. Le sentier longe la moraine, passage d'échelles scellées, vue sur les séracs. Le sentier longe la moraine, passage d'échelles scellées, vue sur les séracs. Le sentier longe la moraine, passage d'échelles scellées, vue sur les séracs. Le sentier longe la moraine, passage d'échelles scellées, vue sur les séracs. Le sentier longe la moraine, passage d'échelles scellées, vue sur les séracs. Le sentier longe la moraine, passage d'échelles scellées, vue sur les séracs. Le sentier longe la moraine, passage d'échelles scellées, vue sur les séracs. Le sentier longe la moraine, passage d'échelles scellées, vue sur les séracs. Le sentier longe la moraine, passage d'échelles scellées, vue sur les séracs. Le sentier longe la moraine, passage d'échelles scellées, vue sur les séracs. Le sentier longe la moraine, passage d'échelles scellées, vue sur les séracs. Le sentier longe la moraine, passage d'échelles scellées, vue sur les séracs. Le sentier longe la moraine, passage d'échelles scellées, vue sur les séracs. Le sentier longe la moraine, passage d'échelles scellées, vue sur les séracs. Le sentier longe la moraine, passage d'échelles scellées, vue sur les séracs. Le sentier longe la moraine, passage d'échelles scellées, vue sur les séracs. Le sentier longe la moraine, passage d'échelles scellées, vue sur les séracs. ",
+   "location": {
+    "lat": 46.45,
+    "lon": 8.07,
+    "name": "Glacier d'Aletsch",
+    "detail": "Suisse"
+   },
+   "start_time": 1750000000,
+   "uuid": "lim-9001",
+   "comments": []
+  },
+  {
+   "id": 9002,
+   "name": "Étape sans photos",
+   "display_name": "Étape sans photos",
+   "description": "Journée de repos au refuge, aucune photo prise.",
+   "location": {
+    "lat": 46.46,
+    "lon": 8.08,
+    "name": "Konkordia",
+    "detail": "Suisse"
+   },
+   "start_time": 1750086400,
+   "uuid": "lim-9002",
+   "comments": []
+  },
+  {
+   "id": 9003,
+   "name": "Photo corrompue",
+   "display_name": "Photo corrompue",
+   "description": "Une photo de 0 octet (carte SD défaillante).",
+   "location": {
+    "lat": 46.47,
+    "lon": 8.09,
+    "name": "Lötschenlücke",
+    "detail": "Suisse"
+   },
+   "start_time": 1750172800,
+   "uuid": "lim-9003",
+   "comments": []
+  }
+ ]
+}
