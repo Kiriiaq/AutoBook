@@ -1,0 +1,806 @@
+{
+ "exitstatus": 0,
+ "records": [
+  {
+   "nodeid": "tests/test_modules.py::TestSettings::test_default_init",
+   "outcome": "passed",
+   "duration_s": 0.002,
+   "matrix_ids": []
+  },
+  {
+   "nodeid": "tests/test_modules.py::TestSettings::test_page_size_landscape",
+   "outcome": "passed",
+   "duration_s": 0.0,
+   "matrix_ids": []
+  },
+  {
+   "nodeid": "tests/test_modules.py::TestSettings::test_page_size_portrait",
+   "outcome": "passed",
+   "duration_s": 0.0,
+   "matrix_ids": []
+  },
+  {
+   "nodeid": "tests/test_modules.py::TestSettings::test_margin_limits_clamps_min",
+   "outcome": "passed",
+   "duration_s": 0.0,
+   "matrix_ids": []
+  },
+  {
+   "nodeid": "tests/test_modules.py::TestSettings::test_spacing_limits_clamps_min",
+   "outcome": "passed",
+   "duration_s": 0.0,
+   "matrix_ids": []
+  },
+  {
+   "nodeid": "tests/test_modules.py::TestSettings::test_page_dimensions_mm",
+   "outcome": "passed",
+   "duration_s": 0.0,
+   "matrix_ids": []
+  },
+  {
+   "nodeid": "tests/test_modules.py::TestSettings::test_hex_to_rgb",
+   "outcome": "passed",
+   "duration_s": 0.0,
+   "matrix_ids": []
+  },
+  {
+   "nodeid": "tests/test_modules.py::TestSettings::test_save_and_load_roundtrip",
+   "outcome": "passed",
+   "duration_s": 0.003,
+   "matrix_ids": [
+    "T-073"
+   ]
+  },
+  {
+   "nodeid": "tests/test_modules.py::TestThemes::test_get_theme_names_non_empty",
+   "outcome": "passed",
+   "duration_s": 0.0,
+   "matrix_ids": []
+  },
+  {
+   "nodeid": "tests/test_modules.py::TestThemes::test_get_template_names_non_empty",
+   "outcome": "passed",
+   "duration_s": 0.0,
+   "matrix_ids": []
+  },
+  {
+   "nodeid": "tests/test_modules.py::TestThemes::test_get_theme_returns_color_dict",
+   "outcome": "passed",
+   "duration_s": 0.0,
+   "matrix_ids": []
+  },
+  {
+   "nodeid": "tests/test_modules.py::TestThemes::test_get_theme_unknown_falls_back",
+   "outcome": "passed",
+   "duration_s": 0.0,
+   "matrix_ids": []
+  },
+  {
+   "nodeid": "tests/test_modules.py::TestThemes::test_get_template_voyage_has_required_keys",
+   "outcome": "passed",
+   "duration_s": 0.0,
+   "matrix_ids": []
+  },
+  {
+   "nodeid": "tests/test_modules.py::TestBookProject::test_default_init",
+   "outcome": "passed",
+   "duration_s": 0.001,
+   "matrix_ids": []
+  },
+  {
+   "nodeid": "tests/test_modules.py::TestBookProject::test_to_dict_from_dict_roundtrip",
+   "outcome": "passed",
+   "duration_s": 0.0,
+   "matrix_ids": []
+  },
+  {
+   "nodeid": "tests/test_modules.py::TestBookProject::test_from_dict_ignores_unknown_keys",
+   "outcome": "passed",
+   "duration_s": 0.0,
+   "matrix_ids": []
+  },
+  {
+   "nodeid": "tests/test_modules.py::TestBookProject::test_is_ready_requires_source_and_output",
+   "outcome": "passed",
+   "duration_s": 0.001,
+   "matrix_ids": []
+  },
+  {
+   "nodeid": "tests/test_modules.py::TestBookProject::test_touch_updates_updated_at",
+   "outcome": "passed",
+   "duration_s": 1.051,
+   "matrix_ids": []
+  },
+  {
+   "nodeid": "tests/test_modules.py::TestBookProject::test_display_subtitle_with_paths",
+   "outcome": "passed",
+   "duration_s": 0.0,
+   "matrix_ids": []
+  },
+  {
+   "nodeid": "tests/test_modules.py::TestBookProject::test_display_subtitle_no_path",
+   "outcome": "passed",
+   "duration_s": 0.0,
+   "matrix_ids": []
+  },
+  {
+   "nodeid": "tests/test_modules.py::TestProjectLibrary::test_empty_library",
+   "outcome": "passed",
+   "duration_s": 0.0,
+   "matrix_ids": []
+  },
+  {
+   "nodeid": "tests/test_modules.py::TestProjectLibrary::test_add_sets_current_when_empty",
+   "outcome": "passed",
+   "duration_s": 0.0,
+   "matrix_ids": []
+  },
+  {
+   "nodeid": "tests/test_modules.py::TestProjectLibrary::test_add_doesnt_change_current_when_present",
+   "outcome": "passed",
+   "duration_s": 0.0,
+   "matrix_ids": []
+  },
+  {
+   "nodeid": "tests/test_modules.py::TestProjectLibrary::test_remove_updates_current",
+   "outcome": "passed",
+   "duration_s": 0.0,
+   "matrix_ids": []
+  },
+  {
+   "nodeid": "tests/test_modules.py::TestProjectLibrary::test_remove_clears_current_when_last",
+   "outcome": "passed",
+   "duration_s": 0.0,
+   "matrix_ids": []
+  },
+  {
+   "nodeid": "tests/test_modules.py::TestProjectLibrary::test_duplicate_creates_copy_with_new_id",
+   "outcome": "passed",
+   "duration_s": 0.0,
+   "matrix_ids": []
+  },
+  {
+   "nodeid": "tests/test_modules.py::TestProjectLibrary::test_get_returns_none_for_unknown",
+   "outcome": "passed",
+   "duration_s": 0.0,
+   "matrix_ids": []
+  },
+  {
+   "nodeid": "tests/test_modules.py::TestProjectLibrary::test_update_replaces_existing",
+   "outcome": "passed",
+   "duration_s": 0.0,
+   "matrix_ids": []
+  },
+  {
+   "nodeid": "tests/test_modules.py::TestProjectLibrary::test_update_appends_if_missing",
+   "outcome": "passed",
+   "duration_s": 0.0,
+   "matrix_ids": []
+  },
+  {
+   "nodeid": "tests/test_modules.py::TestProjectLibrary::test_save_load_roundtrip",
+   "outcome": "passed",
+   "duration_s": 0.018,
+   "matrix_ids": [
+    "T-074"
+   ]
+  },
+  {
+   "nodeid": "tests/test_modules.py::TestProjectLibrary::test_load_missing_file_returns_empty",
+   "outcome": "passed",
+   "duration_s": 0.0,
+   "matrix_ids": []
+  },
+  {
+   "nodeid": "tests/test_modules.py::TestProjectLibrary::test_load_corrupted_file_returns_empty",
+   "outcome": "passed",
+   "duration_s": 0.002,
+   "matrix_ids": []
+  },
+  {
+   "nodeid": "tests/test_modules.py::TestProjectLibrary::test_ready_projects_filters_correctly",
+   "outcome": "passed",
+   "duration_s": 0.001,
+   "matrix_ids": []
+  },
+  {
+   "nodeid": "tests/test_modules.py::TestModels::test_location_init",
+   "outcome": "passed",
+   "duration_s": 0.0,
+   "matrix_ids": []
+  },
+  {
+   "nodeid": "tests/test_modules.py::TestModels::test_steplocation_init",
+   "outcome": "passed",
+   "duration_s": 0.0,
+   "matrix_ids": []
+  },
+  {
+   "nodeid": "tests/test_modules.py::TestModels::test_follower_name_property",
+   "outcome": "passed",
+   "duration_s": 0.0,
+   "matrix_ids": []
+  },
+  {
+   "nodeid": "tests/test_modules.py::TestModels::test_step_init_no_media_load",
+   "outcome": "passed",
+   "duration_s": 0.0,
+   "matrix_ids": []
+  },
+  {
+   "nodeid": "tests/test_modules.py::TestModels::test_trip_init",
+   "outcome": "passed",
+   "duration_s": 0.0,
+   "matrix_ids": []
+  },
+  {
+   "nodeid": "tests/test_modules.py::TestDesignSystem::test_uimode_values",
+   "outcome": "passed",
+   "duration_s": 0.081,
+   "matrix_ids": []
+  },
+  {
+   "nodeid": "tests/test_modules.py::TestDesignSystem::test_groups_have_required_keys",
+   "outcome": "passed",
+   "duration_s": 0.0,
+   "matrix_ids": []
+  },
+  {
+   "nodeid": "tests/test_modules.py::TestDesignSystem::test_colors_dict_has_essentials",
+   "outcome": "passed",
+   "duration_s": 0.0,
+   "matrix_ids": []
+  },
+  {
+   "nodeid": "tests/test_modules.py::TestDesignSystem::test_fonts_dict_has_label",
+   "outcome": "passed",
+   "duration_s": 0.0,
+   "matrix_ids": []
+  },
+  {
+   "nodeid": "tests/test_modules.py::TestDesignSystem::test_spacing_multiples_of_four",
+   "outcome": "passed",
+   "duration_s": 0.0,
+   "matrix_ids": []
+  },
+  {
+   "nodeid": "tests/test_modules.py::TestDesignSystem::test_beginner_groups_is_subset_of_advanced",
+   "outcome": "passed",
+   "duration_s": 0.0,
+   "matrix_ids": []
+  },
+  {
+   "nodeid": "tests/test_modules.py::TestDesignSystem::test_get_group_color_fallback",
+   "outcome": "passed",
+   "duration_s": 0.0,
+   "matrix_ids": []
+  },
+  {
+   "nodeid": "tests/test_modules.py::TestStepper::test_init_with_steps",
+   "outcome": "passed",
+   "duration_s": 0.029,
+   "matrix_ids": []
+  },
+  {
+   "nodeid": "tests/test_modules.py::TestStepper::test_set_current_clamps_negative",
+   "outcome": "passed",
+   "duration_s": 0.13,
+   "matrix_ids": []
+  },
+  {
+   "nodeid": "tests/test_modules.py::TestStepper::test_set_current_clamps_too_high",
+   "outcome": "passed",
+   "duration_s": 0.023,
+   "matrix_ids": []
+  },
+  {
+   "nodeid": "tests/test_modules.py::TestStepper::test_click_callback_stored",
+   "outcome": "passed",
+   "duration_s": 0.014,
+   "matrix_ids": []
+  },
+  {
+   "nodeid": "tests/test_modules.py::TestCollapsibleSidebar::test_init_expanded_by_default",
+   "outcome": "passed",
+   "duration_s": 0.013,
+   "matrix_ids": []
+  },
+  {
+   "nodeid": "tests/test_modules.py::TestCollapsibleSidebar::test_toggle_alternates",
+   "outcome": "passed",
+   "duration_s": 0.006,
+   "matrix_ids": []
+  },
+  {
+   "nodeid": "tests/test_modules.py::TestCollapsibleSidebar::test_collapse_is_idempotent",
+   "outcome": "passed",
+   "duration_s": 0.006,
+   "matrix_ids": []
+  },
+  {
+   "nodeid": "tests/test_modules.py::TestCollapsibleSidebar::test_expand_is_idempotent",
+   "outcome": "passed",
+   "duration_s": 0.006,
+   "matrix_ids": []
+  },
+  {
+   "nodeid": "tests/test_modules.py::TestCollapsibleSidebar::test_set_content_after_init",
+   "outcome": "passed",
+   "duration_s": 0.008,
+   "matrix_ids": []
+  },
+  {
+   "nodeid": "tests/test_modules.py::TestProjectLibraryPanelCompactLayout::test_compact_layout_builds",
+   "outcome": "passed",
+   "duration_s": 0.027,
+   "matrix_ids": []
+  },
+  {
+   "nodeid": "tests/test_modules.py::TestProjectLibraryPanelCompactLayout::test_wide_layout_builds",
+   "outcome": "passed",
+   "duration_s": 0.037,
+   "matrix_ids": []
+  },
+  {
+   "nodeid": "tests/test_modules.py::TestMainWindowSmoke::test_main_window_instantiates",
+   "outcome": "passed",
+   "duration_s": 4.274,
+   "matrix_ids": []
+  },
+  {
+   "nodeid": "tests/test_modules.py::TestFixtures::test_sample_images",
+   "outcome": "passed",
+   "duration_s": 0.0,
+   "matrix_ids": []
+  },
+  {
+   "nodeid": "tests/test_qualification.py::TestGenerationQualification::test_blank_pages_ending",
+   "outcome": "passed",
+   "duration_s": 0.088,
+   "matrix_ids": [
+    "T-061",
+    "T-104"
+   ]
+  },
+  {
+   "nodeid": "tests/test_qualification.py::TestGenerationQualification::test_watermark_skips_cover",
+   "outcome": "passed",
+   "duration_s": 0.076,
+   "matrix_ids": [
+    "T-065"
+   ]
+  },
+  {
+   "nodeid": "tests/test_qualification.py::TestGenerationQualification::test_watermark_on_page1_without_cover",
+   "outcome": "passed",
+   "duration_s": 0.083,
+   "matrix_ids": [
+    "T-105"
+   ]
+  },
+  {
+   "nodeid": "tests/test_qualification.py::TestGenerationQualification::test_page_extras_header_footer_numbers",
+   "outcome": "passed",
+   "duration_s": 0.08,
+   "matrix_ids": [
+    "T-106"
+   ]
+  },
+  {
+   "nodeid": "tests/test_qualification.py::TestGenerationQualification::test_date_format_applied",
+   "outcome": "passed",
+   "duration_s": 0.085,
+   "matrix_ids": [
+    "T-107"
+   ]
+  },
+  {
+   "nodeid": "tests/test_qualification.py::TestGenerationQualification::test_comments_rendered_only_when_enabled",
+   "outcome": "passed",
+   "duration_s": 0.155,
+   "matrix_ids": [
+    "T-108"
+   ]
+  },
+  {
+   "nodeid": "tests/test_qualification.py::TestGenerationQualification::test_auto_titles_template",
+   "outcome": "passed",
+   "duration_s": 0.151,
+   "matrix_ids": [
+    "T-045",
+    "T-070"
+   ]
+  },
+  {
+   "nodeid": "tests/test_qualification.py::TestGenerationQualification::test_long_trip_name_cover_fits",
+   "outcome": "passed",
+   "duration_s": 0.071,
+   "matrix_ids": [
+    "T-085"
+   ]
+  },
+  {
+   "nodeid": "tests/test_qualification.py::TestGenerationQualification::test_cancellation_cooperative",
+   "outcome": "passed",
+   "duration_s": 0.039,
+   "matrix_ids": [
+    "T-093",
+    "T-094"
+   ]
+  },
+  {
+   "nodeid": "tests/test_qualification.py::TestGenerationQualification::test_sort_aliases_name_size",
+   "outcome": "passed",
+   "duration_s": 0.016,
+   "matrix_ids": [
+    "T-109"
+   ]
+  },
+  {
+   "nodeid": "tests/test_qualification.py::TestGenerationQualification::test_exif_date_sort_overrides_mtime",
+   "outcome": "passed",
+   "duration_s": 0.028,
+   "matrix_ids": [
+    "T-110"
+   ]
+  },
+  {
+   "nodeid": "tests/test_qualification.py::TestGenerationQualification::test_step_folder_id_boundary",
+   "outcome": "passed",
+   "duration_s": 0.016,
+   "matrix_ids": [
+    "T-111"
+   ]
+  },
+  {
+   "nodeid": "tests/test_qualification.py::TestGenerationQualification::test_template_values_match_album_templates",
+   "outcome": "passed",
+   "duration_s": 0.0,
+   "matrix_ids": [
+    "T-112"
+   ]
+  },
+  {
+   "nodeid": "tests/test_qualification.py::TestGenerationQualification::test_trip_vide_generates_clean_empty_album",
+   "outcome": "passed",
+   "duration_s": 0.07,
+   "matrix_ids": [
+    "T-048"
+   ]
+  },
+  {
+   "nodeid": "tests/test_qualification.py::TestIHMQualification::test_startup_under_10s",
+   "outcome": "passed",
+   "duration_s": 0.0,
+   "matrix_ids": [
+    "T-086"
+   ]
+  },
+  {
+   "nodeid": "tests/test_qualification.py::TestIHMQualification::test_all_shortcuts_bound",
+   "outcome": "passed",
+   "duration_s": 0.0,
+   "matrix_ids": [
+    "T-016",
+    "T-017",
+    "T-018",
+    "T-019",
+    "T-020",
+    "T-028",
+    "T-029",
+    "T-090",
+    "T-101",
+    "T-115"
+   ]
+  },
+  {
+   "nodeid": "tests/test_qualification.py::TestIHMQualification::test_ctrl_capital_g_removed",
+   "outcome": "passed",
+   "duration_s": 0.0,
+   "matrix_ids": [
+    "T-113"
+   ]
+  },
+  {
+   "nodeid": "tests/test_qualification.py::TestIHMQualification::test_goto_tab_syncs_stepper",
+   "outcome": "passed",
+   "duration_s": 0.007,
+   "matrix_ids": [
+    "T-016"
+   ]
+  },
+  {
+   "nodeid": "tests/test_qualification.py::TestIHMQualification::test_generate_disabled_without_source",
+   "outcome": "passed",
+   "duration_s": 0.005,
+   "matrix_ids": [
+    "T-076"
+   ]
+  },
+  {
+   "nodeid": "tests/test_qualification.py::TestIHMQualification::test_generate_disabled_without_output",
+   "outcome": "passed",
+   "duration_s": 0.006,
+   "matrix_ids": [
+    "T-077"
+   ]
+  },
+  {
+   "nodeid": "tests/test_qualification.py::TestIHMQualification::test_generate_disabled_without_tripjson",
+   "outcome": "passed",
+   "duration_s": 0.011,
+   "matrix_ids": [
+    "T-078"
+   ]
+  },
+  {
+   "nodeid": "tests/test_qualification.py::TestIHMQualification::test_generate_enabled_with_valid_source",
+   "outcome": "passed",
+   "duration_s": 0.006,
+   "matrix_ids": [
+    "T-076"
+   ]
+  },
+  {
+   "nodeid": "tests/test_qualification.py::TestIHMQualification::test_progress_bar_initial_state",
+   "outcome": "passed",
+   "duration_s": 0.0,
+   "matrix_ids": [
+    "T-079",
+    "T-102"
+   ]
+  },
+  {
+   "nodeid": "tests/test_qualification.py::TestIHMQualification::test_busy_swaps_generate_for_cancel",
+   "outcome": "passed",
+   "duration_s": 0.007,
+   "matrix_ids": [
+    "T-092",
+    "T-095"
+   ]
+  },
+  {
+   "nodeid": "tests/test_qualification.py::TestIHMQualification::test_cancel_request_sets_event",
+   "outcome": "passed",
+   "duration_s": 0.066,
+   "matrix_ids": [
+    "T-093",
+    "T-095"
+   ]
+  },
+  {
+   "nodeid": "tests/test_qualification.py::TestIHMQualification::test_state_reset_after_cancel",
+   "outcome": "passed",
+   "duration_s": 0.037,
+   "matrix_ids": [
+    "T-096"
+   ]
+  },
+  {
+   "nodeid": "tests/test_qualification.py::TestIHMQualification::test_escape_and_button_share_logic",
+   "outcome": "passed",
+   "duration_s": 0.0,
+   "matrix_ids": [
+    "T-093",
+    "T-095"
+   ]
+  },
+  {
+   "nodeid": "tests/test_qualification.py::TestIHMQualification::test_not_implemented_options_disabled",
+   "outcome": "passed",
+   "duration_s": 0.0,
+   "matrix_ids": [
+    "T-114"
+   ]
+  },
+  {
+   "nodeid": "tests/test_qualification.py::TestIHMQualification::test_edge_alignment_forced_none",
+   "outcome": "passed",
+   "duration_s": 0.0,
+   "matrix_ids": [
+    "T-116"
+   ]
+  },
+  {
+   "nodeid": "tests/test_qualification.py::TestIHMQualification::test_auto_titles_reset_is_optin",
+   "outcome": "passed",
+   "duration_s": 0.013,
+   "matrix_ids": [
+    "T-117"
+   ]
+  },
+  {
+   "nodeid": "tests/test_qualification.py::TestIHMQualification::test_preview_pane_tabs_and_nav_present",
+   "outcome": "passed",
+   "duration_s": 0.031,
+   "matrix_ids": [
+    "T-014",
+    "T-015",
+    "T-118"
+   ]
+  },
+  {
+   "nodeid": "tests/test_qualification.py::TestIHMExhaustive::test_no_orphan_buttons",
+   "outcome": "passed",
+   "duration_s": 0.008,
+   "matrix_ids": [
+    "T-119"
+   ]
+  },
+  {
+   "nodeid": "tests/test_qualification.py::TestIHMExhaustive::test_all_choice_widgets_have_options",
+   "outcome": "passed",
+   "duration_s": 0.008,
+   "matrix_ids": [
+    "T-121"
+   ]
+  },
+  {
+   "nodeid": "tests/test_qualification.py::TestIHMExhaustive::test_inventory_json_consistent",
+   "outcome": "passed",
+   "duration_s": 0.007,
+   "matrix_ids": [
+    "T-120"
+   ]
+  },
+  {
+   "nodeid": "tests/test_qualification.py::TestIHMExhaustive::test_entries_get_set_roundtrip",
+   "outcome": "passed",
+   "duration_s": 0.001,
+   "matrix_ids": [
+    "T-122"
+   ]
+  },
+  {
+   "nodeid": "tests/test_qualification.py::TestIHMExhaustive::test_checkbox_vars_toggle",
+   "outcome": "passed",
+   "duration_s": 0.013,
+   "matrix_ids": []
+  },
+  {
+   "nodeid": "tests/test_qualification.py::TestIHMExhaustive::test_all_tabs_activate",
+   "outcome": "passed",
+   "duration_s": 0.012,
+   "matrix_ids": [
+    "T-128"
+   ]
+  },
+  {
+   "nodeid": "tests/test_qualification.py::TestIHMExhaustive::test_sidebar_toggle_roundtrip",
+   "outcome": "passed",
+   "duration_s": 0.001,
+   "matrix_ids": [
+    "T-129"
+   ]
+  },
+  {
+   "nodeid": "tests/test_qualification.py::TestDialogAutomation::test_browse_input_updates_var",
+   "outcome": "passed",
+   "duration_s": 0.008,
+   "matrix_ids": [
+    "T-003"
+   ]
+  },
+  {
+   "nodeid": "tests/test_qualification.py::TestDialogAutomation::test_browse_output_updates_var",
+   "outcome": "passed",
+   "duration_s": 0.002,
+   "matrix_ids": [
+    "T-004"
+   ]
+  },
+  {
+   "nodeid": "tests/test_qualification.py::TestDialogAutomation::test_browse_cover_updates_var",
+   "outcome": "passed",
+   "duration_s": 0.0,
+   "matrix_ids": [
+    "T-005"
+   ]
+  },
+  {
+   "nodeid": "tests/test_qualification.py::TestDialogAutomation::test_browse_cancel_keeps_var",
+   "outcome": "passed",
+   "duration_s": 0.0,
+   "matrix_ids": []
+  },
+  {
+   "nodeid": "tests/test_qualification.py::TestDialogAutomation::test_save_config_writes_file",
+   "outcome": "passed",
+   "duration_s": 0.003,
+   "matrix_ids": [
+    "T-029",
+    "T-073"
+   ]
+  },
+  {
+   "nodeid": "tests/test_qualification.py::TestDialogAutomation::test_clear_cache_reports",
+   "outcome": "passed",
+   "duration_s": 0.002,
+   "matrix_ids": [
+    "T-082"
+   ]
+  },
+  {
+   "nodeid": "tests/test_qualification.py::TestDialogAutomation::test_generate_all_empty_library_info",
+   "outcome": "passed",
+   "duration_s": 0.0,
+   "matrix_ids": [
+    "T-080"
+   ]
+  },
+  {
+   "nodeid": "tests/test_qualification.py::TestDialogAutomation::test_export_print_specs_html",
+   "outcome": "passed",
+   "duration_s": 0.032,
+   "matrix_ids": [
+    "T-123"
+   ]
+  },
+  {
+   "nodeid": "tests/test_qualification.py::TestDialogAutomation::test_auto_titles_tester_button",
+   "outcome": "passed",
+   "duration_s": 0.032,
+   "matrix_ids": [
+    "T-124"
+   ]
+  },
+  {
+   "nodeid": "tests/test_qualification.py::TestDialogAutomation::test_apply_template_updates_vars",
+   "outcome": "passed",
+   "duration_s": 0.169,
+   "matrix_ids": [
+    "T-063"
+   ]
+  },
+  {
+   "nodeid": "tests/test_qualification.py::TestDialogAutomation::test_project_delete_needs_confirmation",
+   "outcome": "passed",
+   "duration_s": 0.04,
+   "matrix_ids": [
+    "T-027",
+    "T-103"
+   ]
+  },
+  {
+   "nodeid": "tests/test_qualification.py::TestDialogAutomation::test_clear_library_needs_confirmation",
+   "outcome": "passed",
+   "duration_s": 0.078,
+   "matrix_ids": [
+    "T-024"
+   ]
+  },
+  {
+   "nodeid": "tests/test_qualification.py::TestToplevelComponents::test_wizard_full_flow",
+   "outcome": "passed",
+   "duration_s": 0.457,
+   "matrix_ids": [
+    "T-100",
+    "T-126"
+   ]
+  },
+  {
+   "nodeid": "tests/test_qualification.py::TestToplevelComponents::test_command_palette_filters_actions",
+   "outcome": "passed",
+   "duration_s": 0.049,
+   "matrix_ids": [
+    "T-125"
+   ]
+  },
+  {
+   "nodeid": "tests/test_qualification.py::TestToplevelComponents::test_toast_lifecycle",
+   "outcome": "passed",
+   "duration_s": 0.008,
+   "matrix_ids": [
+    "T-127"
+   ]
+  },
+  {
+   "nodeid": "tests/test_qualification.py::TestPerformanceBestOf::test_startup_best_of_3_under_10s",
+   "outcome": "passed",
+   "duration_s": 12.027,
+   "matrix_ids": [
+    "T-086"
+   ]
+  }
+ ]
+}

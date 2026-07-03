@@ -9,6 +9,7 @@
 
 IDs jamais renumerotes ; descriptions existantes preservees. Idempotent.
 """
+import json
 from datetime import date
 from pathlib import Path
 
@@ -29,6 +30,24 @@ ST_FILL = {
     "Retiré": PatternFill("solid", fgColor="E2E8F0"),
     "N/A": PatternFill("solid", fgColor="F1F5F9"),
 }
+
+# ---------------------------------------------------------------------------
+# v4 : les statuts Auto viennent de l'EXECUTION REELLE (auto_results.json,
+# produit par `python test/scripts/run_tests.py --all`), jamais de la main.
+# Les OVERRIDES ci-dessous ne fournissent plus que les metadonnees
+# (commentaires, retraits, N/A places).
+# ---------------------------------------------------------------------------
+AUTO_RESULTS_PATH = MATRIX.parent / "outputs_reels" / "auto_results.json"
+AUTO: dict = {}
+if AUTO_RESULTS_PATH.exists():
+    AUTO = json.loads(AUTO_RESULTS_PATH.read_text(encoding="utf-8"))["results"]
+else:
+    print("[WARN] auto_results.json absent — lancer run_tests.py --all d'abord")
+
+# IDs dont le verdict d'execution ne suffit pas : les fichiers du corpus
+# RAW/HEIC sont des placeholders, la generation 'OK' ne prouve pas le
+# decodage reel -> statut force N/A.
+FORCE_NA = {"T-058", "T-059"}
 
 wb = load_workbook(MATRIX)
 ws = wb["Matrice"]
@@ -121,6 +140,9 @@ OVERRIDES = {
 }
 
 # --- 3. Application sur les lignes existantes --------------------------------
+# Priorite : Retiré (fonction supprimee) > FORCE_NA (placeholders) >
+# auto_results.json (verdict d'execution reelle) > metadonnees OVERRIDES >
+# Manuel par defaut.
 existing_ids = []
 for row in range(2, ws.max_row + 1):
     tid = ws.cell(row=row, column=1).value
@@ -128,20 +150,54 @@ for row in range(2, ws.max_row + 1):
         continue
     existing_ids.append(tid)
     o = OVERRIDES.get(tid)
-    if o is None:
-        if not ws.cell(row=row, column=COL_MODE).value:
-            ws.cell(row=row, column=COL_MODE, value="Manuel")
-        continue
-    ws.cell(row=row, column=COL_MODE, value=o["mode"])
-    if o["statut"]:
-        cell = ws.cell(row=row, column=COL_STATUT, value=o["statut"])
-        if o["statut"] in ST_FILL:
-            cell.fill = ST_FILL[o["statut"]]
+
+    if o is not None and o["statut"] == "Retiré":
+        ws.cell(row=row, column=COL_MODE, value=o["mode"])
+        cell = ws.cell(row=row, column=COL_STATUT, value="Retiré")
+        cell.fill = ST_FILL["Retiré"]
         ws.cell(row=row, column=COL_OBTENU, value=o["obtenu"])
         ws.cell(row=row, column=COL_TESTEUR, value=TESTER_AUTO)
         ws.cell(row=row, column=COL_DATE, value=TODAY)
-    if o["comment"]:
         ws.cell(row=row, column=COL_COMMENT, value=o["comment"])
+        continue
+
+    if tid in FORCE_NA:
+        ws.cell(row=row, column=COL_MODE, value="Auto")
+        cell = ws.cell(row=row, column=COL_STATUT, value="N/A")
+        cell.fill = ST_FILL["N/A"]
+        ws.cell(row=row, column=COL_OBTENU,
+                value="Generation OK mais corpus = placeholders : "
+                      "decodage reel non prouve.")
+        ws.cell(row=row, column=COL_TESTEUR, value=TESTER_AUTO)
+        ws.cell(row=row, column=COL_DATE, value=TODAY)
+        if o is not None and o["comment"]:
+            ws.cell(row=row, column=COL_COMMENT, value=o["comment"])
+        continue
+
+    if tid in AUTO:
+        entry = AUTO[tid]
+        statut = entry["status"]  # OK / NOK issus de l'execution reelle
+        ev = entry["evidence"]
+        obtenu = f"Vérifié par exécution ({len(ev)} preuve(s)) : {ev[0]}"
+        ws.cell(row=row, column=COL_MODE, value="Auto")
+        cell = ws.cell(row=row, column=COL_STATUT, value=statut)
+        if statut in ST_FILL:
+            cell.fill = ST_FILL[statut]
+        ws.cell(row=row, column=COL_OBTENU, value=obtenu[:250])
+        ws.cell(row=row, column=COL_TESTEUR, value=TESTER_AUTO)
+        ws.cell(row=row, column=COL_DATE, value=TODAY)
+        if o is not None and o["comment"]:
+            ws.cell(row=row, column=COL_COMMENT, value=o["comment"])
+        continue
+
+    if o is not None:
+        ws.cell(row=row, column=COL_MODE, value=o["mode"])
+        if o["comment"]:
+            ws.cell(row=row, column=COL_COMMENT, value=o["comment"])
+        continue
+
+    if not ws.cell(row=row, column=COL_MODE).value:
+        ws.cell(row=row, column=COL_MODE, value="Manuel")
 
 # --- 4. Nouveaux tests T-104..T-118 -----------------------------------------
 NEW = [
@@ -220,6 +276,64 @@ NEW = [
      "Auto", "AutoBook lance.", "preview_pane",
      "3 onglets, canvas existe, selection OK.", "Conforme", "OK", "Mineur",
      "test_preview_pane_tabs_and_nav_present."),
+    # ----- Campagne v4 (introspection exhaustive + mocks dialogues) -----
+    ("T-119", "IHM", "—", "Invariant zero bouton orphelin",
+     "Chaque CTkButton de toute la fenetre a une commande cablee.",
+     "Auto", "AutoBook lance.", "introspection arbre widgets",
+     "0 bouton sans handler sur ~85 boutons.", "Conforme", "OK", "Bloquant",
+     "test_no_orphan_buttons (couvre toute la surface en 1 test)."),
+    ("T-120", "IHM", "—", "Inventaire IHM exhaustif",
+     "ihm_inventory.json (introspection) coherent avec l'arbre reel.",
+     "Auto", "_gen_ihm_inventory.py execute.", "ihm_inventory.json",
+     ">=150 elements, decompte boutons identique au live.", "Conforme", "OK", "Majeur",
+     "test_inventory_json_consistent + 178 elements inventories."),
+    ("T-121", "IHM", "—", "Options des listes / bornes sliders",
+     "Chaque OptionMenu/SegmentedButton a des options ; sliders bornes valides.",
+     "Auto", "AutoBook lance.", "introspection",
+     "Aucune liste vide, aucune borne inversee.", "Conforme", "OK", "Majeur",
+     "test_all_choice_widgets_have_options."),
+    ("T-122", "IHM", "—", "Get/set des champs et cases",
+     "Champs texte et BooleanVars : set/get fidele, bascule et retour.",
+     "Auto", "AutoBook lance.", "variables Tk",
+     "Round-trip fidele sur en-tete/pied/filigrane/template + 7 cases.",
+     "Conforme", "OK", "Majeur",
+     "test_entries_get_set_roundtrip + test_checkbox_vars_toggle."),
+    ("T-123", "Sorties", "REQ-025", "Fiche imprimeur HTML",
+     "Exporter fiche imprimeur ecrit un HTML reel avec les specs.",
+     "Auto", "Dialog + navigateur mockes.", "asksaveasfilename mock",
+     "HTML ecrit, contient 'Specs imprimeur' + format papier.",
+     "Conforme", "OK", "Majeur",
+     "test_export_print_specs_html (dialogue natif mocke)."),
+    ("T-124", "Paramètres", "REQ-029", "Bouton Tester titres auto",
+     "« Tester sur le dossier » analyse le dossier reel et remplit l'apercu.",
+     "Auto", "Source nominale.", "input_nominal",
+     "Apercu des titres non vide.", "Conforme", "OK", "Mineur",
+     "test_auto_titles_tester_button."),
+    ("T-125", "IHM", "REQ-008", "Palette de commandes filtre",
+     "La palette Ctrl+K filtre les actions selon la saisie.",
+     "Auto", "AutoBook lance.", "CommandPalette",
+     "Saisie 'gener' -> actions filtrees exactes.", "Conforme", "OK", "Mineur",
+     "test_command_palette_filters_actions."),
+    ("T-126", "IHM", "REQ-020", "Wizard 5 etapes",
+     "Les 5 etapes s'enchainent, le callback final recoit les choix.",
+     "Auto", "Wizard instancie.", "WizardWindow",
+     "on_finish appele avec source/format/output.", "Conforme", "OK", "Majeur",
+     "test_wizard_full_flow."),
+    ("T-127", "IHM", "—", "Cycle de vie des toasts",
+     "Un toast s'affiche puis se detruit proprement.",
+     "Auto", "AutoBook lance.", "ToastManager",
+     "Widget cree puis detruit apres dismiss().", "Conforme", "OK", "Mineur",
+     "test_toast_lifecycle."),
+    ("T-128", "IHM", "—", "Activation des 5 onglets",
+     "Chaque onglet s'active et synchronise le stepper.",
+     "Auto", "AutoBook lance.", "tabs + stepper",
+     "5/5 onglets actifs, stepper synchro.", "Conforme", "OK", "Majeur",
+     "test_all_tabs_activate."),
+    ("T-129", "IHM", "REQ-008", "Repli/depli sidebar",
+     "Ctrl+B replie puis deplie la sidebar sans erreur.",
+     "Auto", "AutoBook lance.", "sidebar",
+     "Etats expanded -> collapsed -> expanded.", "Conforme", "OK", "Mineur",
+     "test_sidebar_toggle_roundtrip."),
 ]
 
 start = ws.max_row + 1
@@ -229,16 +343,24 @@ for t in NEW:
         continue
     r = start + added
     added += 1
-    vals = [t[0], t[1], t[2], t[3], t[4], t[5], t[6], t[7], t[8], t[9],
-            t[10], t[11],
+    # v4 : le statut/obtenu d'un nouveau test vient de l'execution reelle
+    # (auto_results.json) quand elle existe, sinon des valeurs proposees.
+    obtenu, statut = t[9], t[10]
+    if t[0] in AUTO:
+        entry = AUTO[t[0]]
+        statut = entry["status"]
+        obtenu = (f"Vérifié par exécution ({len(entry['evidence'])} "
+                  f"preuve(s)) : {entry['evidence'][0]}")[:250]
+    vals = [t[0], t[1], t[2], t[3], t[4], t[5], t[6], t[7], t[8], obtenu,
+            statut, t[11],
             TESTER_AUTO if t[5] == "Auto" else "",
-            TODAY if t[10] else "", t[12]]
+            TODAY if statut else "", t[12]]
     for col, v in enumerate(vals, start=1):
         cell = ws.cell(row=r, column=col, value=v)
         cell.border = BORDER
         cell.alignment = Alignment(vertical="top", wrap_text=True)
-    if t[10] in ST_FILL:
-        ws.cell(row=r, column=COL_STATUT).fill = ST_FILL[t[10]]
+    if statut in ST_FILL:
+        ws.cell(row=r, column=COL_STATUT).fill = ST_FILL[statut]
 
 # --- 5. Reconstruire la feuille Synthese ------------------------------------
 if "Synthèse" in wb.sheetnames:

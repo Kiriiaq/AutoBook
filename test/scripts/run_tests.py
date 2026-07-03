@@ -1,14 +1,18 @@
 #!/usr/bin/env python3
-"""run_tests.py — Lance AutoBook headless sur chaque input et depose
-les PDF dans test/outputs_reels/.
+"""run_tests.py — Orchestrateur de la qualification automatique.
 
 Usage :
-    python test/scripts/run_tests.py                 # tous les inputs
-    python test/scripts/run_tests.py input_nominal   # un seul
+    python test/scripts/run_tests.py                 # E2E : tous les inputs
+    python test/scripts/run_tests.py input_nominal   # E2E : un seul
     python test/scripts/run_tests.py --as-reference  # ecrit aussi dans outputs_reference/
-    python test/scripts/run_tests.py --quick         # uniquement inputs rapides
+    python test/scripts/run_tests.py --quick         # saute les inputs lents
+    python test/scripts/run_tests.py --all           # v4 : pytest + E2E ->
+                                                     #   auto_results.json (statut par ID T-xxx)
 
-Sortie : test/outputs_reels/<input_name>.pdf + test/outputs_reels/run_log.json
+Sorties :
+    test/outputs_reels/<input_name>.pdf
+    test/outputs_reels/run_log.json
+    test/outputs_reels/auto_results.json   (mode --all)
 """
 
 from __future__ import annotations
@@ -66,6 +70,27 @@ EXPECTED_FAIL = {
 
 # Cas long a passer en mode --quick
 SLOW = {"input_volumineux"}
+
+# Tracabilite v4 : chaque input E2E couvre ces IDs de la matrice.
+# Un input OK marque ses IDs "OK" ; un FAIL inattendu les marque "NOK".
+E2E_MATRIX_IDS = {
+    "input_nominal": ["T-046", "T-062", "T-089"],
+    "input_vide": ["T-047"],
+    "input_trip_vide": ["T-048"],
+    "input_trip_malforme": ["T-049"],
+    "input_trip_zero_steps": ["T-050"],
+    "input_photos_manquantes": ["T-051"],
+    "input_volumineux": ["T-053"],
+    "input_caracteres_speciaux": ["T-054"],
+    "input_japonais": ["T-055", "T-071"],
+    "input_thai": ["T-056", "T-072"],
+    "input_arabe": ["T-057"],
+    "input_photos_raw": ["T-058"],
+    "input_photos_heic": ["T-059"],
+    "Mon voyage 2026 — île": ["T-060"],
+    "input_trip_corrupt": ["T-097"],
+    "input_limite_textes": ["T-084", "T-085", "T-098"],
+}
 
 
 def run_one(input_name: str, output_dir: Path,
@@ -142,6 +167,80 @@ def _safe_name(name: str) -> str:
     return "".join(c if c.isalnum() or c in "-_." else "_" for c in name)
 
 
+def run_pytest_traced() -> dict | None:
+    """Lance pytest en sous-processus avec le hook de tracabilite (v4).
+
+    Retourne le contenu de pytest_results.json (verdicts + IDs T-xxx par
+    test), ou None si pytest n'a pas pu produire le fichier.
+    """
+    import os
+    import subprocess
+
+    results_file = OUTPUTS_REELS / "pytest_results.json"
+    OUTPUTS_REELS.mkdir(parents=True, exist_ok=True)
+    if results_file.exists():
+        results_file.unlink()
+    env = dict(os.environ)
+    env["AUTOBOOK_QA_RESULTS"] = str(results_file)
+    print("Pytest (trace vers la matrice)...")
+    proc = subprocess.run(
+        [sys.executable, "-m", "pytest", "tests/", "-q", "--tb=line"],
+        cwd=str(PROJECT_ROOT), env=env, capture_output=True, text=True,
+        timeout=900,
+    )
+    tail = proc.stdout.strip().splitlines()[-1] if proc.stdout.strip() else "?"
+    print(f"  pytest : {tail}")
+    if not results_file.exists():
+        print("  [WARN] pytest_results.json absent — trace indisponible")
+        return None
+    return json.loads(results_file.read_text(encoding="utf-8"))
+
+
+def write_auto_results(e2e_results: list, pytest_data: dict | None) -> None:
+    """Fusionne pytest + E2E en auto_results.json : statut reel par T-xxx.
+
+    Regle : un ID est OK si TOUTES ses preuves passent ; NOK des qu'une
+    echoue. Les preuves (nodeid pytest / input E2E) sont conservees pour
+    l'audit.
+    """
+    merged: dict[str, dict] = {}
+
+    def feed(tid: str, ok: bool, evidence: str):
+        entry = merged.setdefault(tid, {"status": "OK", "evidence": []})
+        entry["evidence"].append(evidence)
+        if not ok:
+            entry["status"] = "NOK"
+
+    if pytest_data:
+        for rec in pytest_data.get("records", []):
+            for tid in rec.get("matrix_ids", []):
+                feed(tid, rec["outcome"] == "passed",
+                     f"pytest {rec['nodeid']} [{rec['outcome']}]")
+
+    for res in e2e_results:
+        tids = E2E_MATRIX_IDS.get(res["input"], [])
+        ok = res["status"] in ("OK", "FAIL_EXPECTED")
+        if res["status"] == "SKIPPED":
+            continue
+        for tid in tids:
+            feed(tid, ok, f"e2e {res['input']} [{res['status']}]")
+
+    out = OUTPUTS_REELS / "auto_results.json"
+    payload = {
+        "generated_at": time.strftime("%Y-%m-%dT%H:%M:%S"),
+        "counts": {
+            "ids_total": len(merged),
+            "ok": sum(1 for v in merged.values() if v["status"] == "OK"),
+            "nok": sum(1 for v in merged.values() if v["status"] == "NOK"),
+        },
+        "results": dict(sorted(merged.items())),
+    }
+    out.write_text(json.dumps(payload, indent=1, ensure_ascii=False),
+                   encoding="utf-8")
+    print(f"auto_results.json : {payload['counts']['ids_total']} IDs "
+          f"({payload['counts']['ok']} OK, {payload['counts']['nok']} NOK)")
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("input", nargs="?", help="Nom d'un input specifique (sinon tous).")
@@ -151,7 +250,11 @@ def main() -> int:
                         help="Saute les inputs lents (input_volumineux).")
     parser.add_argument("--clean", action="store_true",
                         help="Nettoie outputs_reels/ avant d'executer.")
+    parser.add_argument("--all", action="store_true",
+                        help="v4 : pytest + E2E -> auto_results.json.")
     args = parser.parse_args()
+
+    pytest_data = run_pytest_traced() if args.all else None
 
     if args.clean and OUTPUTS_REELS.exists():
         shutil.rmtree(OUTPUTS_REELS)
@@ -214,6 +317,13 @@ def main() -> int:
         "results": results,
     }, indent=2, ensure_ascii=False), encoding="utf-8")
     print(f"\nLog : {log_file.relative_to(TEST_DIR)}")
+
+    # v4 : fusion pytest + E2E -> statut reel par ID de matrice
+    if args.all:
+        write_auto_results(results, pytest_data)
+        if pytest_data is not None and pytest_data.get("exitstatus", 1) != 0:
+            print("[WARN] pytest a rapporte des echecs — voir auto_results.json")
+            return 1
 
     # Retour non-zero si un fail inattendu
     return 0 if n_fail_unexpected == 0 else 1

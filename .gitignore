@@ -106,6 +106,9 @@ images/
 *.gif
 !ico/**/*
 !docs/images/**/*
+# v4 : captures d'ecran de reference de la qualification (livrable,
+# regenerable par test/scripts/_gen_ihm_inventory.py)
+!test/screenshots/*.png
 
 # Fonts - All CJK/Asian fonts (large, download on demand)
 src/core/fonts/Noto*.otf

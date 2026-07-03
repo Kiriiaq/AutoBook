@@ -1,0 +1,1492 @@
+{
+ "generated_at": "2026-07-03T00:44:24",
+ "build_seconds": 4.69,
+ "screens": {
+  "main_window": {
+   "title": "Fenetre principale (tous panneaux)",
+   "widgets": [
+    {
+     "kind": "button",
+     "class": "CTkButton",
+     "path": "main/CTkFrame[0]/CTkFrame[1]/CTkButton[0]",
+     "text": "  Rechercher",
+     "state": "normal",
+     "command_wired": true
+    },
+    {
+     "kind": "button",
+     "class": "CTkButton",
+     "path": "main/CollapsibleSidebar[1]/CTkFrame[0]/CTkButton[0]",
+     "text": "◀",
+     "state": "normal",
+     "command_wired": true
+    },
+    {
+     "kind": "button",
+     "class": "CTkButton",
+     "path": "main/CollapsibleSidebar[1]/ProjectLibraryPanel[1]/CTkButton[1]",
+     "text": "+ Nouveau projet",
+     "state": "normal",
+     "command_wired": true
+    },
+    {
+     "kind": "button",
+     "class": "CTkButton",
+     "path": "main/CollapsibleSidebar[1]/ProjectLibraryPanel[1]/CTkButton[2]",
+     "text": "Sauver le projet",
+     "state": "normal",
+     "command_wired": true
+    },
+    {
+     "kind": "button",
+     "class": "CTkButton",
+     "path": "main/CollapsibleSidebar[1]/ProjectLibraryPanel[1]/CTkButton[3]",
+     "text": "▶ Generer tous",
+     "state": "normal",
+     "command_wired": true
+    },
+    {
+     "kind": "button",
+     "class": "CTkButton",
+     "path": "main/CollapsibleSidebar[1]/ProjectLibraryPanel[1]/CTkButton[4]",
+     "text": "Vider la bibliotheque",
+     "state": "normal",
+     "command_wired": true
+    },
+    {
+     "kind": "button",
+     "class": "CTkButton",
+     "path": "main/PreviewPane[2]/CTkFrame[1]/CTkButton[0]",
+     "text": "Couv.",
+     "state": "normal",
+     "command_wired": true
+    },
+    {
+     "kind": "button",
+     "class": "CTkButton",
+     "path": "main/PreviewPane[2]/CTkFrame[1]/CTkButton[1]",
+     "text": "Page",
+     "state": "normal",
+     "command_wired": true
+    },
+    {
+     "kind": "button",
+     "class": "CTkButton",
+     "path": "main/PreviewPane[2]/CTkFrame[1]/CTkButton[2]",
+     "text": "Separ.",
+     "state": "normal",
+     "command_wired": true
+    },
+    {
+     "kind": "button",
+     "class": "CTkButton",
+     "path": "main/PreviewPane[2]/CTkFrame[3]/CTkButton[0]",
+     "text": "‹",
+     "state": "normal",
+     "command_wired": true
+    },
+    {
+     "kind": "button",
+     "class": "CTkButton",
+     "path": "main/PreviewPane[2]/CTkFrame[3]/CTkButton[2]",
+     "text": "›",
+     "state": "normal",
+     "command_wired": true
+    },
+    {
+     "kind": "tabview",
+     "class": "CTkTabview",
+     "path": "main/CTkFrame[3]/CTkTabview[0]",
+     "tabs": [
+      "Source",
+      "Layout",
+      "Style",
+      "Texte",
+      "Export"
+     ]
+    },
+    {
+     "kind": "entry",
+     "class": "CTkEntry",
+     "path": "main/CTkFrame[3]/CTkTabview[0]/CTkFrame[0]/CTkFrame[0]/Canvas[0]/CTkScrollableFrame[0]/ModernCard[0]/CTkFrame[2]/CTkFrame[1]/CTkEntry[0]",
+     "state": "normal",
+     "placeholder": "Sélectionnez le dossier contenant trip.json..."
+    },
+    {
+     "kind": "tk_entry",
+     "class": "Entry",
+     "path": "main/CTkFrame[3]/CTkTabview[0]/CTkFrame[0]/CTkFrame[0]/Canvas[0]/CTkScrollableFrame[0]/ModernCard[0]/CTkFrame[2]/CTkFrame[1]/CTkEntry[0]/Entry[1]",
+     "text": "PY_VAR0",
+     "state": "normal"
+    },
+    {
+     "kind": "button",
+     "class": "CTkButton",
+     "path": "main/CTkFrame[3]/CTkTabview[0]/CTkFrame[0]/CTkFrame[0]/Canvas[0]/CTkScrollableFrame[0]/ModernCard[0]/CTkFrame[2]/CTkFrame[1]/CTkButton[1]",
+     "text": "Parcourir",
+     "state": "normal",
+     "command_wired": true
+    },
+    {
+     "kind": "entry",
+     "class": "CTkEntry",
+     "path": "main/CTkFrame[3]/CTkTabview[0]/CTkFrame[0]/CTkFrame[0]/Canvas[0]/CTkScrollableFrame[0]/ModernCard[0]/CTkFrame[2]/CTkFrame[3]/CTkEntry[0]",
+     "state": "normal",
+     "placeholder": "Image personnalisée pour la couverture..."
+    },
+    {
+     "kind": "tk_entry",
+     "class": "Entry",
+     "path": "main/CTkFrame[3]/CTkTabview[0]/CTkFrame[0]/CTkFrame[0]/Canvas[0]/CTkScrollableFrame[0]/ModernCard[0]/CTkFrame[2]/CTkFrame[3]/CTkEntry[0]/Entry[1]",
+     "text": "PY_VAR8",
+     "state": "normal"
+    },
+    {
+     "kind": "button",
+     "class": "CTkButton",
+     "path": "main/CTkFrame[3]/CTkTabview[0]/CTkFrame[0]/CTkFrame[0]/Canvas[0]/CTkScrollableFrame[0]/ModernCard[0]/CTkFrame[2]/CTkFrame[3]/CTkButton[1]",
+     "text": "Parcourir",
+     "state": "normal",
+     "command_wired": true
+    },
+    {
+     "kind": "entry",
+     "class": "CTkEntry",
+     "path": "main/CTkFrame[3]/CTkTabview[0]/CTkFrame[0]/CTkFrame[0]/Canvas[0]/CTkScrollableFrame[0]/ModernCard[1]/CTkFrame[2]/CTkFrame[1]/CTkEntry[0]",
+     "state": "normal",
+     "placeholder": "Chemin du fichier PDF..."
+    },
+    {
+     "kind": "tk_entry",
+     "class": "Entry",
+     "path": "main/CTkFrame[3]/CTkTabview[0]/CTkFrame[0]/CTkFrame[0]/Canvas[0]/CTkScrollableFrame[0]/ModernCard[1]/CTkFrame[2]/CTkFrame[1]/CTkEntry[0]/Entry[1]",
+     "text": "PY_VAR1",
+     "state": "normal"
+    },
+    {
+     "kind": "button",
+     "class": "CTkButton",
+     "path": "main/CTkFrame[3]/CTkTabview[0]/CTkFrame[0]/CTkFrame[0]/Canvas[0]/CTkScrollableFrame[0]/ModernCard[1]/CTkFrame[2]/CTkFrame[1]/CTkButton[1]",
+     "text": "Parcourir",
+     "state": "normal",
+     "command_wired": true
+    },
+    {
+     "kind": "button",
+     "class": "CTkButton",
+     "path": "main/CTkFrame[3]/CTkTabview[0]/CTkFrame[0]/CTkFrame[0]/Canvas[0]/CTkScrollableFrame[0]/ModernCard[2]/CTkFrame[0]/CTkButton[1]",
+     "text": "↺",
+     "state": "normal",
+     "command_wired": true
+    },
+    {
+     "kind": "checkbox",
+     "class": "CTkCheckBox",
+     "path": "main/CTkFrame[3]/CTkTabview[0]/CTkFrame[0]/CTkFrame[0]/Canvas[0]/CTkScrollableFrame[0]/ModernCard[2]/CTkFrame[2]/CTkCheckBox[0]",
+     "text": "Inclure page de couverture",
+     "state": "normal"
+    },
+    {
+     "kind": "checkbox",
+     "class": "CTkCheckBox",
+     "path": "main/CTkFrame[3]/CTkTabview[0]/CTkFrame[0]/CTkFrame[0]/Canvas[0]/CTkScrollableFrame[0]/ModernCard[2]/CTkFrame[2]/CTkCheckBox[1]",
+     "text": "Ignorer photos manquantes",
+     "state": "normal"
+    },
+    {
+     "kind": "button",
+     "class": "CTkButton",
+     "path": "main/CTkFrame[3]/CTkTabview[0]/CTkFrame[1]/CTkFrame[0]/Canvas[0]/CTkScrollableFrame[0]/ModernCard[0]/CTkFrame[0]/CTkButton[1]",
+     "text": "↺",
+     "state": "normal",
+     "command_wired": true
+    },
+    {
+     "kind": "switch",
+     "class": "CTkSwitch",
+     "path": "main/CTkFrame[3]/CTkTabview[0]/CTkFrame[1]/CTkFrame[0]/Canvas[0]/CTkScrollableFrame[0]/ModernCard[0]/CTkFrame[2]/CTkFrame[0]/CTkSwitch[3]",
+     "text": "Paysage",
+     "state": "normal"
+    },
+    {
+     "kind": "slider",
+     "class": "CTkSlider",
+     "path": "main/CTkFrame[3]/CTkTabview[0]/CTkFrame[1]/CTkFrame[0]/Canvas[0]/CTkScrollableFrame[0]/ModernCard[0]/CTkFrame[2]/CTkFrame[0]/CTkFrame[5]/CTkSlider[0]",
+     "state": "normal",
+     "from": 1,
+     "to": 9
+    },
+    {
+     "kind": "slider",
+     "class": "CTkSlider",
+     "path": "main/CTkFrame[3]/CTkTabview[0]/CTkFrame[1]/CTkFrame[0]/Canvas[0]/CTkScrollableFrame[0]/ModernCard[0]/CTkFrame[2]/CTkFrame[0]/CTkFrame[7]/CTkSlider[0]",
+     "state": "normal",
+     "from": 5,
+     "to": 50
+    },
+    {
+     "kind": "slider",
+     "class": "CTkSlider",
+     "path": "main/CTkFrame[3]/CTkTabview[0]/CTkFrame[1]/CTkFrame[0]/Canvas[0]/CTkScrollableFrame[0]/ModernCard[0]/CTkFrame[2]/CTkFrame[0]/CTkFrame[9]/CTkSlider[0]",
+     "state": "normal",
+     "from": 2,
+     "to": 20
+    },
+    {
+     "kind": "button",
+     "class": "CTkButton",
+     "path": "main/CTkFrame[3]/CTkTabview[0]/CTkFrame[1]/CTkFrame[0]/Canvas[0]/CTkScrollableFrame[0]/ModernCard[0]/CTkFrame[2]/CTkFrame[1]/CTkButton[1]",
+     "text": "+ Sauver mon preset",
+     "state": "normal",
+     "command_wired": true
+    },
+    {
+     "kind": "button",
+     "class": "CTkButton",
+     "path": "main/CTkFrame[3]/CTkTabview[0]/CTkFrame[1]/CTkFrame[0]/Canvas[0]/CTkScrollableFrame[0]/ModernCard[0]/CTkFrame[2]/CTkFrame[2]/CTkButton[0]",
+     "text": "Carnet",
+     "state": "normal",
+     "command_wired": true
+    },
+    {
+     "kind": "button",
+     "class": "CTkButton",
+     "path": "main/CTkFrame[3]/CTkTabview[0]/CTkFrame[1]/CTkFrame[0]/Canvas[0]/CTkScrollableFrame[0]/ModernCard[0]/CTkFrame[2]/CTkFrame[2]/CTkButton[1]",
+     "text": "Album std",
+     "state": "normal",
+     "command_wired": true
+    },
+    {
+     "kind": "button",
+     "class": "CTkButton",
+     "path": "main/CTkFrame[3]/CTkTabview[0]/CTkFrame[1]/CTkFrame[0]/Canvas[0]/CTkScrollableFrame[0]/ModernCard[0]/CTkFrame[2]/CTkFrame[2]/CTkButton[2]",
+     "text": "Mosaique",
+     "state": "normal",
+     "command_wired": true
+    },
+    {
+     "kind": "button",
+     "class": "CTkButton",
+     "path": "main/CTkFrame[3]/CTkTabview[0]/CTkFrame[1]/CTkFrame[0]/Canvas[0]/CTkScrollableFrame[0]/ModernCard[0]/CTkFrame[2]/CTkFrame[2]/CTkButton[3]",
+     "text": "Planche 9",
+     "state": "normal",
+     "command_wired": true
+    },
+    {
+     "kind": "button",
+     "class": "CTkButton",
+     "path": "main/CTkFrame[3]/CTkTabview[0]/CTkFrame[1]/CTkFrame[0]/Canvas[0]/CTkScrollableFrame[0]/ModernCard[0]/CTkFrame[2]/CTkFrame[2]/CTkButton[4]",
+     "text": "Panorama",
+     "state": "normal",
+     "command_wired": true
+    },
+    {
+     "kind": "button",
+     "class": "CTkButton",
+     "path": "main/CTkFrame[3]/CTkTabview[0]/CTkFrame[1]/CTkFrame[0]/Canvas[0]/CTkScrollableFrame[0]/ModernCard[0]/CTkFrame[2]/CTkFrame[2]/CTkButton[5]",
+     "text": "Cinema",
+     "state": "normal",
+     "command_wired": true
+    },
+    {
+     "kind": "checkbox",
+     "class": "CTkCheckBox",
+     "path": "main/CTkFrame[3]/CTkTabview[0]/CTkFrame[1]/CTkFrame[0]/Canvas[0]/CTkScrollableFrame[0]/ModernCard[0]/CTkFrame[2]/CTkCheckBox[5]",
+     "text": "Afficher les numéros de page",
+     "state": "normal"
+    },
+    {
+     "kind": "checkbox",
+     "class": "CTkCheckBox",
+     "path": "main/CTkFrame[3]/CTkTabview[0]/CTkFrame[1]/CTkFrame[0]/Canvas[0]/CTkScrollableFrame[0]/ModernCard[0]/CTkFrame[2]/CTkCheckBox[6]",
+     "text": "Cadre décoratif autour de la page (bientôt)",
+     "state": "disabled"
+    },
+    {
+     "kind": "entry",
+     "class": "CTkEntry",
+     "path": "main/CTkFrame[3]/CTkTabview[0]/CTkFrame[1]/CTkFrame[0]/Canvas[0]/CTkScrollableFrame[0]/ModernCard[0]/CTkFrame[2]/CTkFrame[8]/CTkEntry[1]",
+     "state": "normal",
+     "placeholder": "Ex: Album famille — Été 2025"
+    },
+    {
+     "kind": "tk_entry",
+     "class": "Entry",
+     "path": "main/CTkFrame[3]/CTkTabview[0]/CTkFrame[1]/CTkFrame[0]/Canvas[0]/CTkScrollableFrame[0]/ModernCard[0]/CTkFrame[2]/CTkFrame[8]/CTkEntry[1]/Entry[1]",
+     "text": "PY_VAR53",
+     "state": "normal"
+    },
+    {
+     "kind": "entry",
+     "class": "CTkEntry",
+     "path": "main/CTkFrame[3]/CTkTabview[0]/CTkFrame[1]/CTkFrame[0]/Canvas[0]/CTkScrollableFrame[0]/ModernCard[0]/CTkFrame[2]/CTkFrame[8]/CTkEntry[3]",
+     "state": "normal",
+     "placeholder": "Ex: © Mon nom 2026"
+    },
+    {
+     "kind": "tk_entry",
+     "class": "Entry",
+     "path": "main/CTkFrame[3]/CTkTabview[0]/CTkFrame[1]/CTkFrame[0]/Canvas[0]/CTkScrollableFrame[0]/ModernCard[0]/CTkFrame[2]/CTkFrame[8]/CTkEntry[3]/Entry[1]",
+     "text": "PY_VAR54",
+     "state": "normal"
+    },
+    {
+     "kind": "button",
+     "class": "CTkButton",
+     "path": "main/CTkFrame[3]/CTkTabview[0]/CTkFrame[1]/CTkFrame[0]/Canvas[0]/CTkScrollableFrame[0]/ModernCard[1]/CTkFrame[0]/CTkButton[1]",
+     "text": "↺",
+     "state": "normal",
+     "command_wired": true
+    },
+    {
+     "kind": "segmented",
+     "class": "CTkSegmentedButton",
+     "path": "main/CTkFrame[3]/CTkTabview[0]/CTkFrame[1]/CTkFrame[0]/Canvas[0]/CTkScrollableFrame[0]/ModernCard[1]/CTkFrame[2]/CTkFrame[0]/CTkSegmentedButton[1]",
+     "state": "normal",
+     "values": [
+      "left",
+      "center",
+      "right"
+     ]
+    },
+    {
+     "kind": "button",
+     "class": "CTkButton",
+     "path": "main/CTkFrame[3]/CTkTabview[0]/CTkFrame[1]/CTkFrame[0]/Canvas[0]/CTkScrollableFrame[0]/ModernCard[1]/CTkFrame[2]/CTkFrame[0]/CTkSegmentedButton[1]/CTkButton[0]",
+     "text": "left",
+     "state": "normal",
+     "command_wired": true
+    },
+    {
+     "kind": "button",
+     "class": "CTkButton",
+     "path": "main/CTkFrame[3]/CTkTabview[0]/CTkFrame[1]/CTkFrame[0]/Canvas[0]/CTkScrollableFrame[0]/ModernCard[1]/CTkFrame[2]/CTkFrame[0]/CTkSegmentedButton[1]/CTkButton[1]",
+     "text": "center",
+     "state": "normal",
+     "command_wired": true
+    },
+    {
+     "kind": "button",
+     "class": "CTkButton",
+     "path": "main/CTkFrame[3]/CTkTabview[0]/CTkFrame[1]/CTkFrame[0]/Canvas[0]/CTkScrollableFrame[0]/ModernCard[1]/CTkFrame[2]/CTkFrame[0]/CTkSegmentedButton[1]/CTkButton[2]",
+     "text": "right",
+     "state": "normal",
+     "command_wired": true
+    },
+    {
+     "kind": "segmented",
+     "class": "CTkSegmentedButton",
+     "path": "main/CTkFrame[3]/CTkTabview[0]/CTkFrame[1]/CTkFrame[0]/Canvas[0]/CTkScrollableFrame[0]/ModernCard[1]/CTkFrame[2]/CTkFrame[0]/CTkSegmentedButton[3]",
+     "state": "normal",
+     "values": [
+      "top",
+      "center",
+      "bottom"
+     ]
+    },
+    {
+     "kind": "button",
+     "class": "CTkButton",
+     "path": "main/CTkFrame[3]/CTkTabview[0]/CTkFrame[1]/CTkFrame[0]/Canvas[0]/CTkScrollableFrame[0]/ModernCard[1]/CTkFrame[2]/CTkFrame[0]/CTkSegmentedButton[3]/CTkButton[0]",
+     "text": "top",
+     "state": "normal",
+     "command_wired": true
+    },
+    {
+     "kind": "button",
+     "class": "CTkButton",
+     "path": "main/CTkFrame[3]/CTkTabview[0]/CTkFrame[1]/CTkFrame[0]/Canvas[0]/CTkScrollableFrame[0]/ModernCard[1]/CTkFrame[2]/CTkFrame[0]/CTkSegmentedButton[3]/CTkButton[1]",
+     "text": "center",
+     "state": "normal",
+     "command_wired": true
+    },
+    {
+     "kind": "button",
+     "class": "CTkButton",
+     "path": "main/CTkFrame[3]/CTkTabview[0]/CTkFrame[1]/CTkFrame[0]/Canvas[0]/CTkScrollableFrame[0]/ModernCard[1]/CTkFrame[2]/CTkFrame[0]/CTkSegmentedButton[3]/CTkButton[2]",
+     "text": "bottom",
+     "state": "normal",
+     "command_wired": true
+    },
+    {
+     "kind": "checkbox",
+     "class": "CTkCheckBox",
+     "path": "main/CTkFrame[3]/CTkTabview[0]/CTkFrame[1]/CTkFrame[0]/Canvas[0]/CTkScrollableFrame[0]/ModernCard[1]/CTkFrame[2]/CTkCheckBox[1]",
+     "text": "Afficher lignes de centre (debug)",
+     "state": "normal"
+    },
+    {
+     "kind": "segmented",
+     "class": "CTkSegmentedButton",
+     "path": "main/CTkFrame[3]/CTkTabview[0]/CTkFrame[1]/CTkFrame[0]/Canvas[0]/CTkScrollableFrame[0]/ModernCard[1]/CTkFrame[2]/CTkFrame[7]/CTkSegmentedButton[1]",
+     "state": "normal",
+     "values": [
+      "left",
+      "center",
+      "right"
+     ]
+    },
+    {
+     "kind": "button",
+     "class": "CTkButton",
+     "path": "main/CTkFrame[3]/CTkTabview[0]/CTkFrame[1]/CTkFrame[0]/Canvas[0]/CTkScrollableFrame[0]/ModernCard[1]/CTkFrame[2]/CTkFrame[7]/CTkSegmentedButton[1]/CTkButton[0]",
+     "text": "left",
+     "state": "normal",
+     "command_wired": true
+    },
+    {
+     "kind": "button",
+     "class": "CTkButton",
+     "path": "main/CTkFrame[3]/CTkTabview[0]/CTkFrame[1]/CTkFrame[0]/Canvas[0]/CTkScrollableFrame[0]/ModernCard[1]/CTkFrame[2]/CTkFrame[7]/CTkSegmentedButton[1]/CTkButton[1]",
+     "text": "center",
+     "state": "normal",
+     "command_wired": true
+    },
+    {
+     "kind": "button",
+     "class": "CTkButton",
+     "path": "main/CTkFrame[3]/CTkTabview[0]/CTkFrame[1]/CTkFrame[0]/Canvas[0]/CTkScrollableFrame[0]/ModernCard[1]/CTkFrame[2]/CTkFrame[7]/CTkSegmentedButton[1]/CTkButton[2]",
+     "text": "right",
+     "state": "normal",
+     "command_wired": true
+    },
+    {
+     "kind": "segmented",
+     "class": "CTkSegmentedButton",
+     "path": "main/CTkFrame[3]/CTkTabview[0]/CTkFrame[1]/CTkFrame[0]/Canvas[0]/CTkScrollableFrame[0]/ModernCard[1]/CTkFrame[2]/CTkFrame[7]/CTkSegmentedButton[3]",
+     "state": "normal",
+     "values": [
+      "top",
+      "center",
+      "bottom"
+     ]
+    },
+    {
+     "kind": "button",
+     "class": "CTkButton",
+     "path": "main/CTkFrame[3]/CTkTabview[0]/CTkFrame[1]/CTkFrame[0]/Canvas[0]/CTkScrollableFrame[0]/ModernCard[1]/CTkFrame[2]/CTkFrame[7]/CTkSegmentedButton[3]/CTkButton[0]",
+     "text": "top",
+     "state": "normal",
+     "command_wired": true
+    },
+    {
+     "kind": "button",
+     "class": "CTkButton",
+     "path": "main/CTkFrame[3]/CTkTabview[0]/CTkFrame[1]/CTkFrame[0]/Canvas[0]/CTkScrollableFrame[0]/ModernCard[1]/CTkFrame[2]/CTkFrame[7]/CTkSegmentedButton[3]/CTkButton[1]",
+     "text": "center",
+     "state": "normal",
+     "command_wired": true
+    },
+    {
+     "kind": "button",
+     "class": "CTkButton",
+     "path": "main/CTkFrame[3]/CTkTabview[0]/CTkFrame[1]/CTkFrame[0]/Canvas[0]/CTkScrollableFrame[0]/ModernCard[1]/CTkFrame[2]/CTkFrame[7]/CTkSegmentedButton[3]/CTkButton[2]",
+     "text": "bottom",
+     "state": "normal",
+     "command_wired": true
+    },
+    {
+     "kind": "button",
+     "class": "CTkButton",
+     "path": "main/CTkFrame[3]/CTkTabview[0]/CTkFrame[2]/CTkFrame[0]/Canvas[0]/CTkScrollableFrame[0]/ModernCard[1]/CTkFrame[0]/CTkButton[1]",
+     "text": "↺",
+     "state": "normal",
+     "command_wired": true
+    },
+    {
+     "kind": "slider",
+     "class": "CTkSlider",
+     "path": "main/CTkFrame[3]/CTkTabview[0]/CTkFrame[2]/CTkFrame[0]/Canvas[0]/CTkScrollableFrame[0]/ModernCard[1]/CTkFrame[2]/CTkFrame[0]/CTkFrame[1]/CTkSlider[0]",
+     "state": "normal",
+     "from": 0,
+     "to": 10
+    },
+    {
+     "kind": "button",
+     "class": "CTkButton",
+     "path": "main/CTkFrame[3]/CTkTabview[0]/CTkFrame[2]/CTkFrame[0]/Canvas[0]/CTkScrollableFrame[0]/ModernCard[1]/CTkFrame[2]/CTkFrame[0]/CTkFrame[3]/ColorPicker[0]/CTkButton[2]",
+     "text": "Changer",
+     "state": "normal",
+     "command_wired": true
+    },
+    {
+     "kind": "slider",
+     "class": "CTkSlider",
+     "path": "main/CTkFrame[3]/CTkTabview[0]/CTkFrame[2]/CTkFrame[0]/Canvas[0]/CTkScrollableFrame[0]/ModernCard[1]/CTkFrame[2]/CTkFrame[0]/CTkFrame[5]/CTkSlider[0]",
+     "state": "normal",
+     "from": 0,
+     "to": 30
+    },
+    {
+     "kind": "checkbox",
+     "class": "CTkCheckBox",
+     "path": "main/CTkFrame[3]/CTkTabview[0]/CTkFrame[2]/CTkFrame[0]/Canvas[0]/CTkScrollableFrame[0]/ModernCard[1]/CTkFrame[2]/CTkCheckBox[1]",
+     "text": "Ajouter une ombre portée",
+     "state": "normal"
+    },
+    {
+     "kind": "slider",
+     "class": "CTkSlider",
+     "path": "main/CTkFrame[3]/CTkTabview[0]/CTkFrame[2]/CTkFrame[0]/Canvas[0]/CTkScrollableFrame[0]/ModernCard[1]/CTkFrame[2]/CTkFrame[3]/CTkFrame[1]/CTkSlider[0]",
+     "state": "disabled",
+     "from": 0.3,
+     "to": 1.0
+    },
+    {
+     "kind": "slider",
+     "class": "CTkSlider",
+     "path": "main/CTkFrame[3]/CTkTabview[0]/CTkFrame[2]/CTkFrame[0]/Canvas[0]/CTkScrollableFrame[0]/ModernCard[1]/CTkFrame[2]/CTkFrame[3]/CTkFrame[3]/CTkSlider[0]",
+     "state": "disabled",
+     "from": -180,
+     "to": 180
+    },
+    {
+     "kind": "segmented",
+     "class": "CTkSegmentedButton",
+     "path": "main/CTkFrame[3]/CTkTabview[0]/CTkFrame[2]/CTkFrame[0]/Canvas[0]/CTkScrollableFrame[0]/ModernCard[1]/CTkFrame[2]/CTkFrame[3]/CTkSegmentedButton[5]",
+     "state": "disabled",
+     "values": [
+      "none",
+      "bw",
+      "sepia",
+      "vintage"
+     ]
+    },
+    {
+     "kind": "button",
+     "class": "CTkButton",
+     "path": "main/CTkFrame[3]/CTkTabview[0]/CTkFrame[2]/CTkFrame[0]/Canvas[0]/CTkScrollableFrame[0]/ModernCard[1]/CTkFrame[2]/CTkFrame[3]/CTkSegmentedButton[5]/CTkButton[0]",
+     "text": "none",
+     "state": "disabled",
+     "command_wired": true
+    },
+    {
+     "kind": "button",
+     "class": "CTkButton",
+     "path": "main/CTkFrame[3]/CTkTabview[0]/CTkFrame[2]/CTkFrame[0]/Canvas[0]/CTkScrollableFrame[0]/ModernCard[1]/CTkFrame[2]/CTkFrame[3]/CTkSegmentedButton[5]/CTkButton[1]",
+     "text": "bw",
+     "state": "disabled",
+     "command_wired": true
+    },
+    {
+     "kind": "button",
+     "class": "CTkButton",
+     "path": "main/CTkFrame[3]/CTkTabview[0]/CTkFrame[2]/CTkFrame[0]/Canvas[0]/CTkScrollableFrame[0]/ModernCard[1]/CTkFrame[2]/CTkFrame[3]/CTkSegmentedButton[5]/CTkButton[2]",
+     "text": "sepia",
+     "state": "disabled",
+     "command_wired": true
+    },
+    {
+     "kind": "button",
+     "class": "CTkButton",
+     "path": "main/CTkFrame[3]/CTkTabview[0]/CTkFrame[2]/CTkFrame[0]/Canvas[0]/CTkScrollableFrame[0]/ModernCard[1]/CTkFrame[2]/CTkFrame[3]/CTkSegmentedButton[5]/CTkButton[3]",
+     "text": "vintage",
+     "state": "disabled",
+     "command_wired": true
+    },
+    {
+     "kind": "button",
+     "class": "CTkButton",
+     "path": "main/CTkFrame[3]/CTkTabview[0]/CTkFrame[2]/CTkFrame[0]/Canvas[0]/CTkScrollableFrame[0]/ModernCard[2]/CTkFrame[0]/CTkButton[1]",
+     "text": "↺",
+     "state": "normal",
+     "command_wired": true
+    },
+    {
+     "kind": "entry",
+     "class": "CTkEntry",
+     "path": "main/CTkFrame[3]/CTkTabview[0]/CTkFrame[2]/CTkFrame[0]/Canvas[0]/CTkScrollableFrame[0]/ModernCard[2]/CTkFrame[2]/CTkFrame[0]/CTkEntry[1]",
+     "state": "normal",
+     "placeholder": "Ex: © Mon Album 2024"
+    },
+    {
+     "kind": "tk_entry",
+     "class": "Entry",
+     "path": "main/CTkFrame[3]/CTkTabview[0]/CTkFrame[2]/CTkFrame[0]/Canvas[0]/CTkScrollableFrame[0]/ModernCard[2]/CTkFrame[2]/CTkFrame[0]/CTkEntry[1]/Entry[1]",
+     "text": "PY_VAR56",
+     "state": "normal"
+    },
+    {
+     "kind": "slider",
+     "class": "CTkSlider",
+     "path": "main/CTkFrame[3]/CTkTabview[0]/CTkFrame[2]/CTkFrame[0]/Canvas[0]/CTkScrollableFrame[0]/ModernCard[2]/CTkFrame[2]/CTkFrame[0]/CTkFrame[3]/CTkSlider[0]",
+     "state": "normal",
+     "from": 0.1,
+     "to": 1.0
+    },
+    {
+     "kind": "slider",
+     "class": "CTkSlider",
+     "path": "main/CTkFrame[3]/CTkTabview[0]/CTkFrame[2]/CTkFrame[0]/Canvas[0]/CTkScrollableFrame[0]/ModernCard[2]/CTkFrame[2]/CTkFrame[0]/CTkFrame[5]/CTkSlider[0]",
+     "state": "normal",
+     "from": 12,
+     "to": 72
+    },
+    {
+     "kind": "segmented",
+     "class": "CTkSegmentedButton",
+     "path": "main/CTkFrame[3]/CTkTabview[0]/CTkFrame[2]/CTkFrame[0]/Canvas[0]/CTkScrollableFrame[0]/ModernCard[2]/CTkFrame[2]/CTkFrame[0]/CTkSegmentedButton[7]",
+     "state": "normal",
+     "values": [
+      "haut-g",
+      "haut-d",
+      "centre",
+      "bas-g",
+      "bas-d"
+     ]
+    },
+    {
+     "kind": "button",
+     "class": "CTkButton",
+     "path": "main/CTkFrame[3]/CTkTabview[0]/CTkFrame[2]/CTkFrame[0]/Canvas[0]/CTkScrollableFrame[0]/ModernCard[2]/CTkFrame[2]/CTkFrame[0]/CTkSegmentedButton[7]/CTkButton[0]",
+     "text": "haut-g",
+     "state": "normal",
+     "command_wired": true
+    },
+    {
+     "kind": "button",
+     "class": "CTkButton",
+     "path": "main/CTkFrame[3]/CTkTabview[0]/CTkFrame[2]/CTkFrame[0]/Canvas[0]/CTkScrollableFrame[0]/ModernCard[2]/CTkFrame[2]/CTkFrame[0]/CTkSegmentedButton[7]/CTkButton[1]",
+     "text": "haut-d",
+     "state": "normal",
+     "command_wired": true
+    },
+    {
+     "kind": "button",
+     "class": "CTkButton",
+     "path": "main/CTkFrame[3]/CTkTabview[0]/CTkFrame[2]/CTkFrame[0]/Canvas[0]/CTkScrollableFrame[0]/ModernCard[2]/CTkFrame[2]/CTkFrame[0]/CTkSegmentedButton[7]/CTkButton[2]",
+     "text": "centre",
+     "state": "normal",
+     "command_wired": true
+    },
+    {
+     "kind": "button",
+     "class": "CTkButton",
+     "path": "main/CTkFrame[3]/CTkTabview[0]/CTkFrame[2]/CTkFrame[0]/Canvas[0]/CTkScrollableFrame[0]/ModernCard[2]/CTkFrame[2]/CTkFrame[0]/CTkSegmentedButton[7]/CTkButton[3]",
+     "text": "bas-g",
+     "state": "normal",
+     "command_wired": true
+    },
+    {
+     "kind": "button",
+     "class": "CTkButton",
+     "path": "main/CTkFrame[3]/CTkTabview[0]/CTkFrame[2]/CTkFrame[0]/Canvas[0]/CTkScrollableFrame[0]/ModernCard[2]/CTkFrame[2]/CTkFrame[0]/CTkSegmentedButton[7]/CTkButton[4]",
+     "text": "bas-d",
+     "state": "normal",
+     "command_wired": true
+    },
+    {
+     "kind": "slider",
+     "class": "CTkSlider",
+     "path": "main/CTkFrame[3]/CTkTabview[0]/CTkFrame[2]/CTkFrame[0]/Canvas[0]/CTkScrollableFrame[0]/ModernCard[2]/CTkFrame[2]/CTkFrame[0]/CTkFrame[9]/CTkSlider[0]",
+     "state": "normal",
+     "from": -90,
+     "to": 90
+    },
+    {
+     "kind": "button",
+     "class": "CTkButton",
+     "path": "main/CTkFrame[3]/CTkTabview[0]/CTkFrame[2]/CTkFrame[0]/Canvas[0]/CTkScrollableFrame[0]/ModernCard[2]/CTkFrame[2]/CTkFrame[0]/CTkFrame[11]/ColorPicker[0]/CTkButton[2]",
+     "text": "Changer",
+     "state": "normal",
+     "command_wired": true
+    },
+    {
+     "kind": "checkbox",
+     "class": "CTkCheckBox",
+     "path": "main/CTkFrame[3]/CTkTabview[0]/CTkFrame[2]/CTkFrame[0]/Canvas[0]/CTkScrollableFrame[0]/ModernCard[2]/CTkFrame[2]/CTkFrame[0]/CTkFrame[13]/CTkCheckBox[0]",
+     "text": "Gras",
+     "state": "normal"
+    },
+    {
+     "kind": "checkbox",
+     "class": "CTkCheckBox",
+     "path": "main/CTkFrame[3]/CTkTabview[0]/CTkFrame[2]/CTkFrame[0]/Canvas[0]/CTkScrollableFrame[0]/ModernCard[2]/CTkFrame[2]/CTkFrame[0]/CTkFrame[13]/CTkCheckBox[1]",
+     "text": "Italique",
+     "state": "normal"
+    },
+    {
+     "kind": "button",
+     "class": "CTkButton",
+     "path": "main/CTkFrame[3]/CTkTabview[0]/CTkFrame[3]/CTkFrame[0]/Canvas[0]/CTkScrollableFrame[0]/ModernCard[0]/CTkFrame[0]/CTkButton[1]",
+     "text": "↺",
+     "state": "normal",
+     "command_wired": true
+    },
+    {
+     "kind": "slider",
+     "class": "CTkSlider",
+     "path": "main/CTkFrame[3]/CTkTabview[0]/CTkFrame[3]/CTkFrame[0]/Canvas[0]/CTkScrollableFrame[0]/ModernCard[0]/CTkFrame[2]/CTkFrame[0]/CTkFrame[1]/CTkSlider[0]",
+     "state": "normal",
+     "from": 14,
+     "to": 48
+    },
+    {
+     "kind": "slider",
+     "class": "CTkSlider",
+     "path": "main/CTkFrame[3]/CTkTabview[0]/CTkFrame[3]/CTkFrame[0]/Canvas[0]/CTkScrollableFrame[0]/ModernCard[0]/CTkFrame[2]/CTkFrame[0]/CTkFrame[3]/CTkSlider[0]",
+     "state": "normal",
+     "from": 10,
+     "to": 36
+    },
+    {
+     "kind": "slider",
+     "class": "CTkSlider",
+     "path": "main/CTkFrame[3]/CTkTabview[0]/CTkFrame[3]/CTkFrame[0]/Canvas[0]/CTkScrollableFrame[0]/ModernCard[0]/CTkFrame[2]/CTkFrame[0]/CTkFrame[5]/CTkSlider[0]",
+     "state": "normal",
+     "from": 8,
+     "to": 24
+    },
+    {
+     "kind": "slider",
+     "class": "CTkSlider",
+     "path": "main/CTkFrame[3]/CTkTabview[0]/CTkFrame[3]/CTkFrame[0]/Canvas[0]/CTkScrollableFrame[0]/ModernCard[0]/CTkFrame[2]/CTkFrame[0]/CTkFrame[7]/CTkSlider[0]",
+     "state": "normal",
+     "from": 6,
+     "to": 18
+    },
+    {
+     "kind": "segmented",
+     "class": "CTkSegmentedButton",
+     "path": "main/CTkFrame[3]/CTkTabview[0]/CTkFrame[3]/CTkFrame[0]/Canvas[0]/CTkScrollableFrame[0]/ModernCard[0]/CTkFrame[2]/CTkFrame[0]/CTkSegmentedButton[9]",
+     "state": "normal",
+     "values": [
+      "left",
+      "center",
+      "right",
+      "justify"
+     ]
+    },
+    {
+     "kind": "button",
+     "class": "CTkButton",
+     "path": "main/CTkFrame[3]/CTkTabview[0]/CTkFrame[3]/CTkFrame[0]/Canvas[0]/CTkScrollableFrame[0]/ModernCard[0]/CTkFrame[2]/CTkFrame[0]/CTkSegmentedButton[9]/CTkButton[0]",
+     "text": "left",
+     "state": "normal",
+     "command_wired": true
+    },
+    {
+     "kind": "button",
+     "class": "CTkButton",
+     "path": "main/CTkFrame[3]/CTkTabview[0]/CTkFrame[3]/CTkFrame[0]/Canvas[0]/CTkScrollableFrame[0]/ModernCard[0]/CTkFrame[2]/CTkFrame[0]/CTkSegmentedButton[9]/CTkButton[1]",
+     "text": "center",
+     "state": "normal",
+     "command_wired": true
+    },
+    {
+     "kind": "button",
+     "class": "CTkButton",
+     "path": "main/CTkFrame[3]/CTkTabview[0]/CTkFrame[3]/CTkFrame[0]/Canvas[0]/CTkScrollableFrame[0]/ModernCard[0]/CTkFrame[2]/CTkFrame[0]/CTkSegmentedButton[9]/CTkButton[2]",
+     "text": "right",
+     "state": "normal",
+     "command_wired": true
+    },
+    {
+     "kind": "button",
+     "class": "CTkButton",
+     "path": "main/CTkFrame[3]/CTkTabview[0]/CTkFrame[3]/CTkFrame[0]/Canvas[0]/CTkScrollableFrame[0]/ModernCard[0]/CTkFrame[2]/CTkFrame[0]/CTkSegmentedButton[9]/CTkButton[3]",
+     "text": "justify",
+     "state": "normal",
+     "command_wired": true
+    },
+    {
+     "kind": "segmented",
+     "class": "CTkSegmentedButton",
+     "path": "main/CTkFrame[3]/CTkTabview[0]/CTkFrame[3]/CTkFrame[0]/Canvas[0]/CTkScrollableFrame[0]/ModernCard[0]/CTkFrame[2]/CTkFrame[0]/CTkSegmentedButton[11]",
+     "state": "normal",
+     "values": [
+      "1",
+      "2",
+      "3"
+     ]
+    },
+    {
+     "kind": "button",
+     "class": "CTkButton",
+     "path": "main/CTkFrame[3]/CTkTabview[0]/CTkFrame[3]/CTkFrame[0]/Canvas[0]/CTkScrollableFrame[0]/ModernCard[0]/CTkFrame[2]/CTkFrame[0]/CTkSegmentedButton[11]/CTkButton[0]",
+     "text": "1",
+     "state": "normal",
+     "command_wired": true
+    },
+    {
+     "kind": "button",
+     "class": "CTkButton",
+     "path": "main/CTkFrame[3]/CTkTabview[0]/CTkFrame[3]/CTkFrame[0]/Canvas[0]/CTkScrollableFrame[0]/ModernCard[0]/CTkFrame[2]/CTkFrame[0]/CTkSegmentedButton[11]/CTkButton[1]",
+     "text": "2",
+     "state": "normal",
+     "command_wired": true
+    },
+    {
+     "kind": "button",
+     "class": "CTkButton",
+     "path": "main/CTkFrame[3]/CTkTabview[0]/CTkFrame[3]/CTkFrame[0]/Canvas[0]/CTkScrollableFrame[0]/ModernCard[0]/CTkFrame[2]/CTkFrame[0]/CTkSegmentedButton[11]/CTkButton[2]",
+     "text": "3",
+     "state": "normal",
+     "command_wired": true
+    },
+    {
+     "kind": "slider",
+     "class": "CTkSlider",
+     "path": "main/CTkFrame[3]/CTkTabview[0]/CTkFrame[3]/CTkFrame[0]/Canvas[0]/CTkScrollableFrame[0]/ModernCard[0]/CTkFrame[2]/CTkFrame[0]/CTkFrame[13]/CTkSlider[0]",
+     "state": "normal",
+     "from": 1.0,
+     "to": 2.5
+    },
+    {
+     "kind": "checkbox",
+     "class": "CTkCheckBox",
+     "path": "main/CTkFrame[3]/CTkTabview[0]/CTkFrame[3]/CTkFrame[0]/Canvas[0]/CTkScrollableFrame[0]/ModernCard[0]/CTkFrame[2]/CTkFrame[0]/CTkFrame[15]/CTkCheckBox[0]",
+     "text": "Italique",
+     "state": "disabled"
+    },
+    {
+     "kind": "checkbox",
+     "class": "CTkCheckBox",
+     "path": "main/CTkFrame[3]/CTkTabview[0]/CTkFrame[3]/CTkFrame[0]/Canvas[0]/CTkScrollableFrame[0]/ModernCard[0]/CTkFrame[2]/CTkFrame[0]/CTkFrame[15]/CTkCheckBox[1]",
+     "text": "Souligne",
+     "state": "disabled"
+    },
+    {
+     "kind": "button",
+     "class": "CTkButton",
+     "path": "main/CTkFrame[3]/CTkTabview[0]/CTkFrame[3]/CTkFrame[0]/Canvas[0]/CTkScrollableFrame[0]/ModernCard[0]/CTkFrame[2]/CTkFrame[0]/CTkFrame[17]/ColorPicker[0]/CTkButton[2]",
+     "text": "Changer",
+     "state": "disabled",
+     "command_wired": true
+    },
+    {
+     "kind": "button",
+     "class": "CTkButton",
+     "path": "main/CTkFrame[3]/CTkTabview[0]/CTkFrame[3]/CTkFrame[0]/Canvas[0]/CTkScrollableFrame[0]/ModernCard[0]/CTkFrame[2]/CTkFrame[0]/CTkFrame[19]/ColorPicker[0]/CTkButton[2]",
+     "text": "Changer",
+     "state": "disabled",
+     "command_wired": true
+    },
+    {
+     "kind": "button",
+     "class": "CTkButton",
+     "path": "main/CTkFrame[3]/CTkTabview[0]/CTkFrame[3]/CTkFrame[0]/Canvas[0]/CTkScrollableFrame[0]/ModernCard[0]/CTkFrame[2]/CTkFrame[1]/CTkButton[1]",
+     "text": "+ Sauver ma typo",
+     "state": "normal",
+     "command_wired": true
+    },
+    {
+     "kind": "button",
+     "class": "CTkButton",
+     "path": "main/CTkFrame[3]/CTkTabview[0]/CTkFrame[3]/CTkFrame[0]/Canvas[0]/CTkScrollableFrame[0]/ModernCard[0]/CTkFrame[2]/CTkFrame[2]/CTkFrame[0]/CTkButton[0]",
+     "text": "Defaut",
+     "state": "normal",
+     "command_wired": true
+    },
+    {
+     "kind": "button",
+     "class": "CTkButton",
+     "path": "main/CTkFrame[3]/CTkTabview[0]/CTkFrame[3]/CTkFrame[0]/Canvas[0]/CTkScrollableFrame[0]/ModernCard[0]/CTkFrame[2]/CTkFrame[2]/CTkFrame[0]/CTkButton[1]",
+     "text": "Magazine",
+     "state": "normal",
+     "command_wired": true
+    },
+    {
+     "kind": "button",
+     "class": "CTkButton",
+     "path": "main/CTkFrame[3]/CTkTabview[0]/CTkFrame[3]/CTkFrame[0]/Canvas[0]/CTkScrollableFrame[0]/ModernCard[0]/CTkFrame[2]/CTkFrame[2]/CTkFrame[0]/CTkButton[2]",
+     "text": "Voyage",
+     "state": "normal",
+     "command_wired": true
+    },
+    {
+     "kind": "button",
+     "class": "CTkButton",
+     "path": "main/CTkFrame[3]/CTkTabview[0]/CTkFrame[3]/CTkFrame[0]/Canvas[0]/CTkScrollableFrame[0]/ModernCard[0]/CTkFrame[2]/CTkFrame[2]/CTkFrame[0]/CTkButton[3]",
+     "text": "Familial",
+     "state": "normal",
+     "command_wired": true
+    },
+    {
+     "kind": "button",
+     "class": "CTkButton",
+     "path": "main/CTkFrame[3]/CTkTabview[0]/CTkFrame[3]/CTkFrame[0]/Canvas[0]/CTkScrollableFrame[0]/ModernCard[0]/CTkFrame[2]/CTkFrame[2]/CTkFrame[0]/CTkButton[4]",
+     "text": "Mariage",
+     "state": "normal",
+     "command_wired": true
+    },
+    {
+     "kind": "button",
+     "class": "CTkButton",
+     "path": "main/CTkFrame[3]/CTkTabview[0]/CTkFrame[3]/CTkFrame[0]/Canvas[0]/CTkScrollableFrame[0]/ModernCard[0]/CTkFrame[2]/CTkFrame[2]/CTkFrame[1]/CTkButton[0]",
+     "text": "Anniversaire",
+     "state": "normal",
+     "command_wired": true
+    },
+    {
+     "kind": "button",
+     "class": "CTkButton",
+     "path": "main/CTkFrame[3]/CTkTabview[0]/CTkFrame[3]/CTkFrame[0]/Canvas[0]/CTkScrollableFrame[0]/ModernCard[0]/CTkFrame[2]/CTkFrame[2]/CTkFrame[1]/CTkButton[1]",
+     "text": "Portfolio",
+     "state": "normal",
+     "command_wired": true
+    },
+    {
+     "kind": "button",
+     "class": "CTkButton",
+     "path": "main/CTkFrame[3]/CTkTabview[0]/CTkFrame[3]/CTkFrame[0]/Canvas[0]/CTkScrollableFrame[0]/ModernCard[0]/CTkFrame[2]/CTkFrame[2]/CTkFrame[1]/CTkButton[2]",
+     "text": "Document",
+     "state": "normal",
+     "command_wired": true
+    },
+    {
+     "kind": "button",
+     "class": "CTkButton",
+     "path": "main/CTkFrame[3]/CTkTabview[0]/CTkFrame[3]/CTkFrame[0]/Canvas[0]/CTkScrollableFrame[0]/ModernCard[0]/CTkFrame[2]/CTkFrame[2]/CTkFrame[1]/CTkButton[3]",
+     "text": "Enfance",
+     "state": "normal",
+     "command_wired": true
+    },
+    {
+     "kind": "button",
+     "class": "CTkButton",
+     "path": "main/CTkFrame[3]/CTkTabview[0]/CTkFrame[3]/CTkFrame[0]/Canvas[0]/CTkScrollableFrame[0]/ModernCard[0]/CTkFrame[2]/CTkFrame[2]/CTkFrame[1]/CTkButton[4]",
+     "text": "Cinema",
+     "state": "normal",
+     "command_wired": true
+    },
+    {
+     "kind": "button",
+     "class": "CTkButton",
+     "path": "main/CTkFrame[3]/CTkTabview[0]/CTkFrame[3]/CTkFrame[0]/Canvas[0]/CTkScrollableFrame[0]/ModernCard[1]/CTkFrame[0]/CTkButton[1]",
+     "text": "↺",
+     "state": "normal",
+     "command_wired": true
+    },
+    {
+     "kind": "checkbox",
+     "class": "CTkCheckBox",
+     "path": "main/CTkFrame[3]/CTkTabview[0]/CTkFrame[3]/CTkFrame[0]/Canvas[0]/CTkScrollableFrame[0]/ModernCard[1]/CTkFrame[2]/CTkCheckBox[0]",
+     "text": "Activer la génération automatique des titres",
+     "state": "normal"
+    },
+    {
+     "kind": "optionmenu",
+     "class": "CTkOptionMenu",
+     "path": "main/CTkFrame[3]/CTkTabview[0]/CTkFrame[3]/CTkFrame[0]/Canvas[0]/CTkScrollableFrame[0]/ModernCard[1]/CTkFrame[2]/CTkFrame[2]/CTkFrame[0]/CTkOptionMenu[1]",
+     "state": "normal",
+     "values": [
+      "Lieu et Date",
+      "Date et Lieu",
+      "Type et Lieu",
+      "Lieu seul",
+      "Complet",
+      "Nom original"
+     ]
+    },
+    {
+     "kind": "entry",
+     "class": "CTkEntry",
+     "path": "main/CTkFrame[3]/CTkTabview[0]/CTkFrame[3]/CTkFrame[0]/Canvas[0]/CTkScrollableFrame[0]/ModernCard[1]/CTkFrame[2]/CTkFrame[2]/CTkFrame[0]/CTkEntry[3]",
+     "state": "normal",
+     "placeholder": "{Lieu} — {Date}"
+    },
+    {
+     "kind": "tk_entry",
+     "class": "Entry",
+     "path": "main/CTkFrame[3]/CTkTabview[0]/CTkFrame[3]/CTkFrame[0]/Canvas[0]/CTkScrollableFrame[0]/ModernCard[1]/CTkFrame[2]/CTkFrame[2]/CTkFrame[0]/CTkEntry[3]/Entry[1]",
+     "text": "PY_VAR69",
+     "state": "normal"
+    },
+    {
+     "kind": "entry",
+     "class": "CTkEntry",
+     "path": "main/CTkFrame[3]/CTkTabview[0]/CTkFrame[3]/CTkFrame[0]/Canvas[0]/CTkScrollableFrame[0]/ModernCard[1]/CTkFrame[2]/CTkFrame[2]/CTkFrame[0]/CTkEntry[5]",
+     "state": "normal",
+     "placeholder": "{Nom}"
+    },
+    {
+     "kind": "tk_entry",
+     "class": "Entry",
+     "path": "main/CTkFrame[3]/CTkTabview[0]/CTkFrame[3]/CTkFrame[0]/Canvas[0]/CTkScrollableFrame[0]/ModernCard[1]/CTkFrame[2]/CTkFrame[2]/CTkFrame[0]/CTkEntry[5]/Entry[1]",
+     "text": "PY_VAR70",
+     "state": "normal"
+    },
+    {
+     "kind": "checkbox",
+     "class": "CTkCheckBox",
+     "path": "main/CTkFrame[3]/CTkTabview[0]/CTkFrame[3]/CTkFrame[0]/Canvas[0]/CTkScrollableFrame[0]/ModernCard[1]/CTkFrame[2]/CTkFrame[2]/CTkCheckBox[1]",
+     "text": "Supprimer les indices numériques (01_, 001_)",
+     "state": "normal"
+    },
+    {
+     "kind": "checkbox",
+     "class": "CTkCheckBox",
+     "path": "main/CTkFrame[3]/CTkTabview[0]/CTkFrame[3]/CTkFrame[0]/Canvas[0]/CTkScrollableFrame[0]/ModernCard[1]/CTkFrame[2]/CTkFrame[2]/CTkCheckBox[2]",
+     "text": "Normaliser les dates",
+     "state": "normal"
+    },
+    {
+     "kind": "checkbox",
+     "class": "CTkCheckBox",
+     "path": "main/CTkFrame[3]/CTkTabview[0]/CTkFrame[3]/CTkFrame[0]/Canvas[0]/CTkScrollableFrame[0]/ModernCard[1]/CTkFrame[2]/CTkFrame[2]/CTkCheckBox[3]",
+     "text": "Capitaliser les mots",
+     "state": "normal"
+    },
+    {
+     "kind": "button",
+     "class": "CTkButton",
+     "path": "main/CTkFrame[3]/CTkTabview[0]/CTkFrame[3]/CTkFrame[0]/Canvas[0]/CTkScrollableFrame[0]/ModernCard[1]/CTkFrame[2]/CTkFrame[2]/CTkButton[4]",
+     "text": "  Tester sur le dossier actuel",
+     "state": "normal",
+     "command_wired": true
+    },
+    {
+     "kind": "button",
+     "class": "CTkButton",
+     "path": "main/CTkFrame[3]/CTkTabview[0]/CTkFrame[3]/CTkFrame[0]/Canvas[0]/CTkScrollableFrame[0]/ModernCard[2]/CTkFrame[0]/CTkButton[1]",
+     "text": "↺",
+     "state": "normal",
+     "command_wired": true
+    },
+    {
+     "kind": "optionmenu",
+     "class": "CTkOptionMenu",
+     "path": "main/CTkFrame[3]/CTkTabview[0]/CTkFrame[3]/CTkFrame[0]/Canvas[0]/CTkScrollableFrame[0]/ModernCard[2]/CTkFrame[2]/CTkFrame[2]/CTkOptionMenu[1]",
+     "state": "disabled",
+     "values": [
+      "step",
+      "date",
+      "location"
+     ]
+    },
+    {
+     "kind": "optionmenu",
+     "class": "CTkOptionMenu",
+     "path": "main/CTkFrame[3]/CTkTabview[0]/CTkFrame[3]/CTkFrame[0]/Canvas[0]/CTkScrollableFrame[0]/ModernCard[2]/CTkFrame[2]/CTkFrame[2]/CTkOptionMenu[3]",
+     "state": "normal",
+     "values": [
+      "%d/%m/%Y",
+      "%d-%m-%Y",
+      "%Y-%m-%d",
+      "%d %B %Y",
+      "%B %d, %Y"
+     ]
+    },
+    {
+     "kind": "checkbox",
+     "class": "CTkCheckBox",
+     "path": "main/CTkFrame[3]/CTkTabview[0]/CTkFrame[3]/CTkFrame[0]/Canvas[0]/CTkScrollableFrame[0]/ModernCard[2]/CTkFrame[2]/CTkCheckBox[3]",
+     "text": "Inclure une table des matières (bientôt)",
+     "state": "disabled"
+    },
+    {
+     "kind": "checkbox",
+     "class": "CTkCheckBox",
+     "path": "main/CTkFrame[3]/CTkTabview[0]/CTkFrame[3]/CTkFrame[0]/Canvas[0]/CTkScrollableFrame[0]/ModernCard[2]/CTkFrame[2]/CTkCheckBox[6]",
+     "text": "Afficher les commentaires des photos",
+     "state": "normal"
+    },
+    {
+     "kind": "checkbox",
+     "class": "CTkCheckBox",
+     "path": "main/CTkFrame[3]/CTkTabview[0]/CTkFrame[3]/CTkFrame[0]/Canvas[0]/CTkScrollableFrame[0]/ModernCard[2]/CTkFrame[2]/CTkCheckBox[7]",
+     "text": "Utiliser les noms de dossiers comme titres (bientôt)",
+     "state": "disabled"
+    },
+    {
+     "kind": "checkbox",
+     "class": "CTkCheckBox",
+     "path": "main/CTkFrame[3]/CTkTabview[0]/CTkFrame[3]/CTkFrame[0]/Canvas[0]/CTkScrollableFrame[0]/ModernCard[2]/CTkFrame[2]/CTkCheckBox[10]",
+     "text": "Mosaïque intelligente (toujours active)",
+     "state": "disabled"
+    },
+    {
+     "kind": "checkbox",
+     "class": "CTkCheckBox",
+     "path": "main/CTkFrame[3]/CTkTabview[0]/CTkFrame[3]/CTkFrame[0]/Canvas[0]/CTkScrollableFrame[0]/ModernCard[2]/CTkFrame[2]/CTkCheckBox[11]",
+     "text": "Photos pleine page pour les panoramas (bientôt)",
+     "state": "disabled"
+    },
+    {
+     "kind": "button",
+     "class": "CTkButton",
+     "path": "main/CTkFrame[3]/CTkTabview[0]/CTkFrame[4]/CTkFrame[0]/Canvas[0]/CTkScrollableFrame[0]/ModernCard[0]/CTkFrame[0]/CTkButton[1]",
+     "text": "↺",
+     "state": "normal",
+     "command_wired": true
+    },
+    {
+     "kind": "checkbox",
+     "class": "CTkCheckBox",
+     "path": "main/CTkFrame[3]/CTkTabview[0]/CTkFrame[4]/CTkFrame[0]/Canvas[0]/CTkScrollableFrame[0]/ModernCard[0]/CTkFrame[2]/CTkCheckBox[0]",
+     "text": "Repères de marge (zone sécurisée)",
+     "state": "normal"
+    },
+    {
+     "kind": "checkbox",
+     "class": "CTkCheckBox",
+     "path": "main/CTkFrame[3]/CTkTabview[0]/CTkFrame[4]/CTkFrame[0]/Canvas[0]/CTkScrollableFrame[0]/ModernCard[0]/CTkFrame[2]/CTkCheckBox[1]",
+     "text": "Repères de coupe",
+     "state": "normal"
+    },
+    {
+     "kind": "checkbox",
+     "class": "CTkCheckBox",
+     "path": "main/CTkFrame[3]/CTkTabview[0]/CTkFrame[4]/CTkFrame[0]/Canvas[0]/CTkScrollableFrame[0]/ModernCard[0]/CTkFrame[2]/CTkCheckBox[2]",
+     "text": "Marques de fond perdu",
+     "state": "normal"
+    },
+    {
+     "kind": "checkbox",
+     "class": "CTkCheckBox",
+     "path": "main/CTkFrame[3]/CTkTabview[0]/CTkFrame[4]/CTkFrame[0]/Canvas[0]/CTkScrollableFrame[0]/ModernCard[0]/CTkFrame[2]/CTkCheckBox[3]",
+     "text": "Mode livre (marges alternées)",
+     "state": "normal"
+    },
+    {
+     "kind": "button",
+     "class": "CTkButton",
+     "path": "main/CTkFrame[3]/CTkTabview[0]/CTkFrame[4]/CTkFrame[0]/Canvas[0]/CTkScrollableFrame[0]/ModernCard[0]/CTkFrame[2]/CTkButton[5]",
+     "text": "Exporter fiche imprimeur (HTML)",
+     "state": "normal",
+     "command_wired": true
+    },
+    {
+     "kind": "slider",
+     "class": "CTkSlider",
+     "path": "main/CTkFrame[3]/CTkTabview[0]/CTkFrame[4]/CTkFrame[0]/Canvas[0]/CTkScrollableFrame[0]/ModernCard[1]/CTkFrame[2]/CTkFrame[0]/CTkFrame[1]/CTkSlider[0]",
+     "state": "normal",
+     "from": 1,
+     "to": 16
+    },
+    {
+     "kind": "button",
+     "class": "CTkButton",
+     "path": "main/CTkFrame[3]/CTkTabview[0]/CTkFrame[4]/CTkFrame[0]/Canvas[0]/CTkScrollableFrame[0]/ModernCard[2]/CTkFrame[0]/CTkButton[1]",
+     "text": "↺",
+     "state": "normal",
+     "command_wired": true
+    },
+    {
+     "kind": "optionmenu",
+     "class": "CTkOptionMenu",
+     "path": "main/CTkFrame[3]/CTkTabview[0]/CTkFrame[4]/CTkFrame[0]/Canvas[0]/CTkScrollableFrame[0]/ModernCard[2]/CTkFrame[2]/CTkFrame[0]/CTkOptionMenu[1]",
+     "state": "disabled",
+     "values": [
+      "high",
+      "medium",
+      "low"
+     ]
+    },
+    {
+     "kind": "slider",
+     "class": "CTkSlider",
+     "path": "main/CTkFrame[3]/CTkTabview[0]/CTkFrame[4]/CTkFrame[0]/Canvas[0]/CTkScrollableFrame[0]/ModernCard[2]/CTkFrame[2]/CTkFrame[0]/CTkFrame[3]/CTkSlider[0]",
+     "state": "disabled",
+     "from": 50,
+     "to": 100
+    },
+    {
+     "kind": "checkbox",
+     "class": "CTkCheckBox",
+     "path": "main/CTkFrame[3]/CTkTabview[0]/CTkFrame[4]/CTkFrame[0]/Canvas[0]/CTkScrollableFrame[0]/ModernCard[2]/CTkFrame[2]/CTkCheckBox[1]",
+     "text": "Utiliser le cache d'images (bientôt)",
+     "state": "disabled"
+    },
+    {
+     "kind": "button",
+     "class": "CTkButton",
+     "path": "main/CTkFrame[3]/CTkTabview[0]/CTkFrame[4]/CTkFrame[0]/Canvas[0]/CTkScrollableFrame[0]/ModernCard[2]/CTkFrame[2]/CTkButton[3]",
+     "text": "🗑️ Vider le cache",
+     "state": "normal",
+     "command_wired": true
+    },
+    {
+     "kind": "button",
+     "class": "CTkButton",
+     "path": "main/CTkFrame[4]/CTkFrame[0]/CTkButton[0]",
+     "text": "Sauver",
+     "state": "normal",
+     "command_wired": true
+    },
+    {
+     "kind": "button",
+     "class": "CTkButton",
+     "path": "main/CTkFrame[4]/CTkFrame[0]/CTkButton[1]",
+     "text": "Ouvrir",
+     "state": "normal",
+     "command_wired": true
+    },
+    {
+     "kind": "button",
+     "class": "CTkButton",
+     "path": "main/CTkFrame[4]/CTkFrame[0]/CTkButton[2]",
+     "text": "Aide",
+     "state": "normal",
+     "command_wired": true
+    },
+    {
+     "kind": "button",
+     "class": "CTkButton",
+     "path": "main/CTkFrame[4]/CTkFrame[2]/CTkButton[0]",
+     "text": "Apercu",
+     "state": "normal",
+     "command_wired": true
+    },
+    {
+     "kind": "button",
+     "class": "CTkButton",
+     "path": "main/CTkFrame[4]/CTkFrame[2]/CTkButton[1]",
+     "text": "Generer",
+     "state": "normal",
+     "command_wired": true
+    },
+    {
+     "kind": "button",
+     "class": "CTkButton",
+     "path": "main/CTkFrame[4]/CTkFrame[2]/CTkButton[2]",
+     "text": "Annuler",
+     "state": "normal",
+     "command_wired": true
+    }
+   ]
+  },
+  "wizard": {
+   "title": "Assistant premier lancement (5 etapes)",
+   "widgets": [
+    {
+     "kind": "entry",
+     "class": "CTkEntry",
+     "path": "wizard[step0]/CTkFrame[2]/CTkFrame[2]/CTkFrame[1]/CTkEntry[0]",
+     "state": "normal",
+     "placeholder": "Cliquez sur Parcourir..."
+    },
+    {
+     "kind": "tk_entry",
+     "class": "Entry",
+     "path": "wizard[step0]/CTkFrame[2]/CTkFrame[2]/CTkFrame[1]/CTkEntry[0]/Entry[1]",
+     "state": "normal"
+    },
+    {
+     "kind": "button",
+     "class": "CTkButton",
+     "path": "wizard[step0]/CTkFrame[2]/CTkFrame[2]/CTkFrame[1]/CTkButton[1]",
+     "text": "Parcourir",
+     "state": "normal",
+     "command_wired": true
+    },
+    {
+     "kind": "button",
+     "class": "CTkButton",
+     "path": "wizard[step0]/CTkFrame[3]/CTkButton[0]",
+     "text": "Retour",
+     "state": "disabled",
+     "command_wired": true
+    },
+    {
+     "kind": "button",
+     "class": "CTkButton",
+     "path": "wizard[step0]/CTkFrame[3]/CTkButton[1]",
+     "text": "Suivant",
+     "state": "normal",
+     "command_wired": true
+    },
+    {
+     "kind": "button",
+     "class": "CTkButton",
+     "path": "wizard[step0]/CTkFrame[3]/CTkButton[2]",
+     "text": "Annuler",
+     "state": "normal",
+     "command_wired": true
+    },
+    {
+     "kind": "button",
+     "class": "CTkButton",
+     "path": "wizard[step1]/CTkFrame[3]/CTkButton[0]",
+     "text": "Retour",
+     "state": "normal",
+     "command_wired": true
+    },
+    {
+     "kind": "button",
+     "class": "CTkButton",
+     "path": "wizard[step1]/CTkFrame[3]/CTkButton[1]",
+     "text": "Suivant",
+     "state": "normal",
+     "command_wired": true
+    },
+    {
+     "kind": "button",
+     "class": "CTkButton",
+     "path": "wizard[step1]/CTkFrame[3]/CTkButton[2]",
+     "text": "Annuler",
+     "state": "normal",
+     "command_wired": true
+    },
+    {
+     "kind": "button",
+     "class": "CTkButton",
+     "path": "wizard[step2]/CTkFrame[3]/CTkButton[0]",
+     "text": "Retour",
+     "state": "normal",
+     "command_wired": true
+    },
+    {
+     "kind": "button",
+     "class": "CTkButton",
+     "path": "wizard[step2]/CTkFrame[3]/CTkButton[1]",
+     "text": "Suivant",
+     "state": "normal",
+     "command_wired": true
+    },
+    {
+     "kind": "button",
+     "class": "CTkButton",
+     "path": "wizard[step2]/CTkFrame[3]/CTkButton[2]",
+     "text": "Annuler",
+     "state": "normal",
+     "command_wired": true
+    },
+    {
+     "kind": "entry",
+     "class": "CTkEntry",
+     "path": "wizard[step3]/CTkFrame[2]/CTkFrame[2]/CTkFrame[1]/CTkEntry[0]",
+     "state": "normal",
+     "placeholder": "...album.pdf"
+    },
+    {
+     "kind": "tk_entry",
+     "class": "Entry",
+     "path": "wizard[step3]/CTkFrame[2]/CTkFrame[2]/CTkFrame[1]/CTkEntry[0]/Entry[1]",
+     "state": "normal"
+    },
+    {
+     "kind": "button",
+     "class": "CTkButton",
+     "path": "wizard[step3]/CTkFrame[2]/CTkFrame[2]/CTkFrame[1]/CTkButton[1]",
+     "text": "Parcourir",
+     "state": "normal",
+     "command_wired": true
+    },
+    {
+     "kind": "button",
+     "class": "CTkButton",
+     "path": "wizard[step3]/CTkFrame[3]/CTkButton[0]",
+     "text": "Retour",
+     "state": "normal",
+     "command_wired": true
+    },
+    {
+     "kind": "button",
+     "class": "CTkButton",
+     "path": "wizard[step3]/CTkFrame[3]/CTkButton[1]",
+     "text": "Suivant",
+     "state": "normal",
+     "command_wired": true
+    },
+    {
+     "kind": "button",
+     "class": "CTkButton",
+     "path": "wizard[step3]/CTkFrame[3]/CTkButton[2]",
+     "text": "Annuler",
+     "state": "normal",
+     "command_wired": true
+    },
+    {
+     "kind": "button",
+     "class": "CTkButton",
+     "path": "wizard[step4]/CTkFrame[3]/CTkButton[0]",
+     "text": "Retour",
+     "state": "normal",
+     "command_wired": true
+    },
+    {
+     "kind": "button",
+     "class": "CTkButton",
+     "path": "wizard[step4]/CTkFrame[3]/CTkButton[1]",
+     "text": "Appliquer ces choix",
+     "state": "normal",
+     "command_wired": true
+    },
+    {
+     "kind": "button",
+     "class": "CTkButton",
+     "path": "wizard[step4]/CTkFrame[3]/CTkButton[2]",
+     "text": "Annuler",
+     "state": "normal",
+     "command_wired": true
+    }
+   ]
+  },
+  "command_palette": {
+   "title": "Palette de commandes (Ctrl+K)",
+   "widgets": [
+    {
+     "kind": "entry",
+     "class": "CTkEntry",
+     "path": "palette/CTkFrame[0]/CTkEntry[0]",
+     "state": "normal",
+     "placeholder": "Tapez pour rechercher une action..."
+    },
+    {
+     "kind": "tk_entry",
+     "class": "Entry",
+     "path": "palette/CTkFrame[0]/CTkEntry[0]/Entry[1]",
+     "state": "normal"
+    },
+    {
+     "kind": "button",
+     "class": "CTkButton",
+     "path": "palette/CTkFrame[0]/CTkFrame[2]/Canvas[0]/CTkScrollableFrame[0]/CTkButton[0]",
+     "text": "Action test",
+     "state": "normal",
+     "command_wired": true
+    }
+   ]
+  }
+ },
+ "summary": {
+  "total_interactive": 178,
+  "by_kind": {
+   "button": 101,
+   "checkbox": 24,
+   "entry": 11,
+   "optionmenu": 4,
+   "segmented": 8,
+   "slider": 17,
+   "switch": 1,
+   "tabview": 1,
+   "tk_entry": 11
+  },
+  "buttons_without_command": [],
+  "disabled_widgets": [
+   "main_window: Cadre décoratif autour de la page (bientôt)",
+   "main_window: slider",
+   "main_window: slider",
+   "main_window: segmented",
+   "main_window: none",
+   "main_window: bw",
+   "main_window: sepia",
+   "main_window: vintage",
+   "main_window: Italique",
+   "main_window: Souligne",
+   "main_window: Changer",
+   "main_window: Changer",
+   "main_window: optionmenu",
+   "main_window: Inclure une table des matières (bientôt)",
+   "main_window: Utiliser les noms de dossiers comme titres (bientôt)",
+   "main_window: Mosaïque intelligente (toujours active)",
+   "main_window: Photos pleine page pour les panoramas (bientôt)",
+   "main_window: optionmenu",
+   "main_window: slider",
+   "main_window: Utiliser le cache d'images (bientôt)",
+   "wizard: Retour"
+  ],
+  "screenshots": [
+   "01_onglet_source.png",
+   "02_onglet_layout.png",
+   "03_onglet_style.png",
+   "04_onglet_texte.png",
+   "05_onglet_export.png",
+   "10_wizard_etape1.png",
+   "11_wizard_etape2.png",
+   "14_wizard_etape5.png"
+  ]
+ }
+}

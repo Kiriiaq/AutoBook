@@ -1,89 +1,89 @@
 {
   "tool": "AutoBook",
   "version": "2.3.0",
-  "qualified_at": "2026-06-13T21:53:47",
-  "git_commit": "9fad627725c282bc19870ad1a7de458b434888ae",
+  "qualified_at": "2026-07-03T09:08:56",
+  "git_commit": "a3d5e82c90a987314366e9119e1dbf3da310a792",
   "source_count": 33,
   "files": {
     "src/__init__.py": {
-      "sha256": "9fe271b3aeb25907b39c6d1f0fbeb9c198149b5fabb3ffc9f0fa1e7db05c24d3",
+      "sha256": "224b7fc4f3a92c3204736e8163b9d1daaaac3e470a7ef8dff767705f67e9f4cf",
       "size": 224,
-      "mtime": "2026-06-11T10:46:10"
+      "mtime": "2026-06-13T22:05:34"
     },
     "src/cli.py": {
-      "sha256": "437ab79cd1cc1d3a690031656190974dbd47fdba084642ada8c7aa1cce919ffa",
+      "sha256": "a4a05339a84d466c2722ee10a18f0d70f191c0a76b11e512bc551bb24da18e63",
       "size": 2444,
-      "mtime": "2026-06-11T10:33:51"
+      "mtime": "2026-06-13T22:05:34"
     },
     "src/config/__init__.py": {
-      "sha256": "66077e3259b2502ece5fd82c48c052e90cc75f902f858cd389513542a0fdbfa4",
+      "sha256": "ef188ab6224eeb7cdc0e0bb82302211da0a5b578acf00365b4979e5650df2796",
       "size": 29,
       "mtime": "2025-12-04T14:39:24"
     },
     "src/config/settings.py": {
-      "sha256": "aabe7242da95dba13a69ee51ad38c180e42506787c8a8e5ae66d66cb71cf1000",
+      "sha256": "25e2917680de59797620dead893f481f0550092f60901ba386fe0c5812d2efa1",
       "size": 16627,
-      "mtime": "2026-06-11T10:33:51"
+      "mtime": "2026-06-13T22:05:34"
     },
     "src/config/themes.py": {
-      "sha256": "9ddea16e81d0daf4f295354149f39ee12d16d225ee51d939357d854efa685931",
+      "sha256": "11030ee726e934c8d023aeb2a63b55172c92ee08a6d28aa4e8da322fca628e70",
       "size": 7118,
       "mtime": "2025-12-07T13:08:27"
     },
     "src/core/__init__.py": {
-      "sha256": "8b32d941832a56e6c5822f078c606a03e4fa2ea9312cf8f45575b822f9477a61",
+      "sha256": "c4c114a8298cdb3cbdb2f0c2e87c8f42a3551ed84ae7f93f99c637e44cedab5f",
       "size": 35,
       "mtime": "2025-12-04T14:39:24"
     },
     "src/core/font_manager.py": {
       "sha256": "0e3d72d7502caf1e645bf40e180744f78abff00d3a7d57146dc8268344e60582",
-      "size": 12220,
-      "mtime": "2026-06-11T10:33:51"
+      "size": 12562,
+      "mtime": "2026-06-13T22:05:34"
     },
     "src/core/models.py": {
-      "sha256": "bb0ac4379a26bdba7b27605b31ebfb1e6eb8d54fefcee166cd102a1cb3811b3a",
+      "sha256": "a050bc707b5f1f48c11855565d6209816a4c74c4d3c9c639556c606e189eba32",
       "size": 9553,
-      "mtime": "2026-06-11T10:42:45"
+      "mtime": "2026-06-13T22:05:34"
     },
     "src/core/pdf_generator.py": {
-      "sha256": "229949fe03dfe8022a3e90d1cf182abeb4bca039b33b78e8cb1e5ccba103a119",
+      "sha256": "0b2c447a255d609a857a508f3553a17a9cf457e8bd0301976afc10cf53ce298b",
       "size": 103883,
-      "mtime": "2026-06-12T18:13:01"
+      "mtime": "2026-06-13T22:05:34"
     },
     "src/core/project.py": {
       "sha256": "e28813103529dbe9ae1e27f30eda2d588c749d33f5c03ab87182b80a40f227bf",
-      "size": 7023,
-      "mtime": "2026-06-11T10:33:51"
+      "size": 7232,
+      "mtime": "2026-06-13T22:05:34"
     },
     "src/ui/__init__.py": {
       "sha256": "a1509f8f6548418ae0a98d8138c83637833820f461c089cfaf85d2656d161a07",
-      "size": 102,
-      "mtime": "2026-06-11T10:34:32"
+      "size": 106,
+      "mtime": "2026-06-13T22:05:34"
     },
     "src/ui/components/__init__.py": {
       "sha256": "812a169fe20cba7d169955f49fb8ab3ec88cd44a662f400ac888286a02477d20",
-      "size": 1932,
-      "mtime": "2026-06-11T10:26:50"
+      "size": 1992,
+      "mtime": "2026-06-13T22:05:34"
     },
     "src/ui/components/choice_presets.py": {
       "sha256": "fdf12c518120148f060148a8ffc7d5a81e2dc16357293eda4b09661a5538ce80",
-      "size": 21462,
-      "mtime": "2026-06-11T10:43:06"
+      "size": 21980,
+      "mtime": "2026-06-13T22:05:34"
     },
     "src/ui/components/collapsible_sidebar.py": {
       "sha256": "4d4a5722532a909c545b7c877a5368f83dbff9ad35f0b5d159c2980796888911",
-      "size": 4204,
-      "mtime": "2026-06-11T10:33:51"
+      "size": 4340,
+      "mtime": "2026-06-13T22:05:34"
     },
     "src/ui/components/color_picker.py": {
       "sha256": "27cfcffc2ddd2c9e547965d2e0e77a91c18cad590197c548bd9d374ed5135cbf",
-      "size": 9516,
-      "mtime": "2026-06-11T10:33:51"
+      "size": 9789,
+      "mtime": "2026-06-13T22:05:34"
     },
     "src/ui/components/command_palette.py": {
       "sha256": "ba88c237ade9103703f8259088468b91c5ee6b0b4155dc86903e70bb212516da",
-      "size": 5633,
-      "mtime": "2026-06-11T10:33:51"
+      "size": 5808,
+      "mtime": "2026-06-13T22:05:34"
     },
     "src/ui/components/design_system.py": {
       "sha256": "ff76f92d4f2f061b0a14483322f2abc0303a18ad19818970e7a5e3330d210fc3",
@@ -92,83 +92,83 @@
     },
     "src/ui/components/icons.py": {
       "sha256": "eb1e9a7af3b76188bdabe299c3017ecc8321d9700fc71d5d097fdc670b946243",
-      "size": 13376,
-      "mtime": "2026-05-20T18:50:04"
+      "size": 13745,
+      "mtime": "2026-06-13T22:05:34"
     },
     "src/ui/components/option_card.py": {
       "sha256": "fe67f1fc0b09bee048e2a4dc06f8087ab24f30aecbcb848f69a9e21565176314",
-      "size": 9110,
-      "mtime": "2026-06-11T10:33:51"
+      "size": 9363,
+      "mtime": "2026-06-13T22:05:34"
     },
     "src/ui/components/preview_pane.py": {
       "sha256": "7df62c310d33961ac9d35dd7930eae5b6fcdbd8519e5f70287b362b1331f6ae5",
-      "size": 40588,
-      "mtime": "2026-06-11T10:33:51"
+      "size": 41547,
+      "mtime": "2026-06-13T22:05:34"
     },
     "src/ui/components/project_library.py": {
       "sha256": "3fd045f75572bfef4a3d0e89bffc2e85c4127dbfb18449b4f6763134413e5d63",
-      "size": 18356,
-      "mtime": "2026-06-11T10:33:51"
+      "size": 18878,
+      "mtime": "2026-06-13T22:05:34"
     },
     "src/ui/components/stepper.py": {
       "sha256": "6a904aeaab26401e79d755f1c2a6afa5951e65b6cf8e2d175ea2e6f45e904d9e",
-      "size": 4579,
-      "mtime": "2026-06-11T10:33:51"
+      "size": 4714,
+      "mtime": "2026-06-13T22:05:34"
     },
     "src/ui/components/toast.py": {
       "sha256": "248806b20bce759dca21a603dc2889530e58d2ccfbd5f094eb3d86e23246d844",
-      "size": 4546,
-      "mtime": "2026-06-11T10:33:51"
+      "size": 4676,
+      "mtime": "2026-06-13T22:05:34"
     },
     "src/ui/components/wizard.py": {
       "sha256": "121ac076cd121dd7ce399f84307024ea50562191d7fc9896d98f09a2fe4bc1f8",
-      "size": 14840,
-      "mtime": "2026-06-11T10:43:35"
+      "size": 15194,
+      "mtime": "2026-06-13T22:05:34"
     },
     "src/ui/main_window.py": {
-      "sha256": "cd9c8109c0cd3dd8e4bec12a3d67e95efc2fef7bc5111bb50fcc70d5d56d7ab6",
+      "sha256": "ec8b06d92cea665d8fa52c9e7dabe879208e69dd660b328d0d4b11a254944665",
       "size": 232015,
-      "mtime": "2026-06-11T10:38:30"
+      "mtime": "2026-06-13T22:05:34"
     },
     "src/utils/__init__.py": {
-      "sha256": "856d913731149d490464ac4ae089cdfe973e049097b938d89281fc44d816a0d5",
+      "sha256": "b6ac8d7601aa66b708492836bc1b4c955c6c3afc1a2e8df38ea224e5fdd09213",
       "size": 38,
       "mtime": "2025-12-04T14:39:56"
     },
     "src/utils/date_utils.py": {
-      "sha256": "09d51aa8e64c9408035be55a794c5f424e1b3f5e85dcc8a90af8de115d0624fd",
+      "sha256": "afb1799ba9f3ced96bce301cd02262e6199708ca90898b4901428eb0be1d4cc2",
       "size": 423,
       "mtime": "2025-12-04T14:39:56"
     },
     "src/utils/folder_title_generator.py": {
       "sha256": "f5d230f54a354b96414242debafe10f99f4f17ca8d7afe5bac9edd11b97d2fa0",
-      "size": 19311,
-      "mtime": "2026-06-11T10:33:51"
+      "size": 19869,
+      "mtime": "2026-06-13T22:05:34"
     },
     "src/utils/image_cache.py": {
-      "sha256": "7514c44be4bfa887c38708b3ec79c2f9e32d7d3f517dd9a92ea9da67821c8479",
+      "sha256": "b6d6cd41ad0e9668611171dfa4fbf7c450ce5679164ce06ede676854afeaaa98",
       "size": 7593,
-      "mtime": "2026-06-11T10:42:23"
+      "mtime": "2026-06-13T22:05:34"
     },
     "src/utils/path_utils.py": {
-      "sha256": "f99c24c20a756ee1d0569f34a59ab22cfbdfad20d5ad79ae0494259deedc4f22",
+      "sha256": "8416e1647abadfcc19775ceffeb9cf6eb092d61fbdbed9abd3c4d1aea5a1ae11",
       "size": 2376,
-      "mtime": "2026-05-15T14:07:05"
+      "mtime": "2026-06-13T22:05:34"
     },
     "src/utils/splash_screen.py": {
-      "sha256": "d4cbfd543db4f77b50fb1175d7dc7c0cd93fe82b5a4f74bd0fd32d2a56496b50",
+      "sha256": "316ae5a1c193ca0c18f9f1d3380b07295ea907332a7482906c82bfa23ca7996a",
       "size": 5154,
-      "mtime": "2026-06-11T10:33:51"
+      "mtime": "2026-06-13T22:05:34"
     },
     "main.py": {
-      "sha256": "aef1585d2106ea90b3ba831e96476736bf2af675c838bc81f6674d6b63f88866",
+      "sha256": "fb3f243ef97c5460b3b8061275a4e82334804f1af262f8f973169f1a6099f532",
       "size": 3323,
-      "mtime": "2026-06-11T10:46:10"
+      "mtime": "2026-06-13T22:05:34"
     },
     "build.py": {
-      "sha256": "87f3420db3b4707fe1ed7b48a6ed482c43bdc0e752319d6faabfda3f57b5154f",
+      "sha256": "6d4387ab5b5da8ed51cc426164d6edac93e25cf2d5c6bf1520f56814108809c4",
       "size": 7203,
-      "mtime": "2026-06-11T10:50:48"
+      "mtime": "2026-06-13T22:05:34"
     }
   }
 }

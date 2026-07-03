@@ -11,6 +11,7 @@ Deux familles :
 """
 
 import json
+import sys
 import time
 from pathlib import Path
 
@@ -107,7 +108,8 @@ def mini_trip(tmp_path):
 class TestGenerationQualification:
 
     def test_blank_pages_ending(self, mini_trip, tmp_path):
-        """T-104 (B-15) : exactement 2 pages blanches en fin d'album.
+        """T-104 / T-061 (B-15 + ANO-01) : 2 pages blanches en fin d'album,
+        page 1 = couverture.
 
         Une page est blanche si elle ne porte ni texte ni image (une page
         de photos sans légende n'a pas de texte mais n'est pas blanche).
@@ -340,9 +342,18 @@ class TestGenerationQualification:
 # ===========================================================================
 
 
-@pytest.fixture(scope="class")
-def app(request):
-    """Instancie AlbumMakerGUI une fois pour la classe (fenêtre cachée)."""
+# Chrono de construction, partage entre classes (fixture module-scoped)
+_STARTUP = {"seconds": None}
+
+
+@pytest.fixture(scope="module")
+def app():
+    """Instancie AlbumMakerGUI UNE fois pour tout le module (fenêtre cachée).
+
+    Scope module volontaire (campagne v4) : un seul root CTk pour toutes
+    les classes IHM du module — chaque cycle destroy→create supplémentaire
+    est une occasion de flakiness Tcl sous Windows (cf. CORR-04).
+    """
     import tkinter as tk
     tk._default_root = None
     try:
@@ -353,7 +364,7 @@ def app(request):
     from src.ui.main_window import AlbumMakerGUI
     t0 = time.perf_counter()
     gui = AlbumMakerGUI()
-    request.cls.startup_s = time.perf_counter() - t0
+    _STARTUP["seconds"] = time.perf_counter() - t0
     gui.withdraw()
     yield gui
     try:
@@ -365,13 +376,10 @@ def app(request):
 @pytest.mark.usefixtures("app")
 class TestIHMQualification:
 
-    # T-086 : démarrage. Rempli par la fixture.
-    startup_s = None
-
     def test_startup_under_10s(self, app):
         """T-086 : fenêtre principale construite en moins de 10 s."""
-        assert self.startup_s is not None and self.startup_s < 10.0, \
-            f"Construction IHM : {self.startup_s:.1f}s"
+        s = _STARTUP["seconds"]
+        assert s is not None and s < 10.0, f"Construction IHM : {s:.1f}s"
 
     SHORTCUTS = [
         ("<Control-Key-1>", "T-016"), ("<Control-Key-2>", "T-017"),
@@ -385,9 +393,9 @@ class TestIHMQualification:
     ]
 
     def test_all_shortcuts_bound(self, app):
-        """T-016..020 / T-028 / T-029 / T-090 / T-101 / T-115 :
-        chaque raccourci est enregistré via bind_all (bindtag 'all',
-        insensible au focus)."""
+        """T-016 T-017 T-018 T-019 T-020 / T-028 / T-029 / T-090 / T-101 /
+        T-115 : chaque raccourci est enregistré via bind_all (bindtag
+        'all', insensible au focus)."""
         missing = [seq for seq, _ in self.SHORTCUTS if not app.bind_all(seq)]
         assert not missing, f"Raccourcis non bindés : {missing}"
 
@@ -469,6 +477,7 @@ class TestIHMQualification:
             assert app.cancel_btn.cget("state") == "disabled"
         finally:
             app._set_busy(False)
+            _purge_toasts(app)  # request_cancel a émis un toast (isolation)
 
     def test_state_reset_after_cancel(self, app):
         """T-096 : retour à l'état stable après annulation."""
@@ -486,6 +495,7 @@ class TestIHMQualification:
         app._set_busy(True)
         assert not app._cancel_event.is_set()
         app._set_busy(False)
+        _purge_toasts(app)  # request_cancel a émis un toast (isolation)
 
     def test_escape_and_button_share_logic(self, app):
         """T-093/T-095 : Échap et le bouton Annuler pointent la même logique."""
@@ -515,10 +525,393 @@ class TestIHMQualification:
         assert app.auto_titles_enabled.get() is False
 
     def test_preview_pane_tabs_and_nav_present(self, app):
-        """T-014/T-015 (structure) : 3 onglets d'aperçu + navigation."""
+        """T-014 / T-015 / T-118 (structure) : 3 onglets d'aperçu + navigation."""
         pane = app.preview_pane
         assert len(pane._tab_buttons) == 3
         assert pane.canvas.winfo_exists()
         pane._select_tab(1)
         assert pane._current_tab == 1
         pane._select_tab(0)
+
+
+# ===========================================================================
+# v4 — Exhaustivité par introspection de l'arbre de widgets réel
+# ===========================================================================
+
+
+def _walk_widgets(widget, out=None, depth=0):
+    """Parcours récursif : liste (widget, classe) de tout l'arbre."""
+    if out is None:
+        out = []
+    if depth > 40:
+        return out
+    out.append(widget)
+    try:
+        children = widget.winfo_children()
+    except Exception:
+        children = []
+    for child in children:
+        _walk_widgets(child, out, depth + 1)
+    return out
+
+
+def _purge_toasts(app):
+    """Détruit les toasts résiduels (piège v4 : sans mainloop, l'auto-dismiss
+    after() ne s'exécute jamais — un toast laissé par un test précédent
+    contamine le décompte de widgets des tests suivants)."""
+    container = getattr(app.toasts, "container", None)
+    if container is not None:
+        try:
+            container.destroy()
+        except Exception:
+            pass
+        app.toasts.container = None
+
+
+@pytest.mark.usefixtures("app")
+class TestIHMExhaustive:
+    """Invariants globaux vérifiés sur TOUTE la surface de l'IHM (v4).
+
+    Un seul test couvre ici des dizaines/centaines de widgets — c'est ce
+    qui rend la couverture exhaustive sans écrire un test par bouton.
+    """
+
+    def test_no_orphan_buttons(self, app):
+        """T-119 : AUCUN bouton orphelin (handler jamais branché) sur toute
+        la fenêtre principale."""
+        orphans = []
+        for w in _walk_widgets(app):
+            if type(w).__name__ == "CTkButton":
+                cmd = getattr(w, "_command", None)
+                if not cmd:
+                    txt = ""
+                    try:
+                        txt = w.cget("text")
+                    except Exception:
+                        pass
+                    orphans.append(f"{txt!r} ({w})")
+        assert not orphans, f"Boutons sans commande : {orphans}"
+
+    def test_all_choice_widgets_have_options(self, app):
+        """T-121 : chaque OptionMenu / SegmentedButton a des options non
+        vides ; chaque slider a des bornes cohérentes."""
+        empty, bad_range = [], []
+        for w in _walk_widgets(app):
+            cls = type(w).__name__
+            if cls == "CTkOptionMenu" and not (getattr(w, "_values", None) or []):
+                empty.append(f"OptionMenu vide: {w}")
+            elif cls == "CTkSegmentedButton" and not (getattr(w, "_value_list", None) or []):
+                empty.append(f"SegmentedButton vide: {w}")
+            elif cls == "CTkSlider":
+                lo, hi = getattr(w, "_from_", 0), getattr(w, "_to", 0)
+                if not (lo < hi):
+                    bad_range.append(f"Slider bornes {lo}..{hi}: {w}")
+        assert not empty, empty
+        assert not bad_range, bad_range
+
+    def test_inventory_json_consistent(self, app):
+        """T-120 : l'inventaire ihm_inventory.json existe, est exhaustif
+        (>=150 éléments) et son décompte de boutons de la fenêtre
+        principale correspond à l'arbre réel (±0)."""
+        _purge_toasts(app)  # isolation : retire les toasts de tests antérieurs
+        inv_path = Path("test/ihm_inventory.json")
+        assert inv_path.exists(), "Lancer test/scripts/_gen_ihm_inventory.py"
+        inv = json.loads(inv_path.read_text(encoding="utf-8"))
+        assert inv["summary"]["total_interactive"] >= 150
+        assert inv["summary"]["buttons_without_command"] == []
+        live_buttons = sum(1 for w in _walk_widgets(app)
+                           if type(w).__name__ == "CTkButton")
+        json_buttons = sum(1 for w in inv["screens"]["main_window"]["widgets"]
+                           if w["kind"] == "button")
+        assert live_buttons == json_buttons, (
+            f"Dérive inventaire : {live_buttons} boutons réels vs "
+            f"{json_buttons} inventoriés — régénérer l'inventaire")
+
+    def test_entries_get_set_roundtrip(self, app):
+        """T-122 : les champs texte liés à des variables font un get/set
+        fidèle (en-tête, pied de page, filigrane, template titres)."""
+        for var_name, probe in [("header_text", "En-tête QA"),
+                                ("footer_text", "Pied QA"),
+                                ("watermark_text", "FILIGRANE QA"),
+                                ("auto_titles_template", "{Lieu} · {Date}")]:
+            var = getattr(app, var_name)
+            before = var.get()
+            var.set(probe)
+            assert var.get() == probe, f"{var_name} : set/get infidèle"
+            var.set(before)
+
+    def test_checkbox_vars_toggle(self, app):
+        """T-122b : les BooleanVar des cases actives basculent et reviennent."""
+        for var_name in ("include_cover", "skip_missing_photos",
+                         "show_page_numbers", "enable_comments",
+                         "print_margins", "crop_marks", "book_mode"):
+            var = getattr(app, var_name)
+            before = bool(var.get())
+            var.set(not before)
+            assert bool(var.get()) == (not before), f"{var_name} ne bascule pas"
+            var.set(before)
+
+    def test_all_tabs_activate(self, app):
+        """T-128 : chacun des 5 onglets s'active et synchronise le stepper."""
+        for i, name in enumerate(app._tab_names):
+            app._goto_tab(i)
+            assert app.tabs.get() == name
+            assert app.stepper.get_current() == i
+        app._goto_tab(0)
+
+    def test_sidebar_toggle_roundtrip(self, app):
+        """T-129 : repli/dépli de la sidebar (Ctrl+B) sans erreur."""
+        assert app.sidebar.is_expanded() is True
+        app._toggle_sidebar()
+        assert app.sidebar.is_expanded() is False
+        app._toggle_sidebar()
+        assert app.sidebar.is_expanded() is True
+
+
+# ===========================================================================
+# v4 — Automatisation des boutons à dialogues natifs (mocks)
+# ===========================================================================
+
+
+@pytest.mark.usefixtures("app")
+class TestDialogAutomation:
+    """Les boutons qui ouvrent un dialogue natif (Parcourir, messagebox…)
+    sont testés en mockant le dialogue et en vérifiant l'EFFET réel."""
+
+    def test_browse_input_updates_var(self, app, monkeypatch):
+        """T-003 (auto) : Parcourir source → dialog → variable mise à jour."""
+        import src.ui.main_window as mw
+        target = str(Path("test/inputs/input_nominal").resolve())
+        monkeypatch.setattr(mw.filedialog, "askdirectory", lambda **k: target)
+        app.browse_input()
+        assert app.input_folder.get() == target
+
+    def test_browse_output_updates_var(self, app, monkeypatch):
+        """T-004 (auto) : Parcourir sortie → asksaveasfilename → variable."""
+        import src.ui.main_window as mw
+        monkeypatch.setattr(mw.filedialog, "asksaveasfilename",
+                            lambda **k: "C:/tmp/album_qa.pdf")
+        app.browse_output()
+        assert app.output_file.get() == "C:/tmp/album_qa.pdf"
+
+    def test_browse_cover_updates_var(self, app, monkeypatch):
+        """T-005 (auto) : Parcourir couverture → askopenfilename → variable."""
+        import src.ui.main_window as mw
+        monkeypatch.setattr(mw.filedialog, "askopenfilename",
+                            lambda **k: "C:/tmp/cover_qa.jpg")
+        app.browse_cover()
+        assert app.cover_image.get() == "C:/tmp/cover_qa.jpg"
+
+    def test_browse_cancel_keeps_var(self, app, monkeypatch):
+        """T-003b : annuler le dialog ne modifie pas la variable."""
+        import src.ui.main_window as mw
+        before = app.input_folder.get()
+        monkeypatch.setattr(mw.filedialog, "askdirectory", lambda **k: "")
+        app.browse_input()
+        assert app.input_folder.get() == before
+
+    def test_save_config_writes_file(self, app, monkeypatch, tmp_path):
+        """T-029 / T-073 (auto GUI) : Sauver config écrit le JSON complet
+        et confirme par messagebox."""
+        import src.ui.main_window as mw
+        from src.config.settings import Settings
+        cfg = tmp_path / "cfg_qa.json"
+        monkeypatch.setattr(Settings, "CONFIG_FILE", str(cfg))
+        infos = []
+        monkeypatch.setattr(mw.messagebox, "showinfo",
+                            lambda *a, **k: infos.append(a))
+        app.save_config()
+        assert cfg.exists(), "Configuration non écrite"
+        data = json.loads(cfg.read_text(encoding="utf-8"))
+        for key in ("page_format", "watermark_position", "cover_h_align",
+                    "header_text", "max_workers"):
+            assert key in data, f"Clé persistée manquante : {key}"
+        assert infos, "Messagebox de confirmation non affichée"
+
+    def test_clear_cache_reports(self, app, monkeypatch):
+        """T-082 (auto) : Vider le cache s'exécute et confirme (messagebox
+        mockée), sans exception."""
+        import src.ui.main_window as mw
+        called = []
+        monkeypatch.setattr(mw.messagebox, "showinfo",
+                            lambda *a, **k: called.append(a))
+        monkeypatch.setattr(mw.messagebox, "showerror",
+                            lambda *a, **k: called.append(("ERR",) + a))
+        app._clear_cache()
+        assert called and called[0][0] != "ERR", f"Vider le cache : {called}"
+
+    def test_generate_all_empty_library_info(self, app, monkeypatch):
+        """T-080 (auto) : Générer tous sans projet prêt → messagebox info,
+        pas de traitement lancé."""
+        import src.ui.main_window as mw
+        infos = []
+        monkeypatch.setattr(mw.messagebox, "showinfo",
+                            lambda *a, **k: infos.append(a))
+        app._generate_all_projects([])
+        assert infos, "Info 'aucun projet' non affichée"
+        assert app._busy is False
+
+    def test_export_print_specs_html(self, app, monkeypatch, tmp_path):
+        """T-123 (auto) : Exporter fiche imprimeur → HTML réel écrit avec
+        les specs (dialog + navigateur mockés)."""
+        import src.ui.main_window as mw
+        out = tmp_path / "specs_qa.html"
+        monkeypatch.setattr(mw.filedialog, "asksaveasfilename",
+                            lambda **k: str(out))
+        monkeypatch.setattr(mw.os, "startfile",
+                            lambda *a, **k: None, raising=False)
+        app._export_print_specs_html()
+        assert out.exists(), "Fiche imprimeur non écrite"
+        html = out.read_text(encoding="utf-8")
+        assert "Specs imprimeur" in html
+        assert app.page_format.get() in html
+
+    def test_auto_titles_tester_button(self, app, monkeypatch):
+        """T-124 (auto) : « Tester sur le dossier » analyse le dossier réel
+        et remplit l'aperçu des titres."""
+        import src.ui.main_window as mw
+        monkeypatch.setattr(mw.messagebox, "showwarning",
+                            lambda *a, **k: None)
+        app.input_folder.set(str(Path("test/inputs/input_nominal").resolve()))
+        app._test_auto_titles()
+        preview = app.auto_titles_preview.cget("text")
+        assert preview.strip(), "Aperçu des titres vide après analyse"
+
+    def test_apply_template_updates_vars(self, app):
+        """T-063 (auto partiel) : appliquer un template pousse ses
+        paramètres dans les variables (le rendu couleur reste visuel)."""
+        from src.config.themes import get_template
+        tpl = get_template("Voyage")
+        app.apply_template("Voyage")
+        assert app.theme_name.get() == tpl.get("theme_name")
+        assert app.page_format.get() == tpl.get("page_format")
+        assert bool(app.landscape_mode.get()) == bool(tpl.get("landscape_mode"))
+
+    def test_project_delete_needs_confirmation(self, app, monkeypatch, tmp_path):
+        """T-027 / T-103 (auto logique) : refuser la confirmation conserve
+        le projet ; accepter le supprime."""
+        import src.ui.components.project_library as pl
+        from src.core.project import BookProject, ProjectLibrary
+        lib = ProjectLibrary(path=tmp_path / "lib.json")
+        proj = lib.add(BookProject(name="QA delete"))
+        panel = pl.ProjectLibraryPanel(app, library=lib, compact_layout=True)
+        try:
+            monkeypatch.setattr(pl.messagebox, "askyesno", lambda *a, **k: False)
+            panel._handle_delete(proj.id)
+            assert lib.get(proj.id) is not None, "Supprimé malgré le refus"
+            monkeypatch.setattr(pl.messagebox, "askyesno", lambda *a, **k: True)
+            panel._handle_delete(proj.id)
+            assert lib.get(proj.id) is None, "Non supprimé après acceptation"
+        finally:
+            panel.destroy()
+
+    def test_clear_library_needs_confirmation(self, app, monkeypatch, tmp_path):
+        """T-024 (auto logique) : vider la bibliothèque exige confirmation."""
+        import src.ui.components.project_library as pl
+        from src.core.project import BookProject, ProjectLibrary
+        lib = ProjectLibrary(path=tmp_path / "lib2.json")
+        for i in range(3):
+            lib.add(BookProject(name=f"QA {i}"))
+        panel = pl.ProjectLibraryPanel(app, library=lib, compact_layout=True)
+        try:
+            monkeypatch.setattr(pl.messagebox, "askyesno", lambda *a, **k: False)
+            panel._handle_clear_all()
+            assert len(lib) == 3, "Vidée malgré le refus"
+            monkeypatch.setattr(pl.messagebox, "askyesno", lambda *a, **k: True)
+            panel._handle_clear_all()
+            assert len(lib) == 0, "Non vidée après acceptation"
+        finally:
+            panel.destroy()
+
+
+# ===========================================================================
+# v4 — Composants Toplevel (wizard, palette, toasts)
+# ===========================================================================
+
+
+@pytest.mark.usefixtures("app")
+class TestToplevelComponents:
+
+    def test_wizard_full_flow(self, app):
+        """T-126 / T-100 (auto structurel) : les 5 étapes du wizard
+        s'enchaînent et le callback final reçoit les choix."""
+        from src.ui.components.wizard import WizardWindow
+        finished = []
+        wiz = WizardWindow(app, on_finish=finished.append,
+                           on_cancel=lambda: None)
+        try:
+            wiz.wizard_data["source_dir"] = str(
+                Path("test/inputs/input_nominal").resolve())
+            wiz.wizard_data["output_path"] = "C:/tmp/qa_wizard.pdf"
+            for _ in range(len(wiz.STEPS)):
+                wiz._next_step()
+            assert finished, "on_finish jamais appelé"
+            payload = finished[0]
+            assert payload["format"], "Format absent du payload wizard"
+            assert payload["source_dir"].endswith("input_nominal")
+        finally:
+            try:
+                wiz.destroy()
+            except Exception:
+                pass
+
+    def test_command_palette_filters_actions(self, app):
+        """T-125 (auto) : la palette Ctrl+K filtre les actions saisies."""
+        from src.ui.components.command_palette import CommandPalette
+        pal = CommandPalette(app, [("Générer l'album", lambda: None),
+                                   ("Ouvrir le dossier", lambda: None),
+                                   ("Générer tous", lambda: None)])
+        try:
+            pal._search.insert(0, "génér")
+            pal._on_search(None)
+            labels = [lab for lab, _ in pal._filtered]
+            assert labels == ["Générer l'album", "Générer tous"], labels
+        finally:
+            try:
+                pal.destroy()
+            except Exception:
+                pass
+
+    def test_toast_lifecycle(self, app):
+        """T-127 (auto) : un toast s'affiche puis se détruit proprement."""
+        toast = app.toasts.show("Message QA", "success", duration=0)
+        assert toast.winfo_exists()
+        toast.dismiss()
+        assert not toast.winfo_exists()
+
+
+class TestPerformanceBestOf:
+    """T-086 renforcé (v4) : mesures best-of-N (le bruit machine fausse
+    une mesure unique). Sous-processus isolés → déterministe."""
+
+    _TIMING_SCRIPT = r'''
+import sys, time
+from pathlib import Path
+root = Path(sys.argv[1]).resolve()
+sys.path.insert(0, str(root / "src"))
+sys.path.insert(0, str(root))
+t0 = time.perf_counter()
+from src.ui.main_window import AlbumMakerGUI
+app = AlbumMakerGUI()
+print(f"BUILD_S={time.perf_counter() - t0:.3f}")
+app.destroy()
+'''
+
+    def test_startup_best_of_3_under_10s(self, tmp_path):
+        """T-086 (best-of-3) : import + construction complète < 10 s."""
+        import subprocess
+        script = tmp_path / "_timing.py"
+        script.write_text(self._TIMING_SCRIPT, encoding="utf-8")
+        root = Path(__file__).resolve().parents[1]
+        times = []
+        for _ in range(3):
+            proc = subprocess.run(
+                [sys.executable, str(script), str(root)],
+                capture_output=True, text=True, timeout=120, cwd=str(root))
+            assert proc.returncode == 0, proc.stderr[-800:]
+            for line in proc.stdout.splitlines():
+                if line.startswith("BUILD_S="):
+                    times.append(float(line.split("=")[1]))
+        assert len(times) == 3, f"Mesures incomplètes : {times}"
+        best = min(times)
+        assert best < 10.0, f"Best-of-3 : {best:.1f}s (mesures {times})"

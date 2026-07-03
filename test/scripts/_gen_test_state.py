@@ -12,8 +12,14 @@ ROOT = Path(__file__).resolve().parent.parent.parent
 SRC = ROOT / "src"
 
 def sha(p):
+    """SHA-256 du contenu avec fins de ligne normalisees (CORR-05).
+
+    Hasher les octets bruts rendait le scelle invalide apres un simple
+    checkout git (autocrlf reecrit LF -> CRLF sans changer le contenu
+    logique) : 16 faux positifs detectes en Phase 0 de la campagne v4.
+    """
     h = hashlib.sha256()
-    h.update(p.read_bytes())
+    h.update(p.read_bytes().replace(b"\r\n", b"\n"))
     return h.hexdigest()
 
 files = {}

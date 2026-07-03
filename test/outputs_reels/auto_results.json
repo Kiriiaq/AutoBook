@@ -1,0 +1,537 @@
+{
+ "generated_at": "2026-07-03T09:01:35",
+ "counts": {
+  "ids_total": 86,
+  "ok": 86,
+  "nok": 0
+ },
+ "results": {
+  "T-003": {
+   "status": "OK",
+   "evidence": [
+    "pytest tests/test_qualification.py::TestDialogAutomation::test_browse_input_updates_var [passed]"
+   ]
+  },
+  "T-004": {
+   "status": "OK",
+   "evidence": [
+    "pytest tests/test_qualification.py::TestDialogAutomation::test_browse_output_updates_var [passed]"
+   ]
+  },
+  "T-005": {
+   "status": "OK",
+   "evidence": [
+    "pytest tests/test_qualification.py::TestDialogAutomation::test_browse_cover_updates_var [passed]"
+   ]
+  },
+  "T-014": {
+   "status": "OK",
+   "evidence": [
+    "pytest tests/test_qualification.py::TestIHMQualification::test_preview_pane_tabs_and_nav_present [passed]"
+   ]
+  },
+  "T-015": {
+   "status": "OK",
+   "evidence": [
+    "pytest tests/test_qualification.py::TestIHMQualification::test_preview_pane_tabs_and_nav_present [passed]"
+   ]
+  },
+  "T-016": {
+   "status": "OK",
+   "evidence": [
+    "pytest tests/test_qualification.py::TestIHMQualification::test_all_shortcuts_bound [passed]",
+    "pytest tests/test_qualification.py::TestIHMQualification::test_goto_tab_syncs_stepper [passed]"
+   ]
+  },
+  "T-017": {
+   "status": "OK",
+   "evidence": [
+    "pytest tests/test_qualification.py::TestIHMQualification::test_all_shortcuts_bound [passed]"
+   ]
+  },
+  "T-018": {
+   "status": "OK",
+   "evidence": [
+    "pytest tests/test_qualification.py::TestIHMQualification::test_all_shortcuts_bound [passed]"
+   ]
+  },
+  "T-019": {
+   "status": "OK",
+   "evidence": [
+    "pytest tests/test_qualification.py::TestIHMQualification::test_all_shortcuts_bound [passed]"
+   ]
+  },
+  "T-020": {
+   "status": "OK",
+   "evidence": [
+    "pytest tests/test_qualification.py::TestIHMQualification::test_all_shortcuts_bound [passed]"
+   ]
+  },
+  "T-024": {
+   "status": "OK",
+   "evidence": [
+    "pytest tests/test_qualification.py::TestDialogAutomation::test_clear_library_needs_confirmation [passed]"
+   ]
+  },
+  "T-027": {
+   "status": "OK",
+   "evidence": [
+    "pytest tests/test_qualification.py::TestDialogAutomation::test_project_delete_needs_confirmation [passed]"
+   ]
+  },
+  "T-028": {
+   "status": "OK",
+   "evidence": [
+    "pytest tests/test_qualification.py::TestIHMQualification::test_all_shortcuts_bound [passed]"
+   ]
+  },
+  "T-029": {
+   "status": "OK",
+   "evidence": [
+    "pytest tests/test_qualification.py::TestIHMQualification::test_all_shortcuts_bound [passed]",
+    "pytest tests/test_qualification.py::TestDialogAutomation::test_save_config_writes_file [passed]"
+   ]
+  },
+  "T-045": {
+   "status": "OK",
+   "evidence": [
+    "pytest tests/test_qualification.py::TestGenerationQualification::test_auto_titles_template [passed]"
+   ]
+  },
+  "T-046": {
+   "status": "OK",
+   "evidence": [
+    "e2e input_nominal [OK]"
+   ]
+  },
+  "T-047": {
+   "status": "OK",
+   "evidence": [
+    "e2e input_vide [FAIL_EXPECTED]"
+   ]
+  },
+  "T-048": {
+   "status": "OK",
+   "evidence": [
+    "pytest tests/test_qualification.py::TestGenerationQualification::test_trip_vide_generates_clean_empty_album [passed]",
+    "e2e input_trip_vide [OK]"
+   ]
+  },
+  "T-049": {
+   "status": "OK",
+   "evidence": [
+    "e2e input_trip_malforme [FAIL_EXPECTED]"
+   ]
+  },
+  "T-050": {
+   "status": "OK",
+   "evidence": [
+    "e2e input_trip_zero_steps [OK]"
+   ]
+  },
+  "T-051": {
+   "status": "OK",
+   "evidence": [
+    "e2e input_photos_manquantes [OK]"
+   ]
+  },
+  "T-053": {
+   "status": "OK",
+   "evidence": [
+    "e2e input_volumineux [OK]"
+   ]
+  },
+  "T-054": {
+   "status": "OK",
+   "evidence": [
+    "e2e input_caracteres_speciaux [OK]"
+   ]
+  },
+  "T-055": {
+   "status": "OK",
+   "evidence": [
+    "e2e input_japonais [OK]"
+   ]
+  },
+  "T-056": {
+   "status": "OK",
+   "evidence": [
+    "e2e input_thai [OK]"
+   ]
+  },
+  "T-057": {
+   "status": "OK",
+   "evidence": [
+    "e2e input_arabe [OK]"
+   ]
+  },
+  "T-058": {
+   "status": "OK",
+   "evidence": [
+    "e2e input_photos_raw [OK]"
+   ]
+  },
+  "T-059": {
+   "status": "OK",
+   "evidence": [
+    "e2e input_photos_heic [OK]"
+   ]
+  },
+  "T-060": {
+   "status": "OK",
+   "evidence": [
+    "e2e Mon voyage 2026 — île [OK]"
+   ]
+  },
+  "T-061": {
+   "status": "OK",
+   "evidence": [
+    "pytest tests/test_qualification.py::TestGenerationQualification::test_blank_pages_ending [passed]"
+   ]
+  },
+  "T-062": {
+   "status": "OK",
+   "evidence": [
+    "e2e input_nominal [OK]"
+   ]
+  },
+  "T-063": {
+   "status": "OK",
+   "evidence": [
+    "pytest tests/test_qualification.py::TestDialogAutomation::test_apply_template_updates_vars [passed]"
+   ]
+  },
+  "T-065": {
+   "status": "OK",
+   "evidence": [
+    "pytest tests/test_qualification.py::TestGenerationQualification::test_watermark_skips_cover [passed]"
+   ]
+  },
+  "T-070": {
+   "status": "OK",
+   "evidence": [
+    "pytest tests/test_qualification.py::TestGenerationQualification::test_auto_titles_template [passed]"
+   ]
+  },
+  "T-071": {
+   "status": "OK",
+   "evidence": [
+    "e2e input_japonais [OK]"
+   ]
+  },
+  "T-072": {
+   "status": "OK",
+   "evidence": [
+    "e2e input_thai [OK]"
+   ]
+  },
+  "T-073": {
+   "status": "OK",
+   "evidence": [
+    "pytest tests/test_modules.py::TestSettings::test_save_and_load_roundtrip [passed]",
+    "pytest tests/test_qualification.py::TestDialogAutomation::test_save_config_writes_file [passed]"
+   ]
+  },
+  "T-074": {
+   "status": "OK",
+   "evidence": [
+    "pytest tests/test_modules.py::TestProjectLibrary::test_save_load_roundtrip [passed]"
+   ]
+  },
+  "T-076": {
+   "status": "OK",
+   "evidence": [
+    "pytest tests/test_qualification.py::TestIHMQualification::test_generate_disabled_without_source [passed]",
+    "pytest tests/test_qualification.py::TestIHMQualification::test_generate_enabled_with_valid_source [passed]"
+   ]
+  },
+  "T-077": {
+   "status": "OK",
+   "evidence": [
+    "pytest tests/test_qualification.py::TestIHMQualification::test_generate_disabled_without_output [passed]"
+   ]
+  },
+  "T-078": {
+   "status": "OK",
+   "evidence": [
+    "pytest tests/test_qualification.py::TestIHMQualification::test_generate_disabled_without_tripjson [passed]"
+   ]
+  },
+  "T-079": {
+   "status": "OK",
+   "evidence": [
+    "pytest tests/test_qualification.py::TestIHMQualification::test_progress_bar_initial_state [passed]"
+   ]
+  },
+  "T-080": {
+   "status": "OK",
+   "evidence": [
+    "pytest tests/test_qualification.py::TestDialogAutomation::test_generate_all_empty_library_info [passed]"
+   ]
+  },
+  "T-082": {
+   "status": "OK",
+   "evidence": [
+    "pytest tests/test_qualification.py::TestDialogAutomation::test_clear_cache_reports [passed]"
+   ]
+  },
+  "T-084": {
+   "status": "OK",
+   "evidence": [
+    "e2e input_limite_textes [OK]"
+   ]
+  },
+  "T-085": {
+   "status": "OK",
+   "evidence": [
+    "pytest tests/test_qualification.py::TestGenerationQualification::test_long_trip_name_cover_fits [passed]",
+    "e2e input_limite_textes [OK]"
+   ]
+  },
+  "T-086": {
+   "status": "OK",
+   "evidence": [
+    "pytest tests/test_qualification.py::TestIHMQualification::test_startup_under_10s [passed]",
+    "pytest tests/test_qualification.py::TestPerformanceBestOf::test_startup_best_of_3_under_10s [passed]"
+   ]
+  },
+  "T-089": {
+   "status": "OK",
+   "evidence": [
+    "e2e input_nominal [OK]"
+   ]
+  },
+  "T-090": {
+   "status": "OK",
+   "evidence": [
+    "pytest tests/test_qualification.py::TestIHMQualification::test_all_shortcuts_bound [passed]"
+   ]
+  },
+  "T-092": {
+   "status": "OK",
+   "evidence": [
+    "pytest tests/test_qualification.py::TestIHMQualification::test_busy_swaps_generate_for_cancel [passed]"
+   ]
+  },
+  "T-093": {
+   "status": "OK",
+   "evidence": [
+    "pytest tests/test_qualification.py::TestGenerationQualification::test_cancellation_cooperative [passed]",
+    "pytest tests/test_qualification.py::TestIHMQualification::test_cancel_request_sets_event [passed]",
+    "pytest tests/test_qualification.py::TestIHMQualification::test_escape_and_button_share_logic [passed]"
+   ]
+  },
+  "T-094": {
+   "status": "OK",
+   "evidence": [
+    "pytest tests/test_qualification.py::TestGenerationQualification::test_cancellation_cooperative [passed]"
+   ]
+  },
+  "T-095": {
+   "status": "OK",
+   "evidence": [
+    "pytest tests/test_qualification.py::TestIHMQualification::test_busy_swaps_generate_for_cancel [passed]",
+    "pytest tests/test_qualification.py::TestIHMQualification::test_cancel_request_sets_event [passed]",
+    "pytest tests/test_qualification.py::TestIHMQualification::test_escape_and_button_share_logic [passed]"
+   ]
+  },
+  "T-096": {
+   "status": "OK",
+   "evidence": [
+    "pytest tests/test_qualification.py::TestIHMQualification::test_state_reset_after_cancel [passed]"
+   ]
+  },
+  "T-097": {
+   "status": "OK",
+   "evidence": [
+    "e2e input_trip_corrupt [FAIL_EXPECTED]"
+   ]
+  },
+  "T-098": {
+   "status": "OK",
+   "evidence": [
+    "e2e input_limite_textes [OK]"
+   ]
+  },
+  "T-100": {
+   "status": "OK",
+   "evidence": [
+    "pytest tests/test_qualification.py::TestToplevelComponents::test_wizard_full_flow [passed]"
+   ]
+  },
+  "T-101": {
+   "status": "OK",
+   "evidence": [
+    "pytest tests/test_qualification.py::TestIHMQualification::test_all_shortcuts_bound [passed]"
+   ]
+  },
+  "T-102": {
+   "status": "OK",
+   "evidence": [
+    "pytest tests/test_qualification.py::TestIHMQualification::test_progress_bar_initial_state [passed]"
+   ]
+  },
+  "T-103": {
+   "status": "OK",
+   "evidence": [
+    "pytest tests/test_qualification.py::TestDialogAutomation::test_project_delete_needs_confirmation [passed]"
+   ]
+  },
+  "T-104": {
+   "status": "OK",
+   "evidence": [
+    "pytest tests/test_qualification.py::TestGenerationQualification::test_blank_pages_ending [passed]"
+   ]
+  },
+  "T-105": {
+   "status": "OK",
+   "evidence": [
+    "pytest tests/test_qualification.py::TestGenerationQualification::test_watermark_on_page1_without_cover [passed]"
+   ]
+  },
+  "T-106": {
+   "status": "OK",
+   "evidence": [
+    "pytest tests/test_qualification.py::TestGenerationQualification::test_page_extras_header_footer_numbers [passed]"
+   ]
+  },
+  "T-107": {
+   "status": "OK",
+   "evidence": [
+    "pytest tests/test_qualification.py::TestGenerationQualification::test_date_format_applied [passed]"
+   ]
+  },
+  "T-108": {
+   "status": "OK",
+   "evidence": [
+    "pytest tests/test_qualification.py::TestGenerationQualification::test_comments_rendered_only_when_enabled [passed]"
+   ]
+  },
+  "T-109": {
+   "status": "OK",
+   "evidence": [
+    "pytest tests/test_qualification.py::TestGenerationQualification::test_sort_aliases_name_size [passed]"
+   ]
+  },
+  "T-110": {
+   "status": "OK",
+   "evidence": [
+    "pytest tests/test_qualification.py::TestGenerationQualification::test_exif_date_sort_overrides_mtime [passed]"
+   ]
+  },
+  "T-111": {
+   "status": "OK",
+   "evidence": [
+    "pytest tests/test_qualification.py::TestGenerationQualification::test_step_folder_id_boundary [passed]"
+   ]
+  },
+  "T-112": {
+   "status": "OK",
+   "evidence": [
+    "pytest tests/test_qualification.py::TestGenerationQualification::test_template_values_match_album_templates [passed]"
+   ]
+  },
+  "T-113": {
+   "status": "OK",
+   "evidence": [
+    "pytest tests/test_qualification.py::TestIHMQualification::test_ctrl_capital_g_removed [passed]"
+   ]
+  },
+  "T-114": {
+   "status": "OK",
+   "evidence": [
+    "pytest tests/test_qualification.py::TestIHMQualification::test_not_implemented_options_disabled [passed]"
+   ]
+  },
+  "T-115": {
+   "status": "OK",
+   "evidence": [
+    "pytest tests/test_qualification.py::TestIHMQualification::test_all_shortcuts_bound [passed]"
+   ]
+  },
+  "T-116": {
+   "status": "OK",
+   "evidence": [
+    "pytest tests/test_qualification.py::TestIHMQualification::test_edge_alignment_forced_none [passed]"
+   ]
+  },
+  "T-117": {
+   "status": "OK",
+   "evidence": [
+    "pytest tests/test_qualification.py::TestIHMQualification::test_auto_titles_reset_is_optin [passed]"
+   ]
+  },
+  "T-118": {
+   "status": "OK",
+   "evidence": [
+    "pytest tests/test_qualification.py::TestIHMQualification::test_preview_pane_tabs_and_nav_present [passed]"
+   ]
+  },
+  "T-119": {
+   "status": "OK",
+   "evidence": [
+    "pytest tests/test_qualification.py::TestIHMExhaustive::test_no_orphan_buttons [passed]"
+   ]
+  },
+  "T-120": {
+   "status": "OK",
+   "evidence": [
+    "pytest tests/test_qualification.py::TestIHMExhaustive::test_inventory_json_consistent [passed]"
+   ]
+  },
+  "T-121": {
+   "status": "OK",
+   "evidence": [
+    "pytest tests/test_qualification.py::TestIHMExhaustive::test_all_choice_widgets_have_options [passed]"
+   ]
+  },
+  "T-122": {
+   "status": "OK",
+   "evidence": [
+    "pytest tests/test_qualification.py::TestIHMExhaustive::test_entries_get_set_roundtrip [passed]"
+   ]
+  },
+  "T-123": {
+   "status": "OK",
+   "evidence": [
+    "pytest tests/test_qualification.py::TestDialogAutomation::test_export_print_specs_html [passed]"
+   ]
+  },
+  "T-124": {
+   "status": "OK",
+   "evidence": [
+    "pytest tests/test_qualification.py::TestDialogAutomation::test_auto_titles_tester_button [passed]"
+   ]
+  },
+  "T-125": {
+   "status": "OK",
+   "evidence": [
+    "pytest tests/test_qualification.py::TestToplevelComponents::test_command_palette_filters_actions [passed]"
+   ]
+  },
+  "T-126": {
+   "status": "OK",
+   "evidence": [
+    "pytest tests/test_qualification.py::TestToplevelComponents::test_wizard_full_flow [passed]"
+   ]
+  },
+  "T-127": {
+   "status": "OK",
+   "evidence": [
+    "pytest tests/test_qualification.py::TestToplevelComponents::test_toast_lifecycle [passed]"
+   ]
+  },
+  "T-128": {
+   "status": "OK",
+   "evidence": [
+    "pytest tests/test_qualification.py::TestIHMExhaustive::test_all_tabs_activate [passed]"
+   ]
+  },
+  "T-129": {
+   "status": "OK",
+   "evidence": [
+    "pytest tests/test_qualification.py::TestIHMExhaustive::test_sidebar_toggle_roundtrip [passed]"
+   ]
+  }
+ }
+}

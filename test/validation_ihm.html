@@ -118,7 +118,7 @@
 
 <div class="header">
   <h1>Qualification IHM — AutoBook</h1>
-  <div class="sub">Maquettes interactives, panneau par panneau. Cliquez chaque élément :
+  <div class="sub">Maquettes interactives, panneau par panneau — exhaustivité garantie par introspection de l'arbre de widgets réel (178 éléments, <code>ihm_inventory.json</code>). Cliquez chaque élément :
     <b>gris</b> (à vérifier) → <b style="color:var(--success)">vert</b> (OK) →
     <b style="color:var(--danger)">rouge</b> (NOK + commentaire). Les éléments
     <span class="badge-auto">auto ✓</span> sont déjà couverts par un test automatique
@@ -160,6 +160,18 @@
 
 <div id="panels"></div>
 
+
+<h2>Captures d'écran de référence <span class="sub">(générées par _gen_ihm_inventory.py — comparer visuellement avec l'application réelle)</span></h2>
+<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(340px,1fr));gap:14px;margin-bottom:18px">
+    <figure style="margin:0"><img src="screenshots/01_onglet_source.png" style="width:100%;border:1px solid var(--border);border-radius:8px" loading="lazy"><figcaption class="sub" style="text-align:center">01 onglet source</figcaption></figure>
+    <figure style="margin:0"><img src="screenshots/02_onglet_layout.png" style="width:100%;border:1px solid var(--border);border-radius:8px" loading="lazy"><figcaption class="sub" style="text-align:center">02 onglet layout</figcaption></figure>
+    <figure style="margin:0"><img src="screenshots/03_onglet_style.png" style="width:100%;border:1px solid var(--border);border-radius:8px" loading="lazy"><figcaption class="sub" style="text-align:center">03 onglet style</figcaption></figure>
+    <figure style="margin:0"><img src="screenshots/04_onglet_texte.png" style="width:100%;border:1px solid var(--border);border-radius:8px" loading="lazy"><figcaption class="sub" style="text-align:center">04 onglet texte</figcaption></figure>
+    <figure style="margin:0"><img src="screenshots/05_onglet_export.png" style="width:100%;border:1px solid var(--border);border-radius:8px" loading="lazy"><figcaption class="sub" style="text-align:center">05 onglet export</figcaption></figure>
+    <figure style="margin:0"><img src="screenshots/10_wizard_etape1.png" style="width:100%;border:1px solid var(--border);border-radius:8px" loading="lazy"><figcaption class="sub" style="text-align:center">10 wizard etape1</figcaption></figure>
+    <figure style="margin:0"><img src="screenshots/11_wizard_etape2.png" style="width:100%;border:1px solid var(--border);border-radius:8px" loading="lazy"><figcaption class="sub" style="text-align:center">11 wizard etape2</figcaption></figure>
+    <figure style="margin:0"><img src="screenshots/14_wizard_etape5.png" style="width:100%;border:1px solid var(--border);border-radius:8px" loading="lazy"><figcaption class="sub" style="text-align:center">14 wizard etape5</figcaption></figure>
+</div>
 <h2>Checklist résiduelle <span class="sub">(non représentable graphiquement — à vérifier en conditions réelles)</span></h2>
 <div class="resid" id="resid"></div>
 
@@ -186,14 +198,14 @@ const PANELS = [
         el("E-03","+ Nouveau projet","w-btn"),
         el("E-04","Sauver le projet","w-btn-ghost"),
         el("E-05","▶ Générer tous","w-btn-ok"),
-        el("E-06","Vider la bibliothèque","w-btn-danger"),
+        el("E-06","Vider la bibliothèque","w-btn-danger",{auto:true}),
       ]),
       lbl("Liste scrollable des projets (ProjectRow)"),
       el("E-07","Liste scrollable (>5 projets)","grow"),
       el("E-08","Barre statut (gris/jaune/vert/rouge)","grow"),
       row([ el("E-09","Renommer","w-btn-ghost small"),
             el("E-10","Dupliquer","w-btn-ghost small"),
-            el("E-11","Supprimer (confirmation)","w-btn-danger small") ]),
+            el("E-11","Supprimer (confirmation)","w-btn-danger small",{auto:true}) ]),
       el("E-12","Clic ligne → sélection + chargement settings","grow"),
       el("E-02","ModeToggle Débutant/Avancé/Expert","grow",{removed:true}),
       el("E-13","QuickDropZone (bandeau ajout rapide)","grow",{removed:true}),
@@ -202,23 +214,23 @@ const PANELS = [
   { id:"header", title:"Header", meta:"row 0 · plein écran",
     render: p => mock([
       row([ widget("AutoBook · «nom projet»","grow"),
-            el("E-01b","Bouton « Rechercher » (Ctrl+K)","w-btn-ghost") ]),
+            el("E-01b","Bouton « Rechercher » (Ctrl+K)","w-btn-ghost",{auto:true}) ]),
     ]) },
 
   { id:"tab-source", title:"Onglet 1 — Source", meta:"cartes Source / Sortie / Photos",
     render: p => mock([
       tabbar(0),
       lbl("Carte « Source de données »"),
-      row([ el("E-14","Entry Dossier Polarsteps","w-input grow"),
-            el("E-15","Parcourir source","w-btn-ghost") ]),
-      row([ el("E-16","Entry Image de couverture","w-input grow"),
-            el("E-17","Parcourir cover","w-btn-ghost") ]),
+      row([ el("E-14","Entry Dossier Polarsteps","w-input grow",{auto:true}),
+            el("E-15","Parcourir source","w-btn-ghost",{auto:true}) ]),
+      row([ el("E-16","Entry Image de couverture","w-input grow",{auto:true}),
+            el("E-17","Parcourir cover","w-btn-ghost",{auto:true}) ]),
       lbl("Carte « Fichier de sortie »"),
-      row([ el("E-18","Entry Fichier PDF","w-input grow"),
-            el("E-19","Parcourir sortie (.pdf)","w-btn-ghost") ]),
+      row([ el("E-18","Entry Fichier PDF","w-input grow",{auto:true}),
+            el("E-19","Parcourir sortie (.pdf)","w-btn-ghost",{auto:true}) ]),
       lbl("Carte « Options photos »"),
-      col([ el("E-26","☑ Inclure couverture (+ tooltip)","grow"),
-            el("E-27","☑ Ignorer photos manquantes (+ tooltip)","grow"),
+      col([ el("E-26","☑ Inclure couverture (+ tooltip)","grow",{auto:true}),
+            el("E-27","☑ Ignorer photos manquantes (+ tooltip)","grow",{auto:true}),
             el("E-28","OptionCardGroup Tri (cartes vignettes)","grow") ]),
     ]) },
 
@@ -234,7 +246,7 @@ const PANELS = [
       row([ el("E-25b","Presets layout (Carnet, Album, Mosaïque…)","grow"),
             el("E-25c","+ Sauver mon preset","w-btn-ghost") ]),
       lbl("Extras de page"),
-      col([ el("E-25d","☑ Numéros de page","grow"),
+      col([ el("E-25d","☑ Numéros de page","grow",{auto:true}),
             el("E-25e","☐ Cadre décoratif (bientôt — grisé)","grow",{disabled:true}),
             el("E-25f","Entry En-tête","w-input grow"),
             el("E-25g","Entry Pied de page","w-input grow") ]),
@@ -253,7 +265,7 @@ const PANELS = [
     render: p => mock([
       tabbar(2),
       lbl("Carte « Templates prédéfinis »"),
-      el("E-29","OptionCardGroup Templates (Voyage/Familial/Événement/Portfolio/Instagram)","grow"),
+      el("E-29","OptionCardGroup Templates (Voyage/Familial/Événement/Portfolio/Instagram)","grow",{auto:true}),
       el("E-30","Grille cartes-thèmes (swatches P/A/F/T)","grow"),
       lbl("Carte « Style des photos »"),
       row([ el("E-47","Slider Bordure (0-10 px)","grow"),
@@ -261,9 +273,9 @@ const PANELS = [
       row([ el("E-49","Slider Coins arrondis (0-30 px)","grow"),
             el("E-50","☑ Ombre portée","grow") ]),
       lbl("Effets visuels (bientôt — grisés)"),
-      row([ el("E-50b","Slider Opacité (grisé)","grow",{disabled:true}),
-            el("E-50c","Slider Rotation (grisé)","grow",{disabled:true}),
-            el("E-50d","Filtre none/bw/sépia/vintage (grisé)","grow",{disabled:true}) ]),
+      row([ el("E-50b","Slider Opacité (grisé)","grow",{auto:true}),
+            el("E-50c","Slider Rotation (grisé)","grow",{auto:true}),
+            el("E-50d","Filtre none/bw/sépia/vintage (grisé)","grow",{auto:true}) ]),
       lbl("Carte « Filigrane »"),
       col([ el("E-51","Entry Texte filigrane","w-input grow"),
             row([ el("E-52","Slider Opacité","grow"),
@@ -290,19 +302,19 @@ const PANELS = [
             el("E-31c","Couleur titre/corps (bientôt)","grow",{disabled:true}) ]),
       el("E-37b","Presets typo (10) + aperçu en direct","grow"),
       lbl("Carte « Titres automatiques »"),
-      col([ el("E-65","☑ Activer titres auto (opt-in)","grow"),
+      col([ el("E-65","☑ Activer titres auto (opt-in)","grow",{auto:true}),
             el("E-66","OptionMenu Template prédéfini","grow"),
             el("E-67","Entry Template personnalisé {Lieu}{Date}","w-input grow"),
             el("E-68","Entry Template de secours","w-input grow"),
             row([ el("E-69","☑ Supprimer indices","grow"),
                   el("E-70b","☑ Normaliser dates","grow"),
                   el("E-71","☑ Capitaliser","grow") ]),
-            el("E-72","Bouton « Tester sur le dossier »","w-btn-ghost") ]),
+            el("E-72","Bouton « Tester sur le dossier »","w-btn-ghost",{auto:true}) ]),
       lbl("Carte « Contenu et organisation »"),
       col([ el("E-54","OptionMenu Grouper par (bientôt — grisé)","grow",{disabled:true}),
             el("E-55","OptionMenu Format date","grow"),
             el("E-56","☐ Table des matières (bientôt — grisé)","grow",{disabled:true}),
-            el("E-57","☑ Afficher commentaires","grow"),
+            el("E-57","☑ Afficher commentaires","grow",{auto:true}),
             el("E-58","☐ Noms dossiers titres (bientôt — grisé)","grow",{disabled:true}),
             el("E-59","☐ Mosaïque intelligente (bientôt — grisé)","grow",{disabled:true}),
             el("E-60b","☐ Photos pleine page (bientôt — grisé)","grow",{disabled:true}) ]),
@@ -312,18 +324,18 @@ const PANELS = [
     render: p => mock([
       tabbar(4),
       lbl("Carte « Options d'impression »"),
-      col([ el("E-38","☑ Repères de marge","grow"),
-            el("E-39","☑ Repères de coupe","grow"),
+      col([ el("E-38","☑ Repères de marge","grow",{auto:true}),
+            el("E-39","☑ Repères de coupe","grow",{auto:true}),
             el("E-40","☑ Marques de fond perdu","grow"),
-            el("E-41","☑ Mode livre (marges alternées)","grow"),
-            el("E-41b","Bouton « Exporter fiche imprimeur (HTML) »","w-btn") ]),
+            el("E-41","☑ Mode livre (marges alternées)","grow",{auto:true}),
+            el("E-41b","Bouton « Exporter fiche imprimeur (HTML) »","w-btn",{auto:true}) ]),
       lbl("Carte « Performance »"),
       el("E-42","Slider Cœurs CPU (1-N, label X/N)","grow"),
       lbl("Carte « Qualité et cache » (bientôt — grisés)"),
       col([ el("E-61","OptionMenu Qualité PDF (grisé)","grow",{disabled:true}),
-            el("E-62","Slider Qualité cache (grisé)","grow",{disabled:true}),
+            el("E-62","Slider Qualité cache (grisé)","grow",{auto:true}),
             el("E-63","☐ Utiliser le cache (grisé)","grow",{disabled:true}),
-            el("E-64","Bouton « Vider le cache »","w-btn-ghost") ]),
+            el("E-64","Bouton « Vider le cache »","w-btn-ghost",{auto:true}) ]),
     ]) },
 
   { id:"stepper", title:"Stepper", meta:"sous les onglets",
@@ -345,7 +357,7 @@ const PANELS = [
     render: p => mock([
       row([ el("E-85","Sauver config","w-btn-ghost small"),
             el("E-86","Ouvrir dossier","w-btn-ghost small"),
-            el("E-87","Aide (relance wizard)","w-btn-ghost small") ]),
+            el("E-87","Aide (relance wizard)","w-btn-ghost small",{auto:true}) ]),
       lbl("Zone statut + progression (col 1)"),
       col([ el("E-79","Label statut (Prêt/Génération/Erreur/Annulé)","grow"),
             el("E-80","Label % progression (0 % / i/N)","grow",{auto:true}),

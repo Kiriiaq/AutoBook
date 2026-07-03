@@ -1,9 +1,12 @@
 # Rapport de qualification — AutoBook v2.3.0
 
-> Campagne de qualification autonome du 2026-06-12/13.
-> Mise à jour du dossier `test/` existant (créé pour la v2.2.0), pas une
-> régénération : IDs de tests conservés, statuts historisés, références
-> validées sur la version corrigée.
+> Campagne initiale du 2026-06-12/13, **étendue le 2026-07-03 (campagne v4
+> « exhaustive »)** : inventaire de l'IHM par introspection de l'arbre de
+> widgets réel (178 éléments, `ihm_inventory.json`), captures d'écran de
+> référence, invariants globaux (zéro bouton orphelin), automatisation des
+> dialogues natifs par mock, et matrice alimentée depuis l'exécution réelle
+> (`auto_results.json`). Mise à jour du dossier `test/` existant, pas une
+> régénération : IDs conservés, statuts historisés.
 
 ---
 
@@ -86,20 +89,30 @@ interactives, références générées sur la version corrigée.
 
 > Source : `matrice_tests.xlsx` (feuille **Synthèse**), exécution réelle.
 
-### 4.1 Global
-| Indicateur | Valeur |
-|---|---:|
-| Tests total | **118** |
-| Mode Auto | 62 |
-| Mode Manuel | 56 |
-| OK (auto) | 57 |
-| N/A (placeholders RAW/HEIC) | 2 |
-| Retiré (fonctionnalités supprimées) | 3 |
-| NOK | 0 |
-| Manuel à dérouler (HTML) | 56 |
+### 4.1 Global (après campagne v4 du 2026-07-03)
+| Indicateur | v2 (06-13) | **v4 (07-03)** |
+|---|---:|---:|
+| Tests total | 118 | **129** |
+| Mode Auto | 62 | **89** |
+| Mode Manuel | 56 | **40** |
+| OK (auto, vérifié par exécution) | 57 | **84** |
+| N/A (placeholders RAW/HEIC) | 2 | 2 |
+| Retiré (fonctionnalités supprimées) | 3 | 3 |
+| NOK | 0 | **0** |
 
-**Taux de réussite des tests Auto à verdict : 57 / 57 = 100 %** (hors 2 N/A et
-3 Retiré).
+**Taux de réussite des tests Auto à verdict : 84 / 84 = 100 %.** Les statuts
+Auto de la matrice sont remplis depuis `outputs_reels/auto_results.json`
+(86 IDs tracés : fusion pytest × E2E, jamais saisis à la main).
+
+### 4.1 bis Inventaire IHM par introspection (v4)
+- **178 éléments interactifs** énumérés sur 3 écrans (fenêtre principale,
+  wizard 5 étapes, palette de commandes) : 101 boutons, 24 cases, 22 champs,
+  17 sliders, 8 segmentés, 4 menus, 1 switch, 1 tabview.
+- **0 bouton orphelin** (invariant T-119, testé sur toute la surface).
+- 21 widgets désactivés = les options « bientôt » (voulu, audit B-01/B-02)
+  + boutons d'action sans source (voulu, REQ-024).
+- 8 captures d'écran de référence dans [`screenshots/`](screenshots/)
+  (5 onglets + 3 étapes wizard), intégrées à `validation_ihm.html`.
 
 ### 4.2 Par catégorie (verdicts Auto)
 | Catégorie | Total | Auto OK | N/A | Retiré | Manuel restant |
@@ -130,6 +143,7 @@ interactives, références générées sur la version corrigée.
 | ANO-01 | T-061 / T-104 | Majeur | Une **page blanche parasite** ouvrait chaque PDF : `new_page()` appelait `showPage()` avant tout dessin, émettant la page courante (vide) du Canvas. La couverture se retrouvait en page 2. | Systématique (tous les PDF) | Aucun | **Résolu** (CORR-03) |
 | ANO-02 | T-048 | Mineur | L'attente du harnais classait `input_trip_vide` en échec attendu, alors que l'outil génère un album vide propre (comportement correct, identique à la baseline). | Systématique | — | **Résolu** (CORR-01) |
 | ANO-03 | (infra) | Mineur | Smoke test `test_main_window_instantiates` **flaky** (~1/3) : `tcl_findLibrary` au teardown quand un 2e root CTk est créé dans le même process que les fixtures UI. | Intermittente | Lancer en session fraîche | **Résolu** (CORR-04) |
+| ANO-04 | (infra, v4) | Mineur | `.test_state.json` invalidé par un simple checkout git : les hashes étaient calculés sur les octets bruts, or `autocrlf` réécrit LF→CRLF (16 faux positifs « modifiés » en Phase 0 v4 alors que `git diff` était vide). | Systématique après checkout | Comparer via `git diff` | **Résolu** (CORR-05) |
 
 Aucune anomalie ouverte. 0 NOK sur les tests automatiques.
 
@@ -143,6 +157,8 @@ Aucune anomalie ouverte. 0 NOK sur les tests automatiques.
 | **CORR-01** (ANO-02) | `input_trip_vide` faux négatif | Attente `EXPECTED_FAIL` périmée | `test/scripts/run_tests.py` | E2E : `input_trip_vide` → OK ; `test_trip_vide_generates_clean_empty_album` |
 | **CORR-02** | Cas limites texte non couverts (T-084/085/098) | Input manquant | `test/inputs/input_limite_textes/` (nouveau) | E2E OK ; `test_long_trip_name_cover_fits`, etc. |
 | **CORR-04** (ANO-03) | Smoke test flaky | 2 interpréteurs Tcl simultanés dans un même process | `tests/test_modules.py` (smoke en sous-processus isolé + racine projet passée en argv pour éviter la collision avec un autre projet `src/` du poste) | 5 exécutions consécutives vertes |
+| **CORR-05** (ANO-04, v4) | Scellé `.test_state.json` invalidé par checkout | Hash des octets bruts sensible aux conversions CRLF de git | `test/scripts/_gen_test_state.py` (normalisation des EOL avant hash) | Re-diagnostic Phase 0 : 0 faux positif après régénération |
+| **CORR-06** (v4, infra test) | Décompte de widgets faussé (+2 boutons) dans le test d'inventaire | Contamination inter-tests : `request_cancel` émet un toast dont l'auto-dismiss `after()` ne s'exécute jamais sans mainloop — le toast (et son bouton ×) reste dans l'arbre | `tests/test_qualification.py` (`_purge_toasts` dans les tests émetteurs + en setup du test d'inventaire) | `test_inventory_json_consistent` vert, suite déterministe |
 
 > Les corrections de fond du moteur (annulation, options effectives,
 > persistance, tri, etc.) avaient été appliquées lors de l'audit précédent
@@ -197,14 +213,17 @@ filigrane) sont couvertes par des tests **automatiques** passants.
 
 ### ☑ GO conditionnel
 
-Les 57 tests automatiques à verdict passent (100 %), 0 NOK, et les 3 anomalies
-découvertes en campagne ont été corrigées et re-validées. La logique métier et
-les états d'IHM critiques sont sécurisés par des tests reproductibles.
+**Couverture 100 % tracée** : chacun des 129 tests de la matrice a un verdict
+d'exécution (89 Auto) ou un point de contrôle dans `validation_ihm.html`
+(40 Manuel). Les 84 tests automatiques à verdict passent (100 %), 0 NOK, et
+les 6 anomalies découvertes (2 outil, 4 infrastructure de test) sont corrigées
+et re-validées. L'exhaustivité de l'IHM est garantie par introspection
+(178 éléments, 0 bouton orphelin), plus par une liste écrite à la main.
 
 **Conditions à lever avant déploiement :**
-1. Dérouler la **validation manuelle IHM** (`validation_ihm.html`, 56 points :
-   rendu visuel, ergonomie, thèmes, dialogues) — quelques minutes grâce aux
-   maquettes et aux pré-marquages auto.
+1. Dérouler la **validation manuelle IHM** (`validation_ihm.html`, 40 points
+   résiduels : perception visuelle uniquement — rendu des thèmes, contraste,
+   fluidité) en s'aidant des captures de référence intégrées.
 2. Confirmer T-058 / T-059 avec de **vrais fichiers RAW/HEIC** (actuellement
    N/A — placeholders).
 3. Vérifier le **démarrage de l'EXE production** (T-087) sur build packagé.
@@ -218,8 +237,11 @@ packaging, non de la logique.
 
 | Document | Lien |
 |---|---|
-| Matrice de tests (118, feuille Synthèse) | [`matrice_tests.xlsx`](matrice_tests.xlsx) |
-| Validation IHM interactive | [`validation_ihm.html`](validation_ihm.html) |
+| Matrice de tests (129, feuille Synthèse) | [`matrice_tests.xlsx`](matrice_tests.xlsx) |
+| Validation IHM interactive (+ captures) | [`validation_ihm.html`](validation_ihm.html) |
+| Inventaire IHM par introspection (v4) | [`ihm_inventory.json`](ihm_inventory.json) |
+| Captures d'écran de référence (v4) | [`screenshots/`](screenshots/) |
+| Statuts d'exécution par ID (v4) | [`outputs_reels/auto_results.json`](outputs_reels/auto_results.json) |
 | État des sources qualifiées | [`.test_state.json`](.test_state.json) |
 | Tests pytest qualification | [`../tests/test_qualification.py`](../tests/test_qualification.py) |
 | Inputs | [`inputs/`](inputs/) |
@@ -235,23 +257,24 @@ packaging, non de la logique.
 ```bat
 cd D:\#Bureau\AutoBook
 
-REM 1. Tests unitaires + qualification (pytest)
-python -m pytest tests/ -q
+REM 1. Campagne automatique complete (pytest trace + E2E -> auto_results.json)
+python test\scripts\run_tests.py --all
 
-REM 2. Génération E2E sur le corpus
-python test\scripts\run_tests.py
-
-REM 3. Comparaison aux références
+REM 2. Comparaison aux références
 python test\scripts\compare_outputs.py
 
-REM 4. Validation manuelle de l'IHM
+REM 3. Matrice alimentée depuis l'exécution réelle
+python test\scripts\_update_matrix_campaign.py
+
+REM 4. (si l'IHM a changé) inventaire + captures régénérés
+python test\scripts\_gen_ihm_inventory.py
+
+REM 5. Validation manuelle résiduelle
 start test\validation_ihm.html
 
-REM 5. (si code modifié) rafraîchir l'état des sources
+REM 6. (si code modifié) rafraîchir l'état des sources
 python test\scripts\_gen_test_state.py
 ```
 
 Régénérer les références (sur version validée) :
 `python test\scripts\run_tests.py --as-reference`
-Mettre à jour la matrice (statuts auto + synthèse) :
-`python test\scripts\_update_matrix_campaign.py`

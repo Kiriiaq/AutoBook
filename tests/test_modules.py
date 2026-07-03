@@ -81,6 +81,7 @@ class TestSettings:
         assert abs(b - 0.0) < 0.001
 
     def test_save_and_load_roundtrip(self, tmp_path):
+        """T-073 : persistance settings — round-trip save/load fidele."""
         from src.config.settings import Settings
         s = Settings()
         s.theme_name = "Vintage"
@@ -290,6 +291,7 @@ class TestProjectLibrary:
         assert lib.get(new_p.id) is not None
 
     def test_save_load_roundtrip(self, tmp_path):
+        """T-074 : persistance bibliotheque — round-trip save/load fidele."""
         from src.core.project import BookProject, ProjectLibrary
         path = tmp_path / "p.json"
         lib = ProjectLibrary(path=path)
