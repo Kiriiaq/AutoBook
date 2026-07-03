@@ -119,6 +119,12 @@ src/core/fonts/Arial*.TTF
 !src/core/fonts/DejaVu*.ttf
 !src/core/fonts/LICENSE
 
+# Sauvegardes locales d'anciennes versions completes (v4 qualif) :
+# trop volumineuses pour l'historique GitHub (~70+ Mo chacune, polices
+# et corpus inclus). Conservees sur disque uniquement — cf. _archive/README.md
+_archive/AutoBook - Version*/
+_archive/AutoBook Polarstep*/
+
 # Claude Code
 .claude/
 tmpclaude-*

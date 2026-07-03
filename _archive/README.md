@@ -21,3 +21,11 @@ l'application.
 
 Pour réintégrer un élément : le déplacer vers son chemin d'origine et
 rebrancher les imports correspondants.
+
+## Sauvegardes de versions complètes (locales, non versionnées)
+
+Les dossiers `AutoBook Polarstep - Version 1.0 - 2025 12 03/` et
+`AutoBook - Version 2.2 - 2026 01 21/` sont des instantanés complets des
+anciennes versions, conservés **sur disque uniquement** (exclus de git :
+~70+ Mo chacun, polices et données incluses). L'historique de ces versions
+reste par ailleurs retraçable via les commits git antérieurs.
