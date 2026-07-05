@@ -853,9 +853,14 @@ class PDFGenerator:
         """Generate pages for a step with left-aligned content while maintaining vertical centering."""
         self.new_page()
 
-        # Calculer la largeur de contenu optimale (80% de la largeur de page)
-        content_width = self.width - (4 * self.MARGIN)
-        left_margin = 2 * self.MARGIN
+        # CORR-09 (qualification visuelle 2026-07-03) : les marges alternees
+        # du mode livre (current_left/right_margin, calculees dans new_page)
+        # etaient ecrites mais jamais lues -> le mode livre n'avait AUCUN
+        # effet. On les applique ici ; book_mode=False donne exactement les
+        # anciennes valeurs (MARGIN + MARGIN = 2*MARGIN de chaque cote).
+        left_margin = self.MARGIN + self.current_left_margin
+        content_width = (self.width - left_margin
+                         - (self.MARGIN + self.current_right_margin))
 
         # Ajouter une marge supplémentaire en haut de la page avant le titre
         self.y_position -= 2 * self.MARGIN
@@ -1602,15 +1607,21 @@ class PDFGenerator:
         try:
             image_path = self.get_supported_image_path(photo_path)
 
+            # CORR-09 : en mode livre, le bloc photo est decale vers
+            # l'exterieur de la page (gouttiere interieure plus large).
+            x += getattr(self, "_book_x_shift", 0.0)
+
             # ── 1. Ombre portee (avant l'image, pour qu'elle soit derriere) ──
             shadow = bool(getattr(self, "photo_shadow", False))
             if shadow:
                 self.doc.saveState()
+                # CORR-08 : couleur AVANT alpha (sinon setFillGray remet
+                # l'alpha a 1 et l'ombre est gris fonce opaque).
+                self.doc.setFillGray(0.2)
                 try:
                     self.doc.setFillAlpha(0.18)
                 except Exception:
                     pass
-                self.doc.setFillGray(0.2)
                 offset = 3.0
                 radius = float(getattr(self, "photo_border_radius", 0.0) or 0.0)
                 if radius > 0:
@@ -1691,6 +1702,11 @@ class PDFGenerator:
         else:
             self.current_left_margin = self.MARGIN
             self.current_right_margin = self.MARGIN
+
+        # CORR-09 : decalage horizontal du contenu photo vers l'exterieur
+        # (gouttiere de reliure). 0 si book_mode off -> aucun changement.
+        self._book_x_shift = (self.current_left_margin
+                              - self.current_right_margin) / 2
 
         self.y_position = self.height - self.MARGIN
 
@@ -1857,12 +1873,16 @@ class PDFGenerator:
                 fg_color = HexColor("#000000")
 
             self.doc.saveState()
+            # CORR-08 (qualification visuelle 2026-07-03) : setFillColor
+            # DOIT preceder setFillAlpha — ReportLab reapplique l'alpha de
+            # la couleur (1.0) lors de setFillColor, ce qui rendait le
+            # filigrane totalement opaque quelle que soit l'opacite choisie.
+            self.doc.setFillColor(fg_color)
             try:
                 self.doc.setFillAlpha(opacity)
                 self.doc.setStrokeAlpha(opacity)
             except Exception:
                 pass
-            self.doc.setFillColor(fg_color)
             self.doc.setFont(font_name, font_size)
 
             # Calcul du point d'ancrage selon la position choisie.

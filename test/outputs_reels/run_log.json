@@ -1,6 +1,6 @@
 {
-  "timestamp": "2026-07-03T09:01:35",
-  "total_elapsed_s": 2.88,
+  "timestamp": "2026-07-05T19:04:21",
+  "total_elapsed_s": 3.23,
   "summary": {
     "ok": 13,
     "fail_expected": 3,
@@ -11,7 +11,7 @@
     {
       "input": "Mon voyage 2026 — île",
       "status": "OK",
-      "elapsed_s": 0.56,
+      "elapsed_s": 0.62,
       "output": "outputs_reels\\Mon_voyage_2026___île.pdf",
       "size_mb": 0.05
     },
@@ -25,49 +25,49 @@
     {
       "input": "input_caracteres_speciaux",
       "status": "OK",
-      "elapsed_s": 0.07,
+      "elapsed_s": 0.08,
       "output": "outputs_reels\\input_caracteres_speciaux.pdf",
       "size_mb": 0.08
     },
     {
       "input": "input_japonais",
       "status": "OK",
-      "elapsed_s": 0.06,
+      "elapsed_s": 0.07,
       "output": "outputs_reels\\input_japonais.pdf",
       "size_mb": 0.04
     },
     {
       "input": "input_limite_textes",
       "status": "OK",
-      "elapsed_s": 0.1,
+      "elapsed_s": 0.17,
       "output": "outputs_reels\\input_limite_textes.pdf",
       "size_mb": 0.07
     },
     {
       "input": "input_nominal",
       "status": "OK",
-      "elapsed_s": 0.11,
+      "elapsed_s": 0.16,
       "output": "outputs_reels\\input_nominal.pdf",
       "size_mb": 0.21
     },
     {
       "input": "input_photos_heic",
       "status": "OK",
-      "elapsed_s": 0.03,
+      "elapsed_s": 0.04,
       "output": "outputs_reels\\input_photos_heic.pdf",
       "size_mb": 0.04
     },
     {
       "input": "input_photos_manquantes",
       "status": "OK",
-      "elapsed_s": 0.04,
+      "elapsed_s": 0.05,
       "output": "outputs_reels\\input_photos_manquantes.pdf",
       "size_mb": 0.06
     },
     {
       "input": "input_photos_raw",
       "status": "OK",
-      "elapsed_s": 0.05,
+      "elapsed_s": 0.04,
       "output": "outputs_reels\\input_photos_raw.pdf",
       "size_mb": 0.04
     },
@@ -116,7 +116,7 @@
     {
       "input": "input_volumineux",
       "status": "OK",
-      "elapsed_s": 1.68,
+      "elapsed_s": 1.82,
       "output": "outputs_reels\\input_volumineux.pdf",
       "size_mb": 3.53
     }

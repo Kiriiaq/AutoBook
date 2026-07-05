@@ -1,8 +1,8 @@
 {
   "tool": "AutoBook",
   "version": "2.3.0",
-  "qualified_at": "2026-07-03T09:29:15",
-  "git_commit": "04a95a8bd61311dc7c7fdc7cd01f2f916c0f0dc4",
+  "qualified_at": "2026-07-05T19:08:19",
+  "git_commit": "b8a90aa340a704bc2a41a723277d90ee350e395e",
   "source_count": 33,
   "files": {
     "src/__init__.py": {
@@ -46,9 +46,9 @@
       "mtime": "2026-06-13T22:05:34"
     },
     "src/core/pdf_generator.py": {
-      "sha256": "0b2c447a255d609a857a508f3553a17a9cf457e8bd0301976afc10cf53ce298b",
-      "size": 103883,
-      "mtime": "2026-06-13T22:05:34"
+      "sha256": "69e6f29d3828d8ef1f794c55d07d150822565ae96cfe13f1f1482b72dadd4c3b",
+      "size": 105188,
+      "mtime": "2026-07-03T14:24:18"
     },
     "src/core/project.py": {
       "sha256": "e28813103529dbe9ae1e27f30eda2d588c749d33f5c03ab87182b80a40f227bf",
@@ -106,9 +106,9 @@
       "mtime": "2026-06-13T22:05:34"
     },
     "src/ui/components/project_library.py": {
-      "sha256": "3fd045f75572bfef4a3d0e89bffc2e85c4127dbfb18449b4f6763134413e5d63",
-      "size": 18878,
-      "mtime": "2026-06-13T22:05:34"
+      "sha256": "8fb70f95a075b42255fb7ea3d3c8b1994be9fa32c2c170df52bf56d23b3e1460",
+      "size": 20322,
+      "mtime": "2026-07-03T14:41:14"
     },
     "src/ui/components/stepper.py": {
       "sha256": "6a904aeaab26401e79d755f1c2a6afa5951e65b6cf8e2d175ea2e6f45e904d9e",
@@ -166,9 +166,9 @@
       "mtime": "2026-06-13T22:05:34"
     },
     "build.py": {
-      "sha256": "6d4387ab5b5da8ed51cc426164d6edac93e25cf2d5c6bf1520f56814108809c4",
-      "size": 7203,
-      "mtime": "2026-06-13T22:05:34"
+      "sha256": "57acd5185eeffd346dc8410c1841fa5109aa5aaa36181f70e9b113874856d7fc",
+      "size": 9019,
+      "mtime": "2026-07-05T18:59:01"
     }
   }
 }

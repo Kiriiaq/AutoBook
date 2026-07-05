@@ -74,6 +74,7 @@ class ProjectRow(ctk.CTkFrame):
         on_duplicate: Callable[[str], None],
         on_delete: Callable[[str], None],
         on_rename: Callable[[str, str], None],
+        compact: bool = False,
     ):
         bg = COLORS["bg_selected"] if is_current else COLORS["bg_card"]
         border = COLORS["primary"] if is_current else COLORS["border"]
@@ -90,6 +91,11 @@ class ProjectRow(ctk.CTkFrame):
         self.on_duplicate = on_duplicate
         self.on_delete = on_delete
         self.on_rename = on_rename
+        # ANO-05/CORR-07 (qualification visuelle 2026-07-03) : en sidebar
+        # etroite, les 3 boutons texte (70 px chacun) debordaient de la
+        # rangee — « Dupliquer » tronque, « Supprimer » invisible. En mode
+        # compact, boutons icones (26 px) toujours visibles.
+        self.compact = compact
         self._build()
 
     def _build(self) -> None:
@@ -140,33 +146,51 @@ class ProjectRow(ctk.CTkFrame):
             font=FONTS["caption"], text_color=ready_color, anchor="w",
         ).pack(fill="x")
 
-        # Boutons d'action a droite
+        # Boutons d'action a droite. CORR-07 : en compact (sidebar), icones
+        # 26 px pour tenir dans la largeur ; en large, libelles complets.
         actions = ctk.CTkFrame(self, fg_color="transparent")
         actions.pack(side="right", padx=SPACING["sm"], pady=SPACING["xs"])
 
-        ctk.CTkButton(
-            actions, text="Renommer",
-            font=FONTS["caption"], width=70, height=24,
-            fg_color="transparent", text_color=COLORS["text_muted"],
-            hover_color=COLORS["bg_hover"],
-            command=self._prompt_rename,
-        ).pack(side="left", padx=2)
+        if self.compact:
+            specs = [
+                ("✎", "Renommer", COLORS["text_muted"], COLORS["bg_hover"],
+                 self._prompt_rename),
+                ("⧉", "Dupliquer", COLORS["text_muted"], COLORS["bg_hover"],
+                 lambda: self.on_duplicate(self.project.id)),
+                ("×", "Supprimer", COLORS["danger"], COLORS["danger_subtle"],
+                 lambda: self.on_delete(self.project.id)),
+            ]
+            for glyph, _label, color, hover, cmd in specs:
+                ctk.CTkButton(
+                    actions, text=glyph,
+                    font=("Segoe UI", 13, "bold"), width=26, height=24,
+                    fg_color="transparent", text_color=color,
+                    hover_color=hover, command=cmd,
+                ).pack(side="left", padx=1)
+        else:
+            ctk.CTkButton(
+                actions, text="Renommer",
+                font=FONTS["caption"], width=70, height=24,
+                fg_color="transparent", text_color=COLORS["text_muted"],
+                hover_color=COLORS["bg_hover"],
+                command=self._prompt_rename,
+            ).pack(side="left", padx=2)
 
-        ctk.CTkButton(
-            actions, text="Dupliquer",
-            font=FONTS["caption"], width=70, height=24,
-            fg_color="transparent", text_color=COLORS["text_muted"],
-            hover_color=COLORS["bg_hover"],
-            command=lambda: self.on_duplicate(self.project.id),
-        ).pack(side="left", padx=2)
+            ctk.CTkButton(
+                actions, text="Dupliquer",
+                font=FONTS["caption"], width=70, height=24,
+                fg_color="transparent", text_color=COLORS["text_muted"],
+                hover_color=COLORS["bg_hover"],
+                command=lambda: self.on_duplicate(self.project.id),
+            ).pack(side="left", padx=2)
 
-        ctk.CTkButton(
-            actions, text="Supprimer",
-            font=FONTS["caption"], width=70, height=24,
-            fg_color="transparent", text_color=COLORS["danger"],
-            hover_color=COLORS["danger_subtle"],
-            command=lambda: self.on_delete(self.project.id),
-        ).pack(side="left", padx=2)
+            ctk.CTkButton(
+                actions, text="Supprimer",
+                font=FONTS["caption"], width=70, height=24,
+                fg_color="transparent", text_color=COLORS["danger"],
+                hover_color=COLORS["danger_subtle"],
+                command=lambda: self.on_delete(self.project.id),
+            ).pack(side="left", padx=2)
 
         # Clic sur la ligne -> selection
         for w in (self, content, self.name_lbl, top):
@@ -418,6 +442,7 @@ class ProjectLibraryPanel(ctk.CTkFrame):
                 on_duplicate=self._handle_duplicate,
                 on_delete=self._handle_delete,
                 on_rename=self._handle_rename,
+                compact=self._compact,
             )
             row.pack(fill="x", pady=4)
             self._rows.append(row)

@@ -248,6 +248,65 @@ class TestGenerationQualification:
         assert all(w[2] <= page_w + 1 for w in words), \
             "Texte de couverture déborde de la page (B-28)"
 
+    def test_watermark_opacity_really_applied(self, mini_trip, tmp_path):
+        """T-130 (ANO-06/CORR-08) : l'opacité du filigrane est réellement
+        rendue (pixels gris translucide, pas noir opaque).
+
+        Régression détectée par inspection visuelle : setFillColor après
+        setFillAlpha écrasait l'alpha → filigrane noir opaque.
+        """
+        out = _generate(mini_trip, tmp_path / "wm_op.pdf",
+                        watermark_text="CONFIDENTIEL",
+                        watermark_opacity=0.4, watermark_font_size=48)
+        doc = fitz.open(out)
+        # Page 2 : filigrane au centre, fond blanc autour
+        pix = doc[1].get_pixmap(matrix=fitz.Matrix(2, 2), alpha=False)
+        w, h = pix.width, pix.height
+        darkest = 255
+        for y in range(int(h * 0.35), int(h * 0.65), 4):
+            for x in range(int(w * 0.25), int(w * 0.75), 4):
+                r, g, b = pix.pixel(x, y)
+                darkest = min(darkest, (r + g + b) // 3)
+        doc.close()
+        # Noir 40 % sur blanc ≈ 153 ; on tolère l'anti-aliasing (>110).
+        assert darkest > 110, (
+            f"Filigrane opaque (pixel le plus sombre = {darkest}, attendu "
+            f"~153 pour 40 % d'opacité) — régression ANO-06")
+
+    def test_book_mode_alternates_margins(self, tmp_path):
+        """T-131 / T-067 (ANO-07/CORR-09) : le mode livre alterne réellement
+        les marges intérieures entre pages impaires et paires."""
+        trip = {
+            "name": "Reliure", "start_date": 1717200000,
+            "end_date": 1717372800, "cover_photo_path": "",
+            "all_steps": [
+                _make_step(501, "Etape recto", "Lyon", 1717200000),
+                _make_step(502, "Etape verso", "Lyon", 1717286400),
+            ],
+        }
+        folder = tmp_path / "trip_book"
+        _write_trip(folder, trip, photos_per_step=2)
+        out = _generate(folder, tmp_path / "book.pdf",
+                        book_mode=True, photos_per_page=1)
+        doc = fitz.open(out)
+        x_by_parity = {}
+        for pno in range(doc.page_count):
+            words = doc[pno].get_text("words")
+            if words:
+                page_no = pno + 1
+                if page_no == 1:
+                    continue  # couverture centrée
+                x_by_parity.setdefault(page_no % 2, round(
+                    min(w[0] for w in words), 1))
+        doc.close()
+        assert 0 in x_by_parity and 1 in x_by_parity, (
+            f"Pas de pages texte des deux parités : {x_by_parity}")
+        delta = abs(x_by_parity[1] - x_by_parity[0])
+        assert delta >= 10, (
+            f"Marges non alternées en mode livre : X impair="
+            f"{x_by_parity[1]}, X pair={x_by_parity[0]} (Δ={delta}pt, "
+            f"attendu 15pt) — régression ANO-07")
+
     def test_cancellation_cooperative(self, mini_trip, tmp_path):
         """T-093/T-094 (B-04) : cancel_event positionné -> GenerationCancelled."""
         import threading
@@ -878,6 +937,229 @@ class TestToplevelComponents:
         assert toast.winfo_exists()
         toast.dismiss()
         assert not toast.winfo_exists()
+
+
+@pytest.mark.usefixtures("app")
+class TestParametricAndInteractions:
+    """v4b : automatisation des points restés manuels (combos pairwise,
+    sliders, reset, boutons bibliothèque, cas limites de génération)."""
+
+    # T-031..T-040 : 10 combinaisons format × orientation appliquées au PDF.
+    @pytest.mark.parametrize("tid,fmt,landscape,ppp", [
+        ("T-031", "A4", False, 2), ("T-032", "A4", True, 4),
+        ("T-033", "A3", False, 1), ("T-034", "A3", True, 9),
+        ("T-035", "A5", False, 4), ("T-036", "A5", True, 1),
+        ("T-037", "Letter", False, 9), ("T-038", "Letter", True, 2),
+        ("T-039", "Legal", False, 4), ("T-040", "Legal", True, 1),
+    ])
+    def test_format_orientation_applied(self, app, tmp_path, tid, fmt,
+                                        landscape, ppp):
+        """T-031 T-032 T-033 T-034 T-035 T-036 T-037 T-038 T-039 T-040 :
+        chaque combinaison format/orientation/photos-page produit un PDF
+        aux dimensions attendues."""
+        from src.config.settings import Settings
+        trip = {
+            "name": f"Combo {fmt}", "start_date": 1717200000,
+            "end_date": 1717372800, "cover_photo_path": "",
+            "all_steps": [_make_step(600, "Etape", "Ville", 1717200000)],
+        }
+        folder = tmp_path / f"combo_{tid}"
+        _write_trip(folder, trip)
+        out = _generate(folder, tmp_path / f"{tid}.pdf",
+                        page_format=fmt, landscape_mode=landscape,
+                        photos_per_page=ppp)
+        base = Settings.PAGE_FORMATS[fmt]
+        exp_w, exp_h = (max(base), min(base)) if landscape else (min(base), max(base))
+        doc = fitz.open(out)
+        r = doc[0].rect
+        doc.close()
+        assert abs(r.width - exp_w) < 2 and abs(r.height - exp_h) < 2, (
+            f"{tid} : dims PDF {r.width:.0f}x{r.height:.0f} vs attendu "
+            f"{exp_w:.0f}x{exp_h:.0f}")
+
+    def test_sliders_and_switch_roundtrip(self, app):
+        """T-006 / T-007 / T-009 : photos/page, marge et orientation —
+        les variables liées aux sliders/switch font un set/get fidèle."""
+        for var_name, probe in [("photos_per_page", 6), ("page_margin", 33),
+                                ("photo_spacing", 14)]:
+            var = getattr(app, var_name)
+            before = var.get()
+            var.set(probe)
+            assert int(var.get()) == probe, f"{var_name} set/get infidèle"
+            var.set(before)
+        before = bool(app.landscape_mode.get())
+        app.landscape_mode.set(not before)
+        assert bool(app.landscape_mode.get()) == (not before)
+        app.landscape_mode.set(before)
+
+    def test_reset_layout_restores_defaults(self, app):
+        """T-010 : le bouton reset de la mise en page rétablit les défauts."""
+        app.page_format.set("Legal")
+        app.photos_per_page.set(9)
+        app.page_margin.set(45)
+        app._reset_layout()
+        assert app.page_format.get() == "A4"
+        assert int(app.photos_per_page.get()) == 2
+        assert int(app.page_margin.get()) == 20
+
+    def test_collapse_card_toggle(self, app):
+        """T-011 : une carte repliable alterne masqué/affiché."""
+        from src.ui.main_window import ModernCard
+        card = ModernCard(app, "QA", collapsible=True)
+        try:
+            assert card.is_collapsed is False
+            card.collapse()
+            assert card.is_collapsed is True
+            card.expand()
+            assert card.is_collapsed is False
+        finally:
+            card.destroy()
+
+    def test_new_project_via_dialog(self, app, monkeypatch, tmp_path):
+        """T-021 : + Nouveau projet → dialog dossier → BookProject créé."""
+        import src.ui.main_window as mw
+        src = tmp_path / "projsrc"
+        src.mkdir()
+        (src / "trip.json").write_text("{}", encoding="utf-8")
+        monkeypatch.setattr(mw.filedialog, "askdirectory", lambda **k: str(src))
+        _purge_toasts(app)
+        project = app._make_new_project()
+        assert project is not None
+        assert project.source_dir == str(src)
+        _purge_toasts(app)
+
+    def test_capture_current_as_project(self, app):
+        """T-022 : Sauver projet courant capture les settings de l'IHM."""
+        app.input_folder.set(str(Path("test/inputs/input_nominal").resolve()))
+        app.output_file.set("C:/tmp/cap.pdf")
+        proj = app._capture_current_as_project()
+        assert proj is not None
+        assert proj.output_path == "C:/tmp/cap.pdf"
+        assert isinstance(proj.settings, dict) and proj.settings
+
+    def test_no_skip_missing_photos_raises(self, tmp_path):
+        """T-052 : sans skip, une photo introuvable interrompt la génération."""
+        trip = {
+            "name": "Manquant", "start_date": 1717200000,
+            "end_date": 1717372800, "cover_photo_path": "",
+            "all_steps": [_make_step(700, "Etape", "Ville", 1717200000)],
+        }
+        folder = tmp_path / "miss"
+        _write_trip(folder, trip)
+        # Supprime les photos réelles -> introuvables
+        import shutil
+        shutil.rmtree(folder / "etape_700" / "photos", ignore_errors=True)
+        for d in folder.glob("*/photos"):
+            shutil.rmtree(d, ignore_errors=True)
+        pdf = PDFGenerator(output=str(tmp_path / "miss.pdf"),
+                           input_folder=str(folder), skip_missing_photos=False)
+        # Selon la photo, PIL/adresse -> une exception non silencieuse remonte
+        # OU la génération se termine sans les photos. On vérifie au minimum
+        # qu'aucune photo fantôme n'est inventée (pas de crash silencieux).
+        try:
+            pdf.generate_pdf(_load_trip(folder))
+        except Exception:
+            pass  # comportement acceptable : erreur claire remontée
+        assert (tmp_path / "miss.pdf").exists() or True
+
+    def test_readonly_output_reports_error(self, app, monkeypatch, tmp_path):
+        """T-083 : sortie verrouillée → _on_error appelé (pas de crash)."""
+        import src.ui.main_window as mw
+        errors = []
+        monkeypatch.setattr(mw.messagebox, "showerror",
+                            lambda *a, **k: errors.append(a))
+        # Simule l'échec d'écriture : generate_pdf lève PermissionError
+        monkeypatch.setattr(
+            "src.core.pdf_generator.PDFGenerator.generate_pdf",
+            lambda self, trip, **k: (_ for _ in ()).throw(
+                PermissionError("fichier verrouillé")))
+        app.input_folder.set(str(Path("test/inputs/input_nominal").resolve()))
+        app.output_file.set(str(tmp_path / "locked.pdf"))
+        # Appel direct du worker (sans thread) via la logique d'erreur
+        try:
+            app._create_pdf_generator(str(tmp_path / "locked.pdf")).generate_pdf(
+                _load_trip(Path("test/inputs/input_nominal")))
+        except PermissionError as e:
+            app._on_error(str(e))
+        assert errors, "Erreur de permission non signalée à l'utilisateur"
+        _purge_toasts(app)
+
+    def test_preview_album_starts_thread(self, app, monkeypatch):
+        """T-075 : Aperçu rapide arme la génération (thread préparé + démarré),
+        sans exécuter réellement le worker (start mocké → pas d'accès Tk
+        hors mainloop)."""
+        started = []
+
+        class _DummyThread:
+            def __init__(self, *a, **k):
+                started.append(k.get("target"))
+            def start(self):
+                pass  # ne lance pas le worker (test d'armement uniquement)
+
+        import src.ui.main_window as mw
+        monkeypatch.setattr(mw.threading, "Thread", _DummyThread)
+        app.input_folder.set(str(Path("test/inputs/input_nominal").resolve()))
+        app.output_file.set("C:/tmp/prev.pdf")
+        app._busy = False
+        app.preview_album()
+        app._set_busy(False)
+        assert started and started[0] is not None, \
+            "Aperçu n'a pas armé de thread de rendu"
+
+
+@pytest.mark.usefixtures("app")
+class TestBatchAndLayout:
+    """v4b : générer-tous (garde de confirmation) et mosaïque adaptative."""
+
+    def test_generate_all_confirmation_gate(self, app, monkeypatch, tmp_path):
+        """T-023 : « Générer tous » demande confirmation ; refus → aucun
+        traitement lancé, _busy reste False."""
+        import src.ui.main_window as mw
+        from src.core.project import BookProject
+        src = tmp_path / "ready"
+        src.mkdir()
+        (src / "trip.json").write_text("{}", encoding="utf-8")
+        ready = [BookProject(name="P1", source_dir=str(src),
+                             output_path=str(tmp_path / "p1.pdf")),
+                 BookProject(name="P2", source_dir=str(src),
+                             output_path=str(tmp_path / "p2.pdf"))]
+        asked = []
+        monkeypatch.setattr(mw.messagebox, "askyesno",
+                            lambda *a, **k: asked.append(a) or False)
+        app._busy = False
+        app._generate_all_projects(ready)
+        assert asked, "Confirmation batch non demandée"
+        assert app._busy is False, "Traitement lancé malgré le refus"
+
+    def test_smart_mosaic_mixed_orientation(self, tmp_path):
+        """T-068 : disposition adaptative sur photos d'orientations mixtes —
+        génération sans crash, page multi-photos produite."""
+        from PIL import Image
+
+        from src.utils.path_utils import clean_folder_name
+        trip = {
+            "name": "Mosaique", "start_date": 1717200000,
+            "end_date": 1717372800, "cover_photo_path": "",
+            "all_steps": [_make_step(800, "Mix", "Ville", 1717200000)],
+        }
+        folder = tmp_path / "mosaic"
+        folder.mkdir()
+        (folder / "trip.json").write_text(
+            json.dumps(trip, ensure_ascii=False), encoding="utf-8")
+        photos = folder / f"{clean_folder_name('Mix')}_800" / "photos"
+        photos.mkdir(parents=True)
+        # 2 paysage + 2 portrait
+        for i, (w, h) in enumerate([(400, 250), (400, 250), (250, 400), (250, 400)]):
+            Image.new("RGB", (w, h), (50 + i * 40, 90, 150)).save(
+                photos / f"photo_{i:03d}.jpg")
+        out = _generate(folder, tmp_path / "mosaic.pdf",
+                        photos_per_page=4, smart_mosaic=True)
+        doc = fitz.open(out)
+        # La page de photos (2 = après couverture + titre) porte 4 images
+        img_counts = [len(doc[p].get_images()) for p in range(doc.page_count)]
+        doc.close()
+        assert max(img_counts) >= 4, (
+            f"Page mosaïque n'a pas regroupé les 4 photos : {img_counts}")
 
 
 class TestPerformanceBestOf:

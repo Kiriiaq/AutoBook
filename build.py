@@ -2,15 +2,23 @@
 """Build AutoBook executable with PyInstaller.
 
 Usage:
-    python build.py                # Full build, no console (production)
+    python build.py                # Full onefile, no console (production)
+    python build.py --dir          # Full ONEDIR, no console (RECOMMANDE livraison)
     python build.py --light        # Light onefile, no console (production)
     python build.py --debug        # Full build, console kept (debug)
     python build.py --all          # Build BOTH : light onefile no-console + debug
 
 Notes:
+    - --dir : distribution ONEDIR (dossier dist/<nom>/ avec l'exe + les DLL a
+      cote). CORRECTIF de l'erreur "Failed to load Python DLL ..._MEIxxxx\\
+      python311.dll / LoadLibrary" (T-087) : le mode onefile re-extrait les
+      DLL natives dans %TEMP% a chaque lancement, ce qui echoue si un
+      antivirus, les droits sur %TEMP% ou le mapping memoire l'interdisent.
+      Onedir ne fait AUCUNE extraction runtime -> lancement fiable.
+      Livrer le dossier entier (zippe), lancer dist/<nom>/<nom>.exe.
     - --light : exclut les libs lourdes, exige Python + deps sur la machine cible
     - --debug : garde la console noire ouverte (utile pour voir les stacktraces)
-    - sans flag : build "full" complet, sans console (recommande pour livraison)
+    - sans flag : onefile "full" complet, sans console
 """
 
 import argparse
@@ -75,12 +83,15 @@ def _output_suffix(light: bool, debug: bool) -> str:
     return ("-" + "-".join(parts)) if parts else ""
 
 
-def build(light: bool = False, debug: bool = False) -> Path:
+def build(light: bool = False, debug: bool = False,
+          onedir: bool = False) -> Path:
     """Construit un executable PyInstaller.
 
     Args:
         light: si True, exclut les libs lourdes (necessite Python sur la cible)
         debug: si True, garde la fenetre console (utile pour stack-traces live)
+        onedir: si True, distribution ONEDIR (dossier) au lieu de onefile —
+            corrige l'erreur de chargement de python311.dll (T-087).
 
     Returns:
         Le chemin de l'executable produit.
@@ -107,9 +118,14 @@ def build(light: bool = False, debug: bool = False) -> Path:
     #           sys.stdout/sys.stderr a un StringIO si ils sont None.
     console_flag = "--console" if debug else "--windowed"
 
+    # onedir (--onedir) evite la re-extraction runtime des DLL natives dans
+    # %TEMP% (cause de l'echec LoadLibrary python311.dll) ; onefile reste
+    # le defaut pour un livrable en un seul fichier.
+    package_flag = "--onedir" if onedir else "--onefile"
+
     cmd = [
         sys.executable, "-m", "PyInstaller",
-        "--onefile", console_flag,
+        package_flag, console_flag,
         "--name", output_name,
         "--distpath", str(dist_dir),
         "--workpath", str(variant_build),
@@ -160,10 +176,19 @@ def build(light: bool = False, debug: bool = False) -> Path:
     if spec_file.exists():
         spec_file.unlink()
 
-    exe = dist_dir / f"{output_name}.exe"
+    # onedir : l'exe est dans dist/<output_name>/<output_name>.exe
+    # onefile : l'exe est directement dist/<output_name>.exe
+    exe = (dist_dir / output_name / f"{output_name}.exe" if onedir
+           else dist_dir / f"{output_name}.exe")
     if result.returncode == 0 and exe.exists():
-        size = exe.stat().st_size / (1024 * 1024)
-        print(f"[build.py] OK  : {exe.name} ({size:.1f} MB)")
+        if onedir:
+            folder = dist_dir / output_name
+            size = sum(f.stat().st_size for f in folder.rglob("*")) / (1024 * 1024)
+            print(f"[build.py] OK  : {folder.name}/ (dossier, {size:.1f} MB) "
+                  f"-> lancer {exe.relative_to(dist_dir)}")
+        else:
+            size = exe.stat().st_size / (1024 * 1024)
+            print(f"[build.py] OK  : {exe.name} ({size:.1f} MB)")
         return exe
     else:
         print(f"[build.py] FAIL: {output_name} did not build")
@@ -172,6 +197,11 @@ def build(light: bool = False, debug: bool = False) -> Path:
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=f"Build {APP_NAME}")
+    parser.add_argument(
+        "--dir", dest="onedir", action="store_true",
+        help="Distribution ONEDIR (dossier) — corrige l'echec de chargement "
+             "de python311.dll au lancement (recommande pour la livraison).",
+    )
     parser.add_argument(
         "--light", action="store_true",
         help="Light onefile sans libs lourdes (Python + deps requis sur cible)",
@@ -195,4 +225,4 @@ if __name__ == "__main__":
         print(f"  - {exe_light}")
         print(f"  - {exe_debug}")
     else:
-        build(light=args.light, debug=args.debug)
+        build(light=args.light, debug=args.debug, onedir=args.onedir)

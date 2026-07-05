@@ -130,7 +130,10 @@ def main() -> int:
         print("Lancez d'abord : python test/scripts/run_tests.py --as-reference")
         return 2
 
-    reel_pdfs = sorted(OUTPUTS_REELS.glob("*.pdf"))
+    # v4b : les visual_*.pdf sont des artefacts de preuve de la
+    # campagne d'inspection visuelle (pas des cas E2E) — exclus.
+    reel_pdfs = sorted(p for p in OUTPUTS_REELS.glob("*.pdf")
+                       if not p.name.startswith("visual_"))
     if not reel_pdfs:
         print("Aucun PDF reel a comparer.")
         return 0

@@ -89,20 +89,43 @@ interactives, références générées sur la version corrigée.
 
 > Source : `matrice_tests.xlsx` (feuille **Synthèse**), exécution réelle.
 
-### 4.1 Global (après campagne v4 du 2026-07-03)
-| Indicateur | v2 (06-13) | **v4 (07-03)** |
-|---|---:|---:|
-| Tests total | 118 | **129** |
-| Mode Auto | 62 | **89** |
-| Mode Manuel | 56 | **40** |
-| OK (auto, vérifié par exécution) | 57 | **84** |
-| N/A (placeholders RAW/HEIC) | 2 | 2 |
-| Retiré (fonctionnalités supprimées) | 3 | 3 |
-| NOK | 0 | **0** |
+### 4.1 Global (campagnes successives)
+| Indicateur | v2 (06-13) | v4 (07-03) | **v4b (07-05)** |
+|---|---:|---:|---:|
+| Tests total | 118 | 129 | **129** |
+| Auto — exécution (pytest+E2E) | 62 | 89 | **112** |
+| Auto — inspection visuelle IA | — | — | **12** |
+| Manuel irréductible | 56 | 40 | **5** |
+| OK | 57 | 96 | **119** |
+| N/A (placeholders RAW/HEIC) | 2 | 2 | 2 |
+| Retiré (fonctions supprimées) | 3 | 3 | 3 |
+| NOK | 0 | 0 | **0** |
 
-**Taux de réussite des tests Auto à verdict : 84 / 84 = 100 %.** Les statuts
-Auto de la matrice sont remplis depuis `outputs_reels/auto_results.json`
-(86 IDs tracés : fusion pytest × E2E, jamais saisis à la main).
+**Couverture 100 % avec verdict machine/IA sur 124/129 tests.** Les statuts
+Auto sont remplis depuis `outputs_reels/auto_results.json` (fusion pytest ×
+E2E, 111 IDs tracés, jamais saisis à la main). Les 12 points « Auto (visuel
+IA) » ont été validés par inspection des captures produites par
+`_visual_campaign.py`.
+
+**Campagne v4b — validation par inspection visuelle IA (2026-07-05).**
+La contrainte « perception humaine » a été levée là où c'était possible :
+19 preuves images ont été générées (états IHM réels + pages PDF rasterisées)
+puis **examinées visuellement**. Cela a permis (a) de valider 12 points
+auparavant manuels (thèmes, filigrane, style photos, repères pro, glyphes
+CJK/thaï/arabe, wizard, bibliothèque, responsive 1024×600), et (b) de
+**détecter 3 régressions de rendu** invisibles aux tests textuels :
+- **ANO-06** : filigrane rendu **opaque** au lieu de translucide.
+- **ANO-07** : le **mode livre n'alternait pas** les marges (sans effet).
+- **ANO-05** : en bibliothèque compacte, les boutons Dupliquer/Supprimer
+  étaient **tronqués/hors cadre**.
+Les trois sont corrigées (CORR-07/08/09) et re-verrouillées par des tests
+automatiques par pixel / position (T-130, T-131).
+
+**5 points restent manuels** (ni automatisables ni inspectables sur image
+fixe) : T-012 (apparition réelle du tooltip au survol), T-081 (batch avec
+1 projet KO — worker Tk multithread), T-088 (débounce 300 ms de l'aperçu —
+timing), T-091 (fuite mémoire sur 5 générations — monitoring), T-099
+(fermeture de la fenêtre pendant génération — process).
 
 ### 4.1 bis Inventaire IHM par introspection (v4)
 - **178 éléments interactifs** énumérés sur 3 écrans (fenêtre principale,
@@ -144,8 +167,13 @@ Auto de la matrice sont remplis depuis `outputs_reels/auto_results.json`
 | ANO-02 | T-048 | Mineur | L'attente du harnais classait `input_trip_vide` en échec attendu, alors que l'outil génère un album vide propre (comportement correct, identique à la baseline). | Systématique | — | **Résolu** (CORR-01) |
 | ANO-03 | (infra) | Mineur | Smoke test `test_main_window_instantiates` **flaky** (~1/3) : `tcl_findLibrary` au teardown quand un 2e root CTk est créé dans le même process que les fixtures UI. | Intermittente | Lancer en session fraîche | **Résolu** (CORR-04) |
 | ANO-04 | (infra, v4) | Mineur | `.test_state.json` invalidé par un simple checkout git : les hashes étaient calculés sur les octets bruts, or `autocrlf` réécrit LF→CRLF (16 faux positifs « modifiés » en Phase 0 v4 alors que `git diff` était vide). | Systématique après checkout | Comparer via `git diff` | **Résolu** (CORR-05) |
+| ANO-05 | T-025/T-026 | Mineur | Bibliothèque en **sidebar compacte** : 3 boutons texte de 70 px chacun débordaient de la ligne — « Dupliquer » tronqué, « Supprimer » hors cadre (détecté à l'inspection de la capture 26). | Systématique (sidebar) | Élargir la fenêtre | **Résolu** (CORR-07) |
+| ANO-06 | T-042/T-065 | Majeur | **Filigrane opaque** : `setFillColor` appelé après `setFillAlpha` réappliquait l'alpha 1.0 de la couleur → le filigrane masquait le contenu au lieu d'être translucide (détecté à l'inspection de la capture 32). | Systématique | Aucun | **Résolu** (CORR-08) |
+| ANO-07 | T-067 | Majeur | **Mode livre sans effet** : les marges alternées `current_left/right_margin` étaient calculées mais jamais lues → aucune gouttière de reliure (détecté par mesure des positions dans le PDF). | Systématique | Aucun | **Résolu** (CORR-09) |
+| ANO-08 | T-087 | Bloquant | **EXE onefile ne se lance pas** : `Failed to load Python DLL _MEI…\python311.dll / LoadLibrary` — le bootloader onefile ré-extrait les DLL natives dans `%TEMP%` à chaque lancement, extraction bloquée sur le poste. | Systématique (onefile) | — | **Résolu** (CORR-10) |
 
-Aucune anomalie ouverte. 0 NOK sur les tests automatiques.
+Aucune anomalie ouverte. 0 NOK. 8 anomalies détectées sur l'ensemble des
+campagnes (audit compris), toutes corrigées et re-validées.
 
 ---
 
@@ -159,6 +187,10 @@ Aucune anomalie ouverte. 0 NOK sur les tests automatiques.
 | **CORR-04** (ANO-03) | Smoke test flaky | 2 interpréteurs Tcl simultanés dans un même process | `tests/test_modules.py` (smoke en sous-processus isolé + racine projet passée en argv pour éviter la collision avec un autre projet `src/` du poste) | 5 exécutions consécutives vertes |
 | **CORR-05** (ANO-04, v4) | Scellé `.test_state.json` invalidé par checkout | Hash des octets bruts sensible aux conversions CRLF de git | `test/scripts/_gen_test_state.py` (normalisation des EOL avant hash) | Re-diagnostic Phase 0 : 0 faux positif après régénération |
 | **CORR-06** (v4, infra test) | Décompte de widgets faussé (+2 boutons) dans le test d'inventaire | Contamination inter-tests : `request_cancel` émet un toast dont l'auto-dismiss `after()` ne s'exécute jamais sans mainloop — le toast (et son bouton ×) reste dans l'arbre | `tests/test_qualification.py` (`_purge_toasts` dans les tests émetteurs + en setup du test d'inventaire) | `test_inventory_json_consistent` vert, suite déterministe |
+| **CORR-07** (ANO-05, v4b) | Boutons Dupliquer/Supprimer tronqués en sidebar | 3 boutons texte 70 px dans une largeur ~280 px | `src/ui/components/project_library.py` (`ProjectRow` : boutons icônes 26 px en mode `compact`) | Capture 26 régénérée : 3 icônes ✎/⧉/× visibles ; T-025/T-026 validés visuellement |
+| **CORR-08** (ANO-06, v4b) | Filigrane opaque | Ordre `setFillAlpha` → `setFillColor` (ReportLab réapplique l'alpha de la couleur) | `src/core/pdf_generator.py` (`draw_watermark`, ombre photo : couleur **avant** alpha) | `test_watermark_opacity_really_applied` (pixel le plus sombre > 110) ; capture 32 grise |
+| **CORR-09** (ANO-07, v4b) | Mode livre sans effet | `current_left/right_margin` jamais consommées | `src/core/pdf_generator.py` (`generate_step_pages` lit les marges ; `_book_x_shift` décale les photos) | `test_book_mode_alternates_margins` (Δ ≥ 10 pt entre pages paires/impaires) |
+| **CORR-10** (ANO-08, v4b) | EXE onefile ne démarre pas | Ré-extraction runtime des DLL natives dans `%TEMP%` | `build.py` (option `--dir` = distribution **onedir**, aucune extraction) | EXE onedir lancé : `python311.dll` chargée depuis `_internal/`, process stable 6 s+, aucun `_MEI` |
 
 > Les corrections de fond du moteur (annulation, options effectives,
 > persistance, tri, etc.) avaient été appliquées lors de l'audit précédent
@@ -213,23 +245,27 @@ filigrane) sont couvertes par des tests **automatiques** passants.
 
 ### ☑ GO conditionnel
 
-**Couverture 100 % tracée** : chacun des 129 tests de la matrice a un verdict
-d'exécution (89 Auto) ou un point de contrôle dans `validation_ihm.html`
-(40 Manuel). Les 84 tests automatiques à verdict passent (100 %), 0 NOK, et
-les 6 anomalies découvertes (2 outil, 4 infrastructure de test) sont corrigées
-et re-validées. L'exhaustivité de l'IHM est garantie par introspection
-(178 éléments, 0 bouton orphelin), plus par une liste écrite à la main.
+**Couverture 100 %** : chacun des 129 tests a un verdict. **124/129 vérifiés
+par machine ou par inspection visuelle IA** (112 exécution + 12 visuel),
+**0 NOK**, 2 N/A (placeholders), 3 Retiré. Les **8 anomalies** découvertes sur
+l'ensemble des campagnes (dont l'échec bloquant de l'EXE et 3 régressions de
+rendu invisibles aux tests textuels) sont **toutes corrigées et re-validées**,
+les régressions de rendu étant désormais verrouillées par des tests par pixel
+et par position. L'exhaustivité de l'IHM est garantie par introspection de
+l'arbre réel (178 éléments interactifs, **0 bouton orphelin**).
 
-**Conditions à lever avant déploiement :**
-1. Dérouler la **validation manuelle IHM** (`validation_ihm.html`, 40 points
-   résiduels : perception visuelle uniquement — rendu des thèmes, contraste,
-   fluidité) en s'aidant des captures de référence intégrées.
-2. Confirmer T-058 / T-059 avec de **vrais fichiers RAW/HEIC** (actuellement
-   N/A — placeholders).
-3. Vérifier le **démarrage de l'EXE production** (T-087) sur build packagé.
+**Conditions résiduelles (non bloquantes) :**
+1. **5 points manuels irréductibles** (T-012 tooltip, T-081 batch KO, T-088
+   débounce, T-091 mémoire, T-099 fermeture pendant génération) : timing /
+   threading / monitoring non reproductibles sur image fixe.
+2. Confirmer T-058 / T-059 avec de **vrais fichiers RAW/HEIC** (N/A —
+   placeholders).
+3. **Livrer l'EXE en onedir** (`python build.py --dir` → dossier
+   `dist/AutoBook-2.3.0/`) — pas l'ancien onefile — et confirmer le lancement
+   sur le poste utilisateur (hors antivirus).
 
-Aucune condition bloquante : les points restants relèvent du visuel et du
-packaging, non de la logique.
+La logique métier, le rendu PDF et les états d'IHM critiques sont sécurisés
+par des tests reproductibles. Le blocage EXE (ANO-08) est levé côté build.
 
 ---
 

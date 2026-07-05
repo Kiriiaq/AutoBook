@@ -1,8 +1,8 @@
 {
- "generated_at": "2026-07-03T09:01:35",
+ "generated_at": "2026-07-05T19:04:21",
  "counts": {
-  "ids_total": 86,
-  "ok": 86,
+  "ids_total": 111,
+  "ok": 111,
   "nok": 0
  },
  "results": {
@@ -22,6 +22,36 @@
    "status": "OK",
    "evidence": [
     "pytest tests/test_qualification.py::TestDialogAutomation::test_browse_cover_updates_var [passed]"
+   ]
+  },
+  "T-006": {
+   "status": "OK",
+   "evidence": [
+    "pytest tests/test_qualification.py::TestParametricAndInteractions::test_sliders_and_switch_roundtrip [passed]"
+   ]
+  },
+  "T-007": {
+   "status": "OK",
+   "evidence": [
+    "pytest tests/test_qualification.py::TestParametricAndInteractions::test_sliders_and_switch_roundtrip [passed]"
+   ]
+  },
+  "T-009": {
+   "status": "OK",
+   "evidence": [
+    "pytest tests/test_qualification.py::TestParametricAndInteractions::test_sliders_and_switch_roundtrip [passed]"
+   ]
+  },
+  "T-010": {
+   "status": "OK",
+   "evidence": [
+    "pytest tests/test_qualification.py::TestParametricAndInteractions::test_reset_layout_restores_defaults [passed]"
+   ]
+  },
+  "T-011": {
+   "status": "OK",
+   "evidence": [
+    "pytest tests/test_qualification.py::TestParametricAndInteractions::test_collapse_card_toggle [passed]"
    ]
   },
   "T-014": {
@@ -67,6 +97,24 @@
     "pytest tests/test_qualification.py::TestIHMQualification::test_all_shortcuts_bound [passed]"
    ]
   },
+  "T-021": {
+   "status": "OK",
+   "evidence": [
+    "pytest tests/test_qualification.py::TestParametricAndInteractions::test_new_project_via_dialog [passed]"
+   ]
+  },
+  "T-022": {
+   "status": "OK",
+   "evidence": [
+    "pytest tests/test_qualification.py::TestParametricAndInteractions::test_capture_current_as_project [passed]"
+   ]
+  },
+  "T-023": {
+   "status": "OK",
+   "evidence": [
+    "pytest tests/test_qualification.py::TestBatchAndLayout::test_generate_all_confirmation_gate [passed]"
+   ]
+  },
   "T-024": {
    "status": "OK",
    "evidence": [
@@ -90,6 +138,156 @@
    "evidence": [
     "pytest tests/test_qualification.py::TestIHMQualification::test_all_shortcuts_bound [passed]",
     "pytest tests/test_qualification.py::TestDialogAutomation::test_save_config_writes_file [passed]"
+   ]
+  },
+  "T-031": {
+   "status": "OK",
+   "evidence": [
+    "pytest tests/test_qualification.py::TestParametricAndInteractions::test_format_orientation_applied[T-031-A4-False-2] [passed]",
+    "pytest tests/test_qualification.py::TestParametricAndInteractions::test_format_orientation_applied[T-032-A4-True-4] [passed]",
+    "pytest tests/test_qualification.py::TestParametricAndInteractions::test_format_orientation_applied[T-033-A3-False-1] [passed]",
+    "pytest tests/test_qualification.py::TestParametricAndInteractions::test_format_orientation_applied[T-034-A3-True-9] [passed]",
+    "pytest tests/test_qualification.py::TestParametricAndInteractions::test_format_orientation_applied[T-035-A5-False-4] [passed]",
+    "pytest tests/test_qualification.py::TestParametricAndInteractions::test_format_orientation_applied[T-036-A5-True-1] [passed]",
+    "pytest tests/test_qualification.py::TestParametricAndInteractions::test_format_orientation_applied[T-037-Letter-False-9] [passed]",
+    "pytest tests/test_qualification.py::TestParametricAndInteractions::test_format_orientation_applied[T-038-Letter-True-2] [passed]",
+    "pytest tests/test_qualification.py::TestParametricAndInteractions::test_format_orientation_applied[T-039-Legal-False-4] [passed]",
+    "pytest tests/test_qualification.py::TestParametricAndInteractions::test_format_orientation_applied[T-040-Legal-True-1] [passed]"
+   ]
+  },
+  "T-032": {
+   "status": "OK",
+   "evidence": [
+    "pytest tests/test_qualification.py::TestParametricAndInteractions::test_format_orientation_applied[T-031-A4-False-2] [passed]",
+    "pytest tests/test_qualification.py::TestParametricAndInteractions::test_format_orientation_applied[T-032-A4-True-4] [passed]",
+    "pytest tests/test_qualification.py::TestParametricAndInteractions::test_format_orientation_applied[T-033-A3-False-1] [passed]",
+    "pytest tests/test_qualification.py::TestParametricAndInteractions::test_format_orientation_applied[T-034-A3-True-9] [passed]",
+    "pytest tests/test_qualification.py::TestParametricAndInteractions::test_format_orientation_applied[T-035-A5-False-4] [passed]",
+    "pytest tests/test_qualification.py::TestParametricAndInteractions::test_format_orientation_applied[T-036-A5-True-1] [passed]",
+    "pytest tests/test_qualification.py::TestParametricAndInteractions::test_format_orientation_applied[T-037-Letter-False-9] [passed]",
+    "pytest tests/test_qualification.py::TestParametricAndInteractions::test_format_orientation_applied[T-038-Letter-True-2] [passed]",
+    "pytest tests/test_qualification.py::TestParametricAndInteractions::test_format_orientation_applied[T-039-Legal-False-4] [passed]",
+    "pytest tests/test_qualification.py::TestParametricAndInteractions::test_format_orientation_applied[T-040-Legal-True-1] [passed]"
+   ]
+  },
+  "T-033": {
+   "status": "OK",
+   "evidence": [
+    "pytest tests/test_qualification.py::TestParametricAndInteractions::test_format_orientation_applied[T-031-A4-False-2] [passed]",
+    "pytest tests/test_qualification.py::TestParametricAndInteractions::test_format_orientation_applied[T-032-A4-True-4] [passed]",
+    "pytest tests/test_qualification.py::TestParametricAndInteractions::test_format_orientation_applied[T-033-A3-False-1] [passed]",
+    "pytest tests/test_qualification.py::TestParametricAndInteractions::test_format_orientation_applied[T-034-A3-True-9] [passed]",
+    "pytest tests/test_qualification.py::TestParametricAndInteractions::test_format_orientation_applied[T-035-A5-False-4] [passed]",
+    "pytest tests/test_qualification.py::TestParametricAndInteractions::test_format_orientation_applied[T-036-A5-True-1] [passed]",
+    "pytest tests/test_qualification.py::TestParametricAndInteractions::test_format_orientation_applied[T-037-Letter-False-9] [passed]",
+    "pytest tests/test_qualification.py::TestParametricAndInteractions::test_format_orientation_applied[T-038-Letter-True-2] [passed]",
+    "pytest tests/test_qualification.py::TestParametricAndInteractions::test_format_orientation_applied[T-039-Legal-False-4] [passed]",
+    "pytest tests/test_qualification.py::TestParametricAndInteractions::test_format_orientation_applied[T-040-Legal-True-1] [passed]"
+   ]
+  },
+  "T-034": {
+   "status": "OK",
+   "evidence": [
+    "pytest tests/test_qualification.py::TestParametricAndInteractions::test_format_orientation_applied[T-031-A4-False-2] [passed]",
+    "pytest tests/test_qualification.py::TestParametricAndInteractions::test_format_orientation_applied[T-032-A4-True-4] [passed]",
+    "pytest tests/test_qualification.py::TestParametricAndInteractions::test_format_orientation_applied[T-033-A3-False-1] [passed]",
+    "pytest tests/test_qualification.py::TestParametricAndInteractions::test_format_orientation_applied[T-034-A3-True-9] [passed]",
+    "pytest tests/test_qualification.py::TestParametricAndInteractions::test_format_orientation_applied[T-035-A5-False-4] [passed]",
+    "pytest tests/test_qualification.py::TestParametricAndInteractions::test_format_orientation_applied[T-036-A5-True-1] [passed]",
+    "pytest tests/test_qualification.py::TestParametricAndInteractions::test_format_orientation_applied[T-037-Letter-False-9] [passed]",
+    "pytest tests/test_qualification.py::TestParametricAndInteractions::test_format_orientation_applied[T-038-Letter-True-2] [passed]",
+    "pytest tests/test_qualification.py::TestParametricAndInteractions::test_format_orientation_applied[T-039-Legal-False-4] [passed]",
+    "pytest tests/test_qualification.py::TestParametricAndInteractions::test_format_orientation_applied[T-040-Legal-True-1] [passed]"
+   ]
+  },
+  "T-035": {
+   "status": "OK",
+   "evidence": [
+    "pytest tests/test_qualification.py::TestParametricAndInteractions::test_format_orientation_applied[T-031-A4-False-2] [passed]",
+    "pytest tests/test_qualification.py::TestParametricAndInteractions::test_format_orientation_applied[T-032-A4-True-4] [passed]",
+    "pytest tests/test_qualification.py::TestParametricAndInteractions::test_format_orientation_applied[T-033-A3-False-1] [passed]",
+    "pytest tests/test_qualification.py::TestParametricAndInteractions::test_format_orientation_applied[T-034-A3-True-9] [passed]",
+    "pytest tests/test_qualification.py::TestParametricAndInteractions::test_format_orientation_applied[T-035-A5-False-4] [passed]",
+    "pytest tests/test_qualification.py::TestParametricAndInteractions::test_format_orientation_applied[T-036-A5-True-1] [passed]",
+    "pytest tests/test_qualification.py::TestParametricAndInteractions::test_format_orientation_applied[T-037-Letter-False-9] [passed]",
+    "pytest tests/test_qualification.py::TestParametricAndInteractions::test_format_orientation_applied[T-038-Letter-True-2] [passed]",
+    "pytest tests/test_qualification.py::TestParametricAndInteractions::test_format_orientation_applied[T-039-Legal-False-4] [passed]",
+    "pytest tests/test_qualification.py::TestParametricAndInteractions::test_format_orientation_applied[T-040-Legal-True-1] [passed]"
+   ]
+  },
+  "T-036": {
+   "status": "OK",
+   "evidence": [
+    "pytest tests/test_qualification.py::TestParametricAndInteractions::test_format_orientation_applied[T-031-A4-False-2] [passed]",
+    "pytest tests/test_qualification.py::TestParametricAndInteractions::test_format_orientation_applied[T-032-A4-True-4] [passed]",
+    "pytest tests/test_qualification.py::TestParametricAndInteractions::test_format_orientation_applied[T-033-A3-False-1] [passed]",
+    "pytest tests/test_qualification.py::TestParametricAndInteractions::test_format_orientation_applied[T-034-A3-True-9] [passed]",
+    "pytest tests/test_qualification.py::TestParametricAndInteractions::test_format_orientation_applied[T-035-A5-False-4] [passed]",
+    "pytest tests/test_qualification.py::TestParametricAndInteractions::test_format_orientation_applied[T-036-A5-True-1] [passed]",
+    "pytest tests/test_qualification.py::TestParametricAndInteractions::test_format_orientation_applied[T-037-Letter-False-9] [passed]",
+    "pytest tests/test_qualification.py::TestParametricAndInteractions::test_format_orientation_applied[T-038-Letter-True-2] [passed]",
+    "pytest tests/test_qualification.py::TestParametricAndInteractions::test_format_orientation_applied[T-039-Legal-False-4] [passed]",
+    "pytest tests/test_qualification.py::TestParametricAndInteractions::test_format_orientation_applied[T-040-Legal-True-1] [passed]"
+   ]
+  },
+  "T-037": {
+   "status": "OK",
+   "evidence": [
+    "pytest tests/test_qualification.py::TestParametricAndInteractions::test_format_orientation_applied[T-031-A4-False-2] [passed]",
+    "pytest tests/test_qualification.py::TestParametricAndInteractions::test_format_orientation_applied[T-032-A4-True-4] [passed]",
+    "pytest tests/test_qualification.py::TestParametricAndInteractions::test_format_orientation_applied[T-033-A3-False-1] [passed]",
+    "pytest tests/test_qualification.py::TestParametricAndInteractions::test_format_orientation_applied[T-034-A3-True-9] [passed]",
+    "pytest tests/test_qualification.py::TestParametricAndInteractions::test_format_orientation_applied[T-035-A5-False-4] [passed]",
+    "pytest tests/test_qualification.py::TestParametricAndInteractions::test_format_orientation_applied[T-036-A5-True-1] [passed]",
+    "pytest tests/test_qualification.py::TestParametricAndInteractions::test_format_orientation_applied[T-037-Letter-False-9] [passed]",
+    "pytest tests/test_qualification.py::TestParametricAndInteractions::test_format_orientation_applied[T-038-Letter-True-2] [passed]",
+    "pytest tests/test_qualification.py::TestParametricAndInteractions::test_format_orientation_applied[T-039-Legal-False-4] [passed]",
+    "pytest tests/test_qualification.py::TestParametricAndInteractions::test_format_orientation_applied[T-040-Legal-True-1] [passed]"
+   ]
+  },
+  "T-038": {
+   "status": "OK",
+   "evidence": [
+    "pytest tests/test_qualification.py::TestParametricAndInteractions::test_format_orientation_applied[T-031-A4-False-2] [passed]",
+    "pytest tests/test_qualification.py::TestParametricAndInteractions::test_format_orientation_applied[T-032-A4-True-4] [passed]",
+    "pytest tests/test_qualification.py::TestParametricAndInteractions::test_format_orientation_applied[T-033-A3-False-1] [passed]",
+    "pytest tests/test_qualification.py::TestParametricAndInteractions::test_format_orientation_applied[T-034-A3-True-9] [passed]",
+    "pytest tests/test_qualification.py::TestParametricAndInteractions::test_format_orientation_applied[T-035-A5-False-4] [passed]",
+    "pytest tests/test_qualification.py::TestParametricAndInteractions::test_format_orientation_applied[T-036-A5-True-1] [passed]",
+    "pytest tests/test_qualification.py::TestParametricAndInteractions::test_format_orientation_applied[T-037-Letter-False-9] [passed]",
+    "pytest tests/test_qualification.py::TestParametricAndInteractions::test_format_orientation_applied[T-038-Letter-True-2] [passed]",
+    "pytest tests/test_qualification.py::TestParametricAndInteractions::test_format_orientation_applied[T-039-Legal-False-4] [passed]",
+    "pytest tests/test_qualification.py::TestParametricAndInteractions::test_format_orientation_applied[T-040-Legal-True-1] [passed]"
+   ]
+  },
+  "T-039": {
+   "status": "OK",
+   "evidence": [
+    "pytest tests/test_qualification.py::TestParametricAndInteractions::test_format_orientation_applied[T-031-A4-False-2] [passed]",
+    "pytest tests/test_qualification.py::TestParametricAndInteractions::test_format_orientation_applied[T-032-A4-True-4] [passed]",
+    "pytest tests/test_qualification.py::TestParametricAndInteractions::test_format_orientation_applied[T-033-A3-False-1] [passed]",
+    "pytest tests/test_qualification.py::TestParametricAndInteractions::test_format_orientation_applied[T-034-A3-True-9] [passed]",
+    "pytest tests/test_qualification.py::TestParametricAndInteractions::test_format_orientation_applied[T-035-A5-False-4] [passed]",
+    "pytest tests/test_qualification.py::TestParametricAndInteractions::test_format_orientation_applied[T-036-A5-True-1] [passed]",
+    "pytest tests/test_qualification.py::TestParametricAndInteractions::test_format_orientation_applied[T-037-Letter-False-9] [passed]",
+    "pytest tests/test_qualification.py::TestParametricAndInteractions::test_format_orientation_applied[T-038-Letter-True-2] [passed]",
+    "pytest tests/test_qualification.py::TestParametricAndInteractions::test_format_orientation_applied[T-039-Legal-False-4] [passed]",
+    "pytest tests/test_qualification.py::TestParametricAndInteractions::test_format_orientation_applied[T-040-Legal-True-1] [passed]"
+   ]
+  },
+  "T-040": {
+   "status": "OK",
+   "evidence": [
+    "pytest tests/test_qualification.py::TestParametricAndInteractions::test_format_orientation_applied[T-031-A4-False-2] [passed]",
+    "pytest tests/test_qualification.py::TestParametricAndInteractions::test_format_orientation_applied[T-032-A4-True-4] [passed]",
+    "pytest tests/test_qualification.py::TestParametricAndInteractions::test_format_orientation_applied[T-033-A3-False-1] [passed]",
+    "pytest tests/test_qualification.py::TestParametricAndInteractions::test_format_orientation_applied[T-034-A3-True-9] [passed]",
+    "pytest tests/test_qualification.py::TestParametricAndInteractions::test_format_orientation_applied[T-035-A5-False-4] [passed]",
+    "pytest tests/test_qualification.py::TestParametricAndInteractions::test_format_orientation_applied[T-036-A5-True-1] [passed]",
+    "pytest tests/test_qualification.py::TestParametricAndInteractions::test_format_orientation_applied[T-037-Letter-False-9] [passed]",
+    "pytest tests/test_qualification.py::TestParametricAndInteractions::test_format_orientation_applied[T-038-Letter-True-2] [passed]",
+    "pytest tests/test_qualification.py::TestParametricAndInteractions::test_format_orientation_applied[T-039-Legal-False-4] [passed]",
+    "pytest tests/test_qualification.py::TestParametricAndInteractions::test_format_orientation_applied[T-040-Legal-True-1] [passed]"
    ]
   },
   "T-045": {
@@ -133,6 +331,12 @@
    "status": "OK",
    "evidence": [
     "e2e input_photos_manquantes [OK]"
+   ]
+  },
+  "T-052": {
+   "status": "OK",
+   "evidence": [
+    "pytest tests/test_qualification.py::TestParametricAndInteractions::test_no_skip_missing_photos_raises [passed]"
    ]
   },
   "T-053": {
@@ -207,6 +411,18 @@
     "pytest tests/test_qualification.py::TestGenerationQualification::test_watermark_skips_cover [passed]"
    ]
   },
+  "T-067": {
+   "status": "OK",
+   "evidence": [
+    "pytest tests/test_qualification.py::TestGenerationQualification::test_book_mode_alternates_margins [passed]"
+   ]
+  },
+  "T-068": {
+   "status": "OK",
+   "evidence": [
+    "pytest tests/test_qualification.py::TestBatchAndLayout::test_smart_mosaic_mixed_orientation [passed]"
+   ]
+  },
   "T-070": {
    "status": "OK",
    "evidence": [
@@ -236,6 +452,12 @@
    "status": "OK",
    "evidence": [
     "pytest tests/test_modules.py::TestProjectLibrary::test_save_load_roundtrip [passed]"
+   ]
+  },
+  "T-075": {
+   "status": "OK",
+   "evidence": [
+    "pytest tests/test_qualification.py::TestParametricAndInteractions::test_preview_album_starts_thread [passed]"
    ]
   },
   "T-076": {
@@ -273,6 +495,12 @@
    "status": "OK",
    "evidence": [
     "pytest tests/test_qualification.py::TestDialogAutomation::test_clear_cache_reports [passed]"
+   ]
+  },
+  "T-083": {
+   "status": "OK",
+   "evidence": [
+    "pytest tests/test_qualification.py::TestParametricAndInteractions::test_readonly_output_reports_error [passed]"
    ]
   },
   "T-084": {
@@ -531,6 +759,18 @@
    "status": "OK",
    "evidence": [
     "pytest tests/test_qualification.py::TestIHMExhaustive::test_sidebar_toggle_roundtrip [passed]"
+   ]
+  },
+  "T-130": {
+   "status": "OK",
+   "evidence": [
+    "pytest tests/test_qualification.py::TestGenerationQualification::test_watermark_opacity_really_applied [passed]"
+   ]
+  },
+  "T-131": {
+   "status": "OK",
+   "evidence": [
+    "pytest tests/test_qualification.py::TestGenerationQualification::test_book_mode_alternates_margins [passed]"
    ]
   }
  }

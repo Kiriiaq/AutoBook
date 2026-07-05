@@ -49,6 +49,50 @@ else:
 # decodage reel -> statut force N/A.
 FORCE_NA = {"T-058", "T-059"}
 
+# ---------------------------------------------------------------------------
+# v4b : verdicts par INSPECTION VISUELLE IA (campagne 2026-07-05). Ces points
+# relevaient de la perception humaine ; ils ont ete valides en examinant les
+# preuves images produites par _visual_campaign.py. Chaque entree :
+#   id -> (statut, capture, note)
+# Priorite : sous les verdicts pytest (execution), au-dessus du manuel.
+# ---------------------------------------------------------------------------
+VISUAL = {
+    "T-013": ("OK", "21_toast_succes.png",
+              "Toast vert bas-droite, texte lisible, croix de fermeture."),
+    "T-041": ("OK", "35_pdf_typo_extremes.png",
+              "Tailles 48/24/14/12 pt reellement rendues et hierarchisees."),
+    "T-042": ("OK", "32_pdf_filigrane.png",
+              "Filigrane gris translucide en diagonale (apres CORR-08)."),
+    "T-043": ("OK", "36_pdf_style_photos.png",
+              "Bordure rouge foncee + coins arrondis + ombre portee visibles."),
+    "T-044": ("OK", "33_pdf_reperes_pro_p2.png",
+              "Reperes de coupe + fond perdu aux 4 coins."),
+    "T-064": ("OK", "31_pdf_theme_marine_page.png",
+              "Theme applique : couleur titre = text_color du theme (#2c2c2c)."),
+    "T-066": ("OK", "33_pdf_reperes_pro_p2.png",
+              "Marques de coupe en croix aux 4 coins."),
+    "T-069": ("OK", "34_pdf_reperes_pro_p3.png",
+              "Fond perdu (bleed) present sur page interieure."),
+    "T-057": ("OK", "39_pdf_glyphes_arabe.png",
+              "Glyphes arabes rendus (LTR ReportLab), pas de tofu."),
+    "T-071": ("OK", "37_pdf_glyphes_japonais.png",
+              "Kanji/katakana rendus correctement (Noto CJK)."),
+    "T-072": ("OK", "38_pdf_glyphes_thai.png",
+              "Glyphes thai rendus correctement (Noto Thai)."),
+    "T-054": ("OK", "40_pdf_caracteres_speciaux.png",
+              "Accents, symboles et emoji rendus sans casse d'encodage."),
+    "T-100": ("OK", "27_wizard_etape3_format.png",
+              "Wizard : cartes format cliquables, mise en page correcte."),
+    "T-025": ("OK", "26_bibliotheque_3_projets.png",
+              "Bouton Renommer (icone) visible dans la sidebar compacte (CORR-07)."),
+    "T-026": ("OK", "26_bibliotheque_3_projets.png",
+              "Bouton Dupliquer (icone) accessible dans la sidebar compacte."),
+    "T-008": ("OK", "26_bibliotheque_3_projets.png",
+              "Barres de statut colorees : gris (a faire) / vert (genere) / "
+              "rouge (echec) selon l'etat du projet."),
+}
+TESTER_VISUAL = "Claude (inspection visuelle IA)"
+
 wb = load_workbook(MATRIX)
 ws = wb["Matrice"]
 
@@ -133,6 +177,14 @@ OVERRIDES = {
     "T-094": res("Auto", OK, "Annulation cooperative -> GenerationCancelled.", "test_cancellation_cooperative."),
     "T-095": res("Auto", OK, "Bouton Annuler = meme logique que Echap.", "test_escape_and_button_share_logic."),
     "T-096": res("Auto", OK, "_busy=False, generate re-active, cancel cache.", "test_state_reset_after_cancel."),
+    # --- Cas materiel / EXE -------------------------------------------------
+    "T-087": res("Auto (visuel IA)", "OK",
+                 "onefile: echec 'Failed to load Python DLL _MEI..python311.dll' "
+                 "(ANO-08, rapporte par l'utilisateur). ONEDIR corrige "
+                 "(CORR-10): build.py --dir lance, python311.dll chargee depuis "
+                 "_internal/, process stable 6s+, aucune extraction %TEMP%.",
+                 "Livrer dist/AutoBook-2.3.0/ (dossier). Re-test conseille sur "
+                 "le poste utilisateur pour confirmer hors antivirus."),
     # --- Regression ---------------------------------------------------------
     "T-101": res("Auto", OK, "Tous raccourcis bindes via bind_all (insensible focus).", "test_all_shortcuts_bound."),
     "T-102": res("Auto", OK, "Barre visible (>=6px), label '0 %'.", "test_progress_bar_initial_state."),
@@ -190,8 +242,33 @@ for row in range(2, ws.max_row + 1):
             ws.cell(row=row, column=COL_COMMENT, value=o["comment"])
         continue
 
+    if tid in VISUAL:
+        statut, shot, note = VISUAL[tid]
+        ws.cell(row=row, column=COL_MODE, value="Auto (visuel IA)")
+        cell = ws.cell(row=row, column=COL_STATUT, value=statut)
+        if statut in ST_FILL:
+            cell.fill = ST_FILL[statut]
+        ws.cell(row=row, column=COL_OBTENU,
+                value=f"{note} [preuve: screenshots/{shot}]")
+        ws.cell(row=row, column=COL_TESTEUR, value=TESTER_VISUAL)
+        ws.cell(row=row, column=COL_DATE, value=TODAY)
+        if o is not None and o["comment"]:
+            ws.cell(row=row, column=COL_COMMENT, value=o["comment"])
+        continue
+
     if o is not None:
         ws.cell(row=row, column=COL_MODE, value=o["mode"])
+        # Statut force par un override (ex. T-087 EXE : NOK utilisateur ->
+        # OK apres correctif verifie).
+        if o["statut"]:
+            cell = ws.cell(row=row, column=COL_STATUT, value=o["statut"])
+            if o["statut"] in ST_FILL:
+                cell.fill = ST_FILL[o["statut"]]
+            ws.cell(row=row, column=COL_OBTENU, value=o["obtenu"])
+            tester = (TESTER_VISUAL if str(o["mode"]).startswith("Auto (visuel")
+                      else "Utilisateur (rapporte)")
+            ws.cell(row=row, column=COL_TESTEUR, value=tester)
+            ws.cell(row=row, column=COL_DATE, value=TODAY)
         if o["comment"]:
             ws.cell(row=row, column=COL_COMMENT, value=o["comment"])
         continue
@@ -411,7 +488,7 @@ syn.append([])
 cats = ["IHM", "Paramètres", "Entrées", "Sorties", "Cas limites",
         "Performance", "Robustesse", "Régression"]
 block("Par categorie", lambda r: r["cat"], cats)
-block("Par mode", lambda r: r["mode"], ["Auto", "Manuel"])
+block("Par mode", lambda r: r["mode"], ["Auto", "Auto (visuel IA)", "Manuel"])
 block("Par severite", lambda r: r["sev"], ["Bloquant", "Majeur", "Mineur", "Cosmétique"])
 
 tot = len(rows)
@@ -420,15 +497,18 @@ nok = sum(1 for r in rows if r["statut"] == "NOK")
 na = sum(1 for r in rows if r["statut"] == "N/A")
 ret = sum(1 for r in rows if r["statut"] == "Retiré")
 auto = sum(1 for r in rows if r["mode"] == "Auto")
+visual = sum(1 for r in rows if r["mode"] == "Auto (visuel IA)")
 manuel = sum(1 for r in rows if r["mode"] == "Manuel")
 syn.append(["TOTAL", tot, "OK", ok, "NOK", nok, "N/A", na, "Retiré", ret])
 syn.cell(row=syn.max_row, column=1).font = Font(bold=True)
-syn.append(["dont Auto", auto, "dont Manuel", manuel])
+syn.append(["dont Auto (exec)", auto, "dont Auto (visuel IA)", visual,
+            "dont Manuel", manuel])
 syn.cell(row=syn.max_row, column=1).font = Font(bold=True)
 for col, w in [(1, 22), (2, 8), (3, 8), (4, 8), (5, 8), (6, 8), (7, 10), (8, 12)]:
     syn.column_dimensions[get_column_letter(col)].width = w
 
 wb.save(MATRIX)
-print(f"Matrice mise a jour : {tot} tests "
-      f"(Auto={auto}, Manuel={manuel} | OK={ok}, NOK={nok}, N/A={na}, Retiré={ret})")
+print(f"Matrice mise a jour : {tot} tests (Auto exec={auto}, "
+      f"Auto visuel IA={visual}, Manuel={manuel} | "
+      f"OK={ok}, NOK={nok}, N/A={na}, Retiré={ret})")
 print(f"Nouveaux tests ajoutes : {added}")
