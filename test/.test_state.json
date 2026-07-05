@@ -1,8 +1,8 @@
 {
   "tool": "AutoBook",
   "version": "2.3.0",
-  "qualified_at": "2026-07-05T19:08:19",
-  "git_commit": "b8a90aa340a704bc2a41a723277d90ee350e395e",
+  "qualified_at": "2026-07-05T19:09:00",
+  "git_commit": "669a7c48e8f4ed6fb9cf47eceb9cc78bbe9541bb",
   "source_count": 33,
   "files": {
     "src/__init__.py": {
